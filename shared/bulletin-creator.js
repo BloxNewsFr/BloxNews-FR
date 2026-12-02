@@ -1753,6 +1753,9 @@ ${body}
                     imported.heroUrl = hero?.file ? null : (hero?.remoteUrl || src.hero);
                 }
 
+                const cleanAuthor = (value) => String(value || '')
+                    .replace(/^\s*(?:par|by)\s+/i, '')
+                    .trim();
                 const mapSection = async (section, i) => {
                     const fr = trSections[i] || {};
                     const images = [];
@@ -1767,7 +1770,7 @@ ${body}
                     }
                     return {
                         title: String(fr.title || section.title || '').trim(),
-                        author: String(fr.author || section.author || '').trim(),
+                        author: cleanAuthor(fr.author || section.author),
                         body: String(fr.body || section.body || '').trim(),
                         summary: String(fr.summary || '').trim(),
                         image: images[0] || null,
