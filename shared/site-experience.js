@@ -346,8 +346,7 @@
 
   function injectPushTestButton(widget) {
     if (!isFullAdmin() || Notification.permission !== 'granted') return;
-    const token = localStorage.getItem(FCM_STORAGE_KEY);
-    if (!token) return;
+    if (!localStorage.getItem(FCM_STORAGE_KEY)) return;
     const panel = widget.querySelector('.site-notification__panel');
     if (!panel || panel.querySelector('.site-notif-test-btn')) return;
 
@@ -365,6 +364,8 @@
         if (status.fcmReady === false) {
           throw new Error(status.fcmError || 'FCM_SERVICE_ACCOUNT_JSON manquant dans Cloudflare.');
         }
+        const token = localStorage.getItem(FCM_STORAGE_KEY);
+        if (!token) throw new Error('Appareil non enregistré. Réactive les alertes.');
         const result = await pushRelayAction('pushTest', { token });
         if (!result.sent) throw new Error('Aucun appareil ciblé.');
         if (label) label.textContent = 'Notification de test envoyée !';
@@ -385,7 +386,9 @@
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted' && localStorage.getItem(FCM_REGISTERED_KEY) === '1') return;
     const panel = widget.querySelector('.site-notification__panel');
-    if (!panel || panel.querySelector('.site-notif-push-btn')) return;
+    if (!panel) return;
+    panel.querySelector('.site-notif-test-btn')?.remove();
+    if (panel.querySelector('.site-notif-push-btn')) return;
     const btn = document.createElement('button');
     btn.className = 'site-notif-push-btn';
     btn.type = 'button';
