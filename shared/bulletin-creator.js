@@ -9,6 +9,11 @@
 
     const RELAY_URL = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
     const MAX_NUM = 999;
+    const ADMIN_DISCORD_IDS = [
+        '1503444854410317984', // fn_n0klip
+        '775096691240992798',  // neolixx
+        '965365062334308412'   // bryanbg (stats admin)
+    ];
 
     const esc = (s) => String(s ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -134,6 +139,199 @@
         textarea.focus();
     }
 
+    /* ── Import automatique depuis gamerrobot.com ── */
+    const IMPORT_HOSTS = ['gamerrobot.com', 'www.gamerrobot.com'];
+
+    function normalizeImportUrl(raw) {
+        let url;
+        try { url = new URL(String(raw || '').trim()); } catch { throw new Error('Lien invalide.'); }
+        if (url.protocol !== 'https:') throw new Error('Le lien doit commencer par https://');
+        if (!IMPORT_HOSTS.includes(url.hostname.toLowerCase())) {
+            throw new Error('Seuls les liens de gamerrobot.com sont acceptés.');
+        }
+        if (!url.pathname.startsWith('/blogs/news/')) {
+            throw new Error('Le lien doit pointer vers un article de gamerrobot.com/blogs/news/.');
+        }
+        return url.href;
+    }
+
+    /* Les bulletins récents cachent leur HTML dans un template literal JS :
+       shadow.innerHTML = `...`. On l'extrait sans exécuter le script. */
+    function extractShadowMarkup(html) {
+        let idx = html.indexOf('shadow.innerHTML');
+        if (idx < 0) {
+            const match = /(?:shadow|container|root)\.innerHTML\s*=\s*`/.exec(html);
+            if (match) idx = match.index;
+        }
+        if (idx < 0) return null;
+        const start = html.indexOf('`', idx);
+        if (start < 0) return null;
+        let out = '';
+        for (let i = start + 1; i < html.length; i++) {
+            const ch = html[i];
+            if (ch === '\\') {
+                const next = html[i + 1];
+                if (next === '`') { out += '`'; i++; continue; }
+                if (next === '$') { out += '${'; i++; continue; }
+                if (next === 'n') { out += '\n'; i++; continue; }
+                if (next === 'r') { i++; continue; }
+                if (next === 't') { out += '\t'; i++; continue; }
+                out += next; i++; continue;
+            }
+            if (ch === '`') return out;
+            out += ch;
+        }
+        return out;
+    }
+
+    function mdInlineFromNode(node) {
+        let out = '';
+        node.childNodes.forEach((child) => {
+            if (child.nodeType === 3) { out += child.textContent; return; }
+            if (child.nodeType !== 1) return;
+            const tag = child.tagName.toLowerCase();
+            if (tag === 'br') { out += '\n'; return; }
+            if (['script', 'style', 'img', 'svg', 'noscript', 'iframe'].includes(tag)) return;
+            const inner = mdInlineFromNode(child);
+            if (tag === 'strong' || tag === 'b') out += '**' + inner + '**';
+            else if (tag === 'em' || tag === 'i') out += '*' + inner + '*';
+            else if (tag === 'u') out += '__' + inner + '__';
+            else if (tag === 's' || tag === 'del' || tag === 'strike') out += '~~' + inner + '~~';
+            else out += inner;
+        });
+        return out;
+    }
+
+    function blocksFromNode(root) {
+        const blocks = [];
+        const push = (text, prefix) => {
+            const clean = String(text || '')
+                .replace(/\r/g, '')
+                .replace(/[ \t]+/g, ' ')
+                .replace(/ *\n */g, '\n')
+                .trim();
+            if (clean) blocks.push((prefix || '') + clean);
+        };
+        const walk = (el) => {
+            el.childNodes.forEach((node) => {
+                if (node.nodeType === 3) { push(node.textContent); return; }
+                if (node.nodeType !== 1) return;
+                const tag = node.tagName.toLowerCase();
+                if (['script', 'style', 'svg', 'img', 'noscript', 'iframe'].includes(tag)) return;
+                if (tag === 'p') { push(mdInlineFromNode(node)); return; }
+                if (tag === 'ul' || tag === 'ol') {
+                    [...node.children]
+                        .filter((li) => li.tagName && li.tagName.toLowerCase() === 'li')
+                        .forEach((li) => push(mdInlineFromNode(li), '- '));
+                    return;
+                }
+                if (tag === 'blockquote') { push(mdInlineFromNode(node), '> '); return; }
+                if (tag === 'h3') { push(mdInlineFromNode(node), '## '); return; }
+                if (tag === 'h4') { push(mdInlineFromNode(node), '### '); return; }
+                if (tag === 'h1' || tag === 'h2') return;
+                walk(node);
+            });
+        };
+        walk(root);
+        return blocks;
+    }
+
+    function extractBulletinSource(html, sourceUrl) {
+        const pageDoc = new DOMParser().parseFromString(html, 'text/html');
+        const timeEl = pageDoc.querySelector('time[datetime]');
+        let dateIso = '';
+        const dt = timeEl && timeEl.getAttribute('datetime');
+        if (dt && /^\d{4}-\d{2}-\d{2}/.test(dt)) dateIso = dt.slice(0, 10);
+        if (!dateIso && timeEl) {
+            const parsed = new Date(timeEl.textContent || '');
+            if (!isNaN(parsed)) dateIso = parsed.toISOString().slice(0, 10);
+        }
+        if (!dateIso) dateIso = new Date().toISOString().slice(0, 10);
+
+        const markup = extractShadowMarkup(html);
+        const rte = pageDoc.querySelector('.rte');
+        let doc;
+        if (markup) {
+            doc = new DOMParser().parseFromString(markup, 'text/html');
+        } else if (rte) {
+            const clone = rte.cloneNode(true);
+            clone.querySelectorAll('script,style,noscript').forEach((n) => n.remove());
+            doc = new DOMParser().parseFromString(clone.innerHTML, 'text/html');
+        } else {
+            throw new Error('Impossible de trouver le contenu du bulletin sur cette page.');
+        }
+        doc.querySelectorAll('script,style,noscript,svg').forEach((n) => n.remove());
+
+        const header = doc.querySelector('.header');
+        const h1 = (header && header.querySelector('h1')) || doc.querySelector('h1');
+        const titleText = String(h1?.textContent || pageDoc.title || '').replace(/\s+/g, ' ').trim();
+        const headerPs = header
+            ? [...header.querySelectorAll('p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean)
+            : [];
+        const subtitle = headerPs.find((t) => !/^issue\b|^num[ée]ro\b|\d{4}/i.test(t)) || '';
+        const numMatch = titleText.match(/#\s*0*(\d{1,3})\b/) || String(sourceUrl).match(/bulletin[-_ ]?0*(\d{1,3})\b/i);
+        const num = numMatch ? parseInt(numMatch[1], 10) : null;
+        const journalTitle = titleText.replace(/#\s*0*\d{1,3}\b.*$/, '').trim() || 'The Blox Bulletin';
+
+        const seenImages = new Set();
+        const resolveImage = (img) => {
+            const src = img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-original') || '';
+            if (!src || /^data:/i.test(src)) return null;
+            try {
+                const abs = new URL(src.trim(), sourceUrl).href;
+                if (seenImages.has(abs)) return null;
+                seenImages.add(abs);
+                return abs;
+            } catch { return null; }
+        };
+
+        const sections = [];
+        [...doc.querySelectorAll('.section')].forEach((sec) => {
+            const secTitle = (sec.querySelector('h2,h3')?.textContent || '').replace(/\s+/g, ' ').trim();
+            const author = (sec.querySelector('.author')?.textContent || '').replace(/\s+/g, ' ').trim();
+            const images = [...sec.querySelectorAll('img')].map(resolveImage).filter(Boolean);
+            const root = sec.querySelector('.story-text') || sec;
+            const clone = root.cloneNode(true);
+            clone.querySelectorAll('h1,h2,h3,.author,img,script,style,noscript,svg').forEach((n) => n.remove());
+            const body = blocksFromNode(clone).join('\n\n');
+            if (!secTitle && !body) return;
+            sections.push({ title: secTitle, author, body, images });
+        });
+        if (!sections.length) throw new Error('Aucune section de bulletin reconnue sur cette page.');
+
+        const footer = (doc.querySelector('.footer-note')?.textContent || '').replace(/\s+/g, ' ').trim();
+
+        let hero = null;
+        if (sections[0] && sections[0].images.length) {
+            hero = sections[0].images.shift();
+        } else {
+            for (const section of sections) {
+                if (section.images.length) { hero = section.images.shift(); break; }
+            }
+        }
+
+        return {
+            url: sourceUrl,
+            num,
+            journalTitle,
+            subtitle,
+            dateIso,
+            banner: num ? 'The Blox Bulletin #' + fmtNum(num) : titleText,
+            hero,
+            sections,
+            footer,
+        };
+    }
+
+    async function fetchImageAsFile(url, name) {
+        const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        if (!/^image\//i.test(blob.type || '')) throw new Error('format inattendu');
+        if (blob.size > 8_000_000) throw new Error('image trop lourde');
+        return new File([blob], name, { type: blob.type || 'image/jpeg' });
+    }
+
     /* ── Template HTML bulletin (base 001) ── */
     function buildBulletinHtml(opts) {
         const n = fmtNum(opts.num);
@@ -149,9 +347,14 @@
             ? 'Luckiest+Guy&family=Inter:wght@300;400;500;600;700;900&family=Creepster'
             : 'Luckiest+Guy&family=Inter:wght@300;400;500;600;700;900';
         const heroSrc = opts.hero ? esc(opts.hero) : '../shared/background.png';
-        const ogImage = opts.hero && opts.hero.startsWith('data:')
-            ? `https://bloxnewsfr.github.io/BloxNews-FR/${n}/img/hero.jpg`
-            : (opts.hero || 'https://bloxnewsfr.github.io/BloxNews-FR/shared/background.png');
+        let ogImage = 'https://bloxnewsfr.github.io/BloxNews-FR/shared/background.png';
+        if (opts.hero && /^https?:\/\//i.test(opts.hero)) {
+            ogImage = opts.hero;
+        } else if (opts.hero && /^(img\/|\.\/img\/)/i.test(opts.hero)) {
+            ogImage = `https://bloxnewsfr.github.io/BloxNews-FR/${n}/${opts.hero.replace(/^\.\//, '')}`;
+        } else if (opts.hero && !opts.hero.startsWith('..')) {
+            ogImage = `https://bloxnewsfr.github.io/BloxNews-FR/${n}/${opts.hero.replace(/^\.\//, '')}`;
+        }
 
         let body = '';
 
@@ -174,10 +377,12 @@
         <div class="content-columns">
             <div class="left-col">`;
             articles.forEach((a) => {
+                const articleImages = (Array.isArray(a.images) && a.images.length ? a.images : (a.image ? [a.image] : []))
+                    .filter(Boolean);
                 body += `
                 <h2>${esc(a.title)}</h2>
                 ${a.author ? `<span class="section-subtext">Par ${esc(a.author)}</span>` : ''}
-                ${a.image ? `<img src="${esc(a.image)}" alt="" class="side-img">` : ''}
+                ${articleImages.map((src) => `<img src="${esc(src)}" alt="" class="side-img">`).join('\n                ')}
                 <div class="bulletin-section">${mdToHtml(a.body || '')}
                     ${a.summary ? `<div class="summary"><b>📌 Résumé :</b>${esc(a.summary)}</div>` : ''}
                 </div>`;
@@ -778,6 +983,30 @@ ${body}
         const num = fmtNum(n);
         const dateIso = form.date || new Date().toISOString().slice(0, 10);
 
+        // Les aperçus utilisent des blob: URL. À la publication, on remplace
+        // chaque image téléchargée par son chemin définitif dans NNN/img/.
+        const publishBlock = (block, dest) => {
+            if (!block) return block;
+            const file = block.file || null;
+            const preview = block.image || block.remoteUrl || null;
+            return { ...block, file, image: file ? dest : preview };
+        };
+        const publishArticles = (form.articles || []).map((a, i) => {
+            const files = Array.isArray(a.files) && a.files.length ? a.files : (a.file ? [a.file] : []);
+            const previews = Array.isArray(a.images) && a.images.length ? a.images : (a.image ? [a.image] : []);
+            const count = Math.max(files.length, previews.length);
+            const publishedImages = [];
+            for (let j = 0; j < count; j++) {
+                if (files[j]) publishedImages.push(`img/article-${i + 1}-${j + 1}.jpg`);
+                else if (previews[j]) publishedImages.push(previews[j]);
+            }
+            return { ...a, file: files[0] || null, files, image: publishedImages[0] || null, images: publishedImages };
+        });
+
+        const heroPublish = form.heroFile
+            ? 'img/hero.jpg'
+            : (form.heroUrl || (form.heroImg && !String(form.heroImg).startsWith('blob:') ? form.heroImg : null));
+
         const html = buildBulletinHtml({
             num: n,
             title: form.journalTitle || 'Le Bulletin Blox #' + num,
@@ -787,11 +1016,11 @@ ${body}
             author: form.author,
             dateFr: formatDateFR(dateIso),
             theme: form.theme || null,
-            hero: form.heroImg || null,
-            wanted: form.wanted,
-            articles: form.articles,
-            side: form.side,
-            box: form.box
+            hero: heroPublish,
+            wanted: publishBlock(form.wanted, 'img/wanted.jpg'),
+            articles: publishArticles,
+            side: publishBlock(form.side, 'img/side.jpg'),
+            box: publishBlock(form.box, 'img/box.jpg')
         });
 
         const baseCss = await loadDefaultCss();
@@ -810,11 +1039,19 @@ ${body}
             { key: 'box', file: form.box && form.box.file, dest: `${num}/img/box.jpg`, maxDim: 900, quality: 0.68 }
         ];
         (form.articles || []).forEach((a, i) => {
-            if (a && a.file) {
-                images.push({ key: 'art' + i, file: a.file, dest: `${num}/img/article-${i + 1}.jpg`, maxDim: 900, quality: 0.68 });
-            }
+            const articleFiles = Array.isArray(a.files) && a.files.length ? a.files : (a.file ? [a.file] : []);
+            articleFiles.forEach((file, j) => {
+                if (!file) return;
+                images.push({
+                    key: 'art' + i + '-' + j,
+                    file,
+                    dest: `${num}/img/article-${i + 1}-${j + 1}.jpg`,
+                    maxDim: 900,
+                    quality: 0.68
+                });
+            });
         });
-        let heroCardImg = null;
+        let heroCardImg = heroPublish && /^https?:\/\//i.test(heroPublish) ? heroPublish : null;
         let totalChars = html.length + css.length;
         for (const img of images) {
             if (!img.file) continue;
@@ -902,7 +1139,7 @@ ${body}
             author: form.author,
             dateFr: form.date ? formatDateFR(form.date) : formatDateFR(new Date().toISOString().slice(0, 10)),
             theme: form.theme || null,
-            hero: form.heroPreview || null,
+            hero: form.heroPreview || form.heroUrl || null,
             wanted: form.wanted,
             articles: (form.articles || []).map(a => ({
                 ...a,
@@ -1101,6 +1338,22 @@ ${body}
     <button class="bcx-close" onclick="BulletinCreator.close()" aria-label="Fermer">✕</button>
 </div>
 <div class="bcx-body">
+    <div class="bcx-section" id="bcImportSection">
+        <h3>⚡ Import automatique depuis gamerrobot.com</h3>
+        <div class="bcx-field">
+            <label for="bcImportUrl">Lien du bulletin officiel</label>
+            <input id="bcImportUrl" type="url" placeholder="https://gamerrobot.com/blogs/news/the-blox-bulletin-026" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="bcx-actions" style="margin-top:4px;padding-top:0;border-top:none">
+            <button class="bcx-btn bcx-btn--primary" type="button" id="bcImportBtn" onclick="BulletinCreator.importFromUrl()">📥 Importer + traduire</button>
+            <button class="bcx-btn bcx-btn--ghost" type="button" onclick="document.getElementById('bcImportUrl').value='';document.getElementById('bcImportUrl').focus()">Effacer</button>
+        </div>
+        <div class="bcx-status" id="bcImportStatus" style="margin-top:10px"></div>
+        <p style="margin:8px 0 0;font-size:11px;line-height:1.55;color:rgba(210,220,255,.45)">
+            Le contenu, les images et les auteurs sont extraits puis traduits en français. Vérifie l’aperçu avant de publier.
+        </p>
+    </div>
+
     <div class="bcx-base-block">
         <div class="bcx-base-block__label">Informations générales</div>
         <div class="bcx-grid">
@@ -1275,22 +1528,49 @@ ${body}
 
     function collectForm() {
         const num = parseInt(document.getElementById('bcNum').value, 10);
-        const heroFile = document.getElementById('bcHero').files[0] || null;
-        const heroPreview = heroFile ? URL.createObjectURL(heroFile) : null;
-        const articles = [...document.querySelectorAll('.bcx-article')].map(row => {
+        const imported = _bcState.imported || {};
+        const heroInputFile = document.getElementById('bcHero').files[0] || null;
+        const heroFile = heroInputFile || imported.heroFile || null;
+        const heroPreview = heroInputFile
+            ? URL.createObjectURL(heroInputFile)
+            : (imported.heroPreview || null);
+        const heroUrl = heroFile ? null : (imported.heroUrl || null);
+
+        const articles = [...document.querySelectorAll('.bcx-article')].map((row, i) => {
             const file = row.querySelector('.bc-art-img').files[0] || null;
+            const imp = (imported.articles && imported.articles[i]) || {};
+            const files = file ? [file] : (Array.isArray(imp.files) ? imp.files : []);
+            const images = file ? [URL.createObjectURL(file)] : (Array.isArray(imp.images) ? imp.images : []);
             return {
                 title: row.querySelector('.bc-art-title').value.trim(),
                 author: row.querySelector('.bc-art-author').value.trim(),
                 body: row.querySelector('.bc-art-body').value,
                 summary: row.querySelector('.bc-art-summary').value.trim(),
-                file,
-                image: file ? URL.createObjectURL(file) : null
+                file: files[0] || null,
+                files,
+                image: images[0] || null,
+                images
             };
         });
-        const wantedFile = document.getElementById('bcWantedImg').files[0] || null;
-        const sideFile = document.getElementById('bcSideImg').files[0] || null;
-        const boxFile = document.getElementById('bcBoxImg').files[0] || null;
+
+        const readBlock = (prefix, impKey) => {
+            const inputFile = document.getElementById(prefix + 'Img').files[0] || null;
+            const imp = imported[impKey] || {};
+            const impFiles = Array.isArray(imp.files) ? imp.files : (imp.file ? [imp.file] : []);
+            const file = inputFile || impFiles[0] || null;
+            return {
+                title: document.getElementById(prefix + 'Title').value.trim(),
+                author: document.getElementById(prefix + 'Author') ? document.getElementById(prefix + 'Author').value.trim() : '',
+                body: document.getElementById(prefix + 'Body').value,
+                summary: document.getElementById(prefix + 'Summary').value.trim(),
+                image: inputFile
+                    ? URL.createObjectURL(inputFile)
+                    : (imp.image || (file ? null : imp.remoteUrl) || null),
+                remoteUrl: file ? null : (imp.remoteUrl || null),
+                file
+            };
+        };
+
         return {
             num,
             date: document.getElementById('bcDate').value,
@@ -1302,38 +1582,36 @@ ${body}
             heroFile,
             heroPreview,
             heroImg: heroPreview,
-            wanted: {
-                title: document.getElementById('bcWantedTitle').value.trim(),
-                author: document.getElementById('bcWantedAuthor').value.trim(),
-                body: document.getElementById('bcWantedBody').value,
-                summary: document.getElementById('bcWantedSummary').value.trim(),
-                image: wantedFile ? URL.createObjectURL(wantedFile) : null,
-                file: wantedFile
-            },
+            heroUrl,
+            wanted: readBlock('bcWanted', 'wanted'),
             articles,
-            side: {
-                title: document.getElementById('bcSideTitle').value.trim(),
-                author: document.getElementById('bcSideAuthor').value.trim(),
-                body: document.getElementById('bcSideBody').value,
-                summary: document.getElementById('bcSideSummary').value.trim(),
-                image: sideFile ? URL.createObjectURL(sideFile) : null,
-                file: sideFile
-            },
-            box: {
-                title: document.getElementById('bcBoxTitle').value.trim(),
-                body: document.getElementById('bcBoxBody').value,
-                summary: document.getElementById('bcBoxSummary').value.trim(),
-                image: boxFile ? URL.createObjectURL(boxFile) : null,
-                file: boxFile
-            }
+            side: readBlock('bcSide', 'side'),
+            box: readBlock('bcBox', 'box')
         };
     }
 
     function setStatus(msg, kind) {
         const el = document.getElementById('bcStatus');
         if (!el) return;
-        el.textContent = msg || '';
+        if (/<[a-z][\s\S]*>/i.test(msg || '')) el.innerHTML = msg || '';
+        else el.textContent = msg || '';
         el.className = 'bcx-status' + (kind ? ' ' + kind : '');
+    }
+
+    function setImportStatus(msg, kind) {
+        const el = document.getElementById('bcImportStatus');
+        if (!el) return;
+        if (/<[a-z][\s\S]*>/i.test(msg || '')) el.innerHTML = msg || '';
+        else el.textContent = msg || '';
+        el.className = 'bcx-status' + (kind ? ' ' + kind : '');
+    }
+
+    function isAdminForImport() {
+        try {
+            const raw = localStorage.getItem('bloxbulletin_discord_user');
+            const user = raw ? JSON.parse(raw) : null;
+            return !!(user && ADMIN_DISCORD_IDS.includes(String(user.id || '')));
+        } catch { return false; }
     }
 
     function wireThemeChecks() {
@@ -1386,7 +1664,7 @@ ${body}
             }
             const n = nextNum || (window.BLOX_LAST_BULLETIN || 25) + 1;
             document.getElementById('bcxPanel').innerHTML = buildFormHtml(n);
-            _bcState = { theme: null, articles: [] };
+            _bcState = { theme: null, articles: [], imported: { heroFile: null, heroPreview: null, heroUrl: null, wanted: {}, side: {}, box: {}, articles: [] } };
             wireThemeChecks();
             wireImgLabel('bcHero', 'bcHeroLabel');
             wireImgLabel('bcWantedImg', 'bcWantedImgLabel');
@@ -1414,6 +1692,171 @@ ${body}
         removeArticle(i) {
             const row = document.querySelector(`.bcx-article[data-i="${i}"]`);
             if (row) row.remove();
+        },
+
+        async importFromUrl() {
+            if (API._importing) return;
+            if (!isAdminForImport()) {
+                setImportStatus('Connexion admin Discord requise.', 'err');
+                return;
+            }
+
+            const urlInput = document.getElementById('bcImportUrl');
+            const btn = document.getElementById('bcImportBtn');
+            let url;
+            try { url = normalizeImportUrl(urlInput ? urlInput.value : ''); }
+            catch (e) { setImportStatus(e.message, 'err'); return; }
+
+            API._importing = true;
+            if (btn) { btn.disabled = true; btn.textContent = 'Import en cours…'; }
+            setStatus('');
+            try {
+                setImportStatus('Téléchargement du bulletin officiel…');
+                const page = await callUpdateRelay('fetchBulletinPage', { url });
+                const src = extractBulletinSource(page.html || '', page.url || url);
+
+                setImportStatus('Traduction en français…');
+                const translated = await callUpdateRelay('translateBulletin', {
+                    subtitle: src.subtitle,
+                    footer: src.footer,
+                    sections: src.sections.map((s) => ({ title: s.title, author: s.author, body: s.body }))
+                });
+                const tr = translated && translated.data ? translated.data : translated;
+                const trSections = Array.isArray(tr.sections) ? tr.sections : [];
+                if (trSections.length !== src.sections.length) {
+                    throw new Error('La traduction ne correspond pas au nombre de sections extraites.');
+                }
+
+                setImportStatus('Téléchargement des images…');
+                const fetchMap = new Map();
+                const ensureFile = async (imageUrl, name) => {
+                    if (!imageUrl) return null;
+                    if (fetchMap.has(imageUrl)) return fetchMap.get(imageUrl);
+                    const promise = fetchImageAsFile(imageUrl, name)
+                        .then((file) => {
+                            const url = URL.createObjectURL(file);
+                            return { file, url, remoteUrl: imageUrl };
+                        })
+                        .catch((err) => {
+                            console.warn('[BulletinCreator] image ignorée', imageUrl, err);
+                            return { file: null, url: null, remoteUrl: imageUrl };
+                        });
+                    fetchMap.set(imageUrl, promise);
+                    return promise;
+                };
+
+                const imported = { heroFile: null, heroPreview: null, heroUrl: null, wanted: {}, side: {}, box: {}, articles: [] };
+                if (src.hero) {
+                    const hero = await ensureFile(src.hero, 'hero-source.jpg');
+                    imported.heroFile = hero?.file || null;
+                    imported.heroPreview = hero?.url || null;
+                    imported.heroUrl = hero?.file ? null : (hero?.remoteUrl || src.hero);
+                }
+
+                const mapSection = async (section, i) => {
+                    const fr = trSections[i] || {};
+                    const images = [];
+                    const files = [];
+                    let firstRemote = null;
+                    for (let j = 0; j < (section.images || []).length; j++) {
+                        const img = await ensureFile(section.images[j], `article-${i + 1}-${j + 1}.jpg`);
+                        if (img?.url) images.push(img.url);
+                        else if (img?.remoteUrl) images.push(img.remoteUrl);
+                        if (img?.file) files.push(img.file);
+                        if (!firstRemote && img?.remoteUrl) firstRemote = img.remoteUrl;
+                    }
+                    return {
+                        title: String(fr.title || section.title || '').trim(),
+                        author: String(fr.author || section.author || '').trim(),
+                        body: String(fr.body || section.body || '').trim(),
+                        summary: String(fr.summary || '').trim(),
+                        image: images[0] || null,
+                        images,
+                        file: files[0] || null,
+                        files,
+                        remoteUrl: firstRemote
+                    };
+                };
+
+                const translatedSections = [];
+                for (let i = 0; i < src.sections.length; i++) {
+                    setImportStatus(`Téléchargement des images… (${i + 1}/${src.sections.length})`);
+                    translatedSections.push(await mapSection(src.sections[i], i));
+                }
+
+                // Le design standard réserve : 1 story à la une (wanted),
+                // les stories intermédiaires en colonne gauche (articles),
+                // la dernière en colonne droite (side). L'encadré jaune est
+                // un emplacement promo, on le laisse vide pour un import.
+                imported.wanted = translatedSections[0] || {};
+                imported.articles = translatedSections.slice(1, Math.max(1, translatedSections.length - 1));
+                imported.side = translatedSections.length > 1 ? translatedSections[translatedSections.length - 1] : {};
+                imported.box = {};
+                _bcState.imported = imported;
+
+                // Remplissage du formulaire
+                if (src.num && Number.isFinite(src.num)) document.getElementById('bcNum').value = src.num;
+                if (src.dateIso) document.getElementById('bcDate').value = src.dateIso;
+                if (src.banner) document.getElementById('bcBanner').value = src.banner;
+                if (src.journalTitle) document.getElementById('bcJournal').value = src.journalTitle;
+                document.getElementById('bcSubtitle').value = String(tr.subtitle || src.subtitle || '').trim();
+                document.getElementById('bcAuthor').value = '';
+
+                const fill = (prefix, data) => {
+                    document.getElementById(prefix + 'Title').value = data?.title || '';
+                    const authorEl = document.getElementById(prefix + 'Author');
+                    if (authorEl) authorEl.value = data?.author || '';
+                    document.getElementById(prefix + 'Body').value = data?.body || '';
+                    document.getElementById(prefix + 'Summary').value = data?.summary || '';
+                    const imgInput = document.getElementById(prefix + 'Img');
+                    const label = document.getElementById(prefix + 'ImgLabel');
+                    if (imgInput) imgInput.value = '';
+                    if (label) {
+                        if (data?.image) label.innerHTML = `<img src="${esc(data.image)}" alt=""> Image importée`;
+                        else if (data?.remoteUrl) label.innerHTML = `<span style="color:rgba(210,220,255,.55)">Image distante conservée</span>`;
+                        else label.innerHTML = '';
+                    }
+                };
+                fill('bcWanted', imported.wanted);
+                fill('bcSide', imported.side);
+                fill('bcBox', imported.box);
+
+                const heroInput = document.getElementById('bcHero');
+                if (heroInput) heroInput.value = '';
+                const heroLabel = document.getElementById('bcHeroLabel');
+                if (heroLabel) {
+                    if (imported.heroPreview) heroLabel.innerHTML = `<img src="${esc(imported.heroPreview)}" alt=""> Image importée`;
+                    else if (imported.heroUrl) heroLabel.innerHTML = `<span style="color:rgba(210,220,255,.55)">Image distante conservée</span>`;
+                    else heroLabel.innerHTML = '';
+                }
+
+                const wrap = document.getElementById('bcArticles');
+                wrap.innerHTML = '';
+                const artList = imported.articles.length ? imported.articles : [{ title: '', author: '', body: '', summary: '', image: null, images: [], file: null, files: [] }];
+                artList.forEach((art, i) => {
+                    wrap.insertAdjacentHTML('beforeend', articleRowHtml(i));
+                    const row = wrap.querySelector(`.bcx-article[data-i="${i}"]`);
+                    row.querySelector('.bc-art-title').value = art.title || '';
+                    row.querySelector('.bc-art-author').value = art.author || '';
+                    row.querySelector('.bc-art-body').value = art.body || '';
+                    row.querySelector('.bc-art-summary').value = art.summary || '';
+                    const label = row.querySelector('.bc-art-imglabel');
+                    if (label) {
+                        if (art.image) label.innerHTML = `<img src="${esc(art.image)}" alt=""> Image importée`;
+                        else if (art.remoteUrl) label.innerHTML = `<span style="color:rgba(210,220,255,.55)">Image distante conservée</span>`;
+                    }
+                });
+
+                const heroNote = imported.heroPreview ? 'hero OK' : (imported.heroUrl ? 'hero distant' : 'pas de hero');
+                setImportStatus(`✅ Import terminé : ${translatedSections.length} sections traduites (${heroNote}). Vérifie puis clique sur « Aperçu ».`, 'ok');
+                document.getElementById('bcPreviewMeta').textContent = 'Importé depuis gamerrobot.com — aperçu à générer';
+            } catch (e) {
+                console.error('[BulletinCreator] import', e);
+                setImportStatus('❌ ' + (e.message || 'Import impossible.'), 'err');
+            } finally {
+                API._importing = false;
+                if (btn) { btn.disabled = false; btn.textContent = '📥 Importer + traduire'; }
+            }
         },
 
         async preview() {
