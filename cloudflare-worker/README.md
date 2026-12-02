@@ -59,11 +59,17 @@ Sur iPhone/iPad, les notifications web ne fonctionnent qu’à partir d’iOS 16
 
 ## Notifications Discord
 
-Le service Node.js avec `discord.js` se trouve dans `discord-bot/`. Héberge ce dossier sur un service Node.js qui garde le processus actif, puis configure ses variables dans le panneau sécurisé de l’hébergeur. Invite le bot sur le serveur avec les permissions **Voir les salons**, **Envoyer des messages** et **Intégrer des liens**; aucun intent privilégié n’est nécessaire.
+Le Worker envoie les messages directement à l’API Discord; il n’est pas nécessaire d’héberger un processus Node.js toujours actif. Invite le bot sur le serveur et donne-lui dans les deux salons les permissions **Voir le salon**, **Envoyer des messages** et **Intégrer des liens**.
 
-Dans les secrets du Worker Cloudflare, ajoute `DISCORD_BOT_URL` (URL HTTPS du service, sans `/notify`) et `DISCORD_BOT_SECRET` (même secret que dans le service). Redéploie ensuite `update-relay.js`. Le Worker transmet alors les nouvelles cards/updates et bulletins; les réponses sont vérifiées avec le compte Discord connecté et les données de Firebase avant de demander le MP.
+Dans **Settings → Variables and Secrets** du Worker Cloudflare, ajoute :
+- `DISCORD_BOT_TOKEN` : jeton du bot, à garder secret.
+- `DISCORD_CARD_CHANNEL_ID` : identifiant numérique du salon des cards.
+- `DISCORD_BULLETIN_CHANNEL_ID` : identifiant numérique du salon des bulletins.
+- `DISCORD_BOT_SECRET` : secret aléatoire partagé uniquement avec GitHub Actions pour les bulletins automatiques.
 
-Pour les bulletins ajoutés par le workflow automatique `.github/workflows/auto_bulletin.yml`, ajoute aussi `DISCORD_BOT_URL` et `DISCORD_BOT_SECRET` dans **Settings → Secrets and variables → Actions** du dépôt GitHub. Les alertes automatiques sont ignorées tant que ces deux secrets ne sont pas définis. Choisis les identifiants des salons dans les variables du bot, jamais dans le code public.
+Les MP de bienvenue et de réponse sont envoyés directement. Les annonces de cards et de bulletins sont placées dans une file Firebase et traitées par lots de 12 destinataires par minute; la file inclut au maximum 500 personnes inscrites. Dans **Workers & Pages → blox-update-relay → Settings → Triggers → Cron Triggers**, configure `* * * * *` (chaque minute) pour vider la file. Les tâches terminées sont supprimées après 30 jours.
+
+Pour les bulletins ajoutés automatiquement par `.github/workflows/auto_bulletin.yml`, ajoute `DISCORD_BOT_SECRET` dans **Settings → Secrets and variables → Actions** du dépôt GitHub, avec la même valeur que dans Cloudflare. Aucun lien d’hébergement Node.js ni numéro de carte n’est nécessaire.
 
 Les jetons sont chiffrés dans `site_stats/push_tokens` avec une clé dérivée de `FIREBASE_EDITOR_PASSWORD`. Changer ce mot de passe invalide les appareils déjà enregistrés : ils devront réactiver les alertes.
 

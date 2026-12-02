@@ -45,18 +45,185 @@ async function firebaseRequest(env, path, token, method, body) {
   return result;
 }
 
-async function notifyDiscordBot(env, event) {
-  if (!env.DISCORD_BOT_URL || !env.DISCORD_BOT_SECRET) return { sent: false, skipped: true };
-  const response = await fetch(`${env.DISCORD_BOT_URL.replace(/\/$/, '')}/notify`, {
+const DISCORD_API = 'https://discord.com/api/v10';
+const DISCORD_SITE = 'https://bloxnewsfr.github.io/BloxNews-FR';
+const DISCORD_QUEUE_PATH = 'site_stats/discord_auth/announcement_dm_queue';
+const DISCORD_SUBSCRIPTIONS_PATH = 'site_stats/discord_auth/announcement_dm_subscriptions';
+
+async function discordApi(env, path, body) {
+  if (!env.DISCORD_BOT_TOKEN) throw new Error('Le jeton du bot Discord manque dans les secrets Cloudflare.');
+  const response = await fetch(`${DISCORD_API}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.DISCORD_BOT_SECRET}` },
-    body: JSON.stringify(event),
+    headers: {
+      Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
   });
+  const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    throw new Error(result.error || `Le bot Discord a refusé la notification (${response.status}).`);
+    const error = new Error(result.message || `Discord a refusé l’envoi (${response.status}).`);
+    error.status = response.status;
+    error.retryAfter = Number(result.retry_after) || 0;
+    throw error;
   }
-  return response.json().catch(() => ({ sent: true }));
+  return result;
+}
+
+function discordEmbed(event) {
+  const isBulletin = event.type === 'bulletin';
+  const isReply = event.type === 'reply';
+  const isWelcome = event.type === 'welcome';
+  const url = typeof event.url === 'string' && event.url.startsWith(`${DISCORD_SITE}/`)
+    ? event.url : `${DISCORD_SITE}/index.html`;
+  let title = String(event.title || '').slice(0, 240);
+  let description = String(event.description || '').slice(0, 1000);
+  let color = isBulletin ? 0x3978e8 : 0xe94b5a;
+
+  if (isWelcome) {
+    title = 'Annonces BloxNews activées';
+    const username = String(event.username || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
+    description = `Salut${username ? ` ${username}` : ''} ! Je suis le bot de BloxNews FR. Tu recevras ici les annonces des nouvelles cards et des bulletins. Tu peux arrêter ces MP à tout moment dans les paramètres de ton profil sur le site.`;
+  } else if (isReply) {
+    title = 'Tu as reçu une réponse';
+    const authorName = String(event.authorName || 'Un membre').replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
+    const excerpt = String(event.excerpt || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 500);
+    description = `**${authorName}** a répondu à ton commentaire${excerpt ? ` :\n> ${excerpt}` : '.'}`;
+    color = 0x5865f2;
+  } else {
+    if (isBulletin && /^\d{3}$/.test(event.number || '')) title = `Bulletin #${event.number}`;
+    if (!title) title = isBulletin ? 'Nouveau bulletin' : 'Nouvelle card';
+    if (!description) description = 'Une nouveauté vient d’être publiée.';
+  }
+
+  const embed = {
+    color,
+    title,
+    description,
+    url: isWelcome ? `${DISCORD_SITE}/index.html` : url,
+    footer: { text: 'BloxNews FR' },
+    timestamp: new Date().toISOString(),
+  };
+  if (isReply) embed.fields = [{ name: 'Discussion', value: String(event.title || 'BloxNews FR').slice(0, 120) }];
+  return embed;
+}
+
+async function sendDiscordDm(env, recipientId, embed) {
+  if (!/^\d{5,30}$/.test(String(recipientId))) throw new Error('Identifiant Discord invalide.');
+  const channel = await discordApi(env, '/users/@me/channels', { recipient_id: String(recipientId) });
+  if (!/^\d{5,30}$/.test(String(channel.id || ''))) throw new Error('Discord n’a pas créé le MP.');
+  await discordApi(env, `/channels/${channel.id}/messages`, {
+    embeds: [embed], allowed_mentions: { parse: [] },
+  });
+}
+
+async function queueDiscordAnnouncement(env, event, idToken) {
+  if (typeof event.eventId !== 'string' || !event.eventId || event.eventId.length > 180) {
+    throw new Error('Identifiant d’annonce Discord invalide.');
+  }
+  const key = encodeFirebaseKey(event.eventId);
+  const jobPath = `${DISCORD_QUEUE_PATH}/${key}`;
+  const existing = await firebaseRequest(env, jobPath, idToken, 'GET');
+  if (existing) return { sent: true, duplicate: true, queued: existing.status !== 'done' };
+
+  const subscriptions = await firebaseRequest(env, DISCORD_SUBSCRIPTIONS_PATH, idToken, 'GET') || {};
+  const recipientIds = Object.entries(subscriptions)
+    .filter(([id, record]) => /^\d{5,30}$/.test(id) && record?.enabled === true)
+    .map(([id]) => id)
+    .slice(0, 500);
+  const job = {
+    event: {
+      type: event.type,
+      eventId: event.eventId,
+      number: event.number || '',
+      title: String(event.title || '').slice(0, 240),
+      description: String(event.description || '').slice(0, 1000),
+      url: typeof event.url === 'string' ? event.url.slice(0, 500) : '',
+    },
+    recipientIds,
+    cursor: 0,
+    channelSent: false,
+    status: 'pending',
+    createdAt: Date.now(),
+  };
+  await firebaseRequest(env, jobPath, idToken, 'PUT', job);
+  return { sent: true, queued: true, recipientCount: recipientIds.length };
+}
+
+async function notifyDiscordBot(env, event) {
+  if (!env.DISCORD_BOT_TOKEN) return { sent: false, skipped: true };
+  if (event.type === 'welcome' || event.type === 'reply') {
+    await sendDiscordDm(env, event.recipientId, discordEmbed(event));
+    return { sent: true };
+  }
+  if (!['card', 'bulletin'].includes(event.type)) throw new Error('Type de notification Discord inconnu.');
+  const channelId = event.type === 'bulletin' ? env.DISCORD_BULLETIN_CHANNEL_ID : env.DISCORD_CARD_CHANNEL_ID;
+  if (!/^\d{5,30}$/.test(String(channelId || ''))) throw new Error('Identifiant de salon Discord manquant ou invalide dans Cloudflare.');
+  const idToken = await firebaseToken(env);
+  return queueDiscordAnnouncement(env, event, idToken);
+}
+
+async function processDiscordAnnouncementQueue(env) {
+  const idToken = await firebaseToken(env);
+  const jobs = await firebaseRequest(env, DISCORD_QUEUE_PATH, idToken, 'GET') || {};
+  const entries = Object.entries(jobs);
+  const jobEntry = entries
+    .filter(([, job]) => job?.status === 'pending')
+    .sort((a, b) => Number(a[1].createdAt || 0) - Number(b[1].createdAt || 0))[0];
+
+  if (!jobEntry) {
+    const expired = entries.find(([, job]) => job?.status === 'done' && Date.now() - Number(job.completedAt || job.createdAt || 0) > 30 * 86400_000);
+    if (expired) await firebaseRequest(env, `${DISCORD_QUEUE_PATH}/${encodeFirebaseKey(expired[0])}`, idToken, 'DELETE');
+    return;
+  }
+
+  const [key, job] = jobEntry;
+  const jobPath = `${DISCORD_QUEUE_PATH}/${encodeFirebaseKey(key)}`;
+  let cursor = Math.max(0, Number(job.cursor) || 0);
+  let channelSent = job.channelSent === true;
+  if (!channelSent) {
+    const channelId = job.event?.type === 'bulletin' ? env.DISCORD_BULLETIN_CHANNEL_ID : env.DISCORD_CARD_CHANNEL_ID;
+    try {
+      if (!/^\d{5,30}$/.test(String(channelId || ''))) throw new Error('Identifiant de salon Discord manquant ou invalide dans Cloudflare.');
+      await discordApi(env, `/channels/${channelId}/messages`, {
+        embeds: [discordEmbed(job.event || {})], allowed_mentions: { parse: [] },
+      });
+      channelSent = true;
+    } catch (error) {
+      if ([401, 403, 429].includes(error.status) || !error.status || error.status >= 500) throw error;
+      console.error('Discord channel announcement failed:', error.message);
+      channelSent = true;
+    }
+  }
+
+  const subscriptions = await firebaseRequest(env, DISCORD_SUBSCRIPTIONS_PATH, idToken, 'GET') || {};
+  const recipientIds = Array.isArray(job.recipientIds) ? job.recipientIds : [];
+  const batchEnd = Math.min(recipientIds.length, cursor + 12);
+  const embed = discordEmbed(job.event || {});
+  while (cursor < batchEnd) {
+    const recipientId = String(recipientIds[cursor]);
+    if (subscriptions[recipientId]?.enabled === true) {
+      try {
+        await sendDiscordDm(env, recipientId, embed);
+      } catch (error) {
+        if (error.status === 429 || !error.status || error.status >= 500) {
+          await firebaseRequest(env, jobPath, idToken, 'PATCH', { cursor, channelSent, lastAttemptAt: Date.now() });
+          throw error;
+        }
+        console.error(`Announcement DM failed for ${recipientId}:`, error.message);
+      }
+    }
+    cursor += 1;
+  }
+
+  const complete = cursor >= recipientIds.length;
+  await firebaseRequest(env, jobPath, idToken, 'PATCH', {
+    cursor,
+    channelSent,
+    status: complete ? 'done' : 'pending',
+    ...(complete ? { completedAt: Date.now() } : {}),
+    lastAttemptAt: Date.now(),
+  });
 }
 
 async function notifyDiscordBestEffort(env, event) {
@@ -884,6 +1051,13 @@ async function deleteBulletinOnGitHub(env, num) {
 }
 
 export default {
+  async scheduled(_controller, env) {
+    try {
+      await processDiscordAnnouncementQueue(env);
+    } catch (error) {
+      console.error('Discord announcement queue failed:', error?.message || error);
+    }
+  },
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
     if (request.method !== 'POST') return json({ error: 'Méthode non autorisée.' }, 405);
@@ -902,6 +1076,26 @@ export default {
       const raw = JSON.stringify(input);
       if (raw.length > MAX_REQUEST_BYTES) return json({ error: 'Requête trop volumineuse.' }, 413);
     } catch { /* ignore */ }
+
+    if (input?.action === 'notifyAutoBulletin') {
+      if (!env.DISCORD_BOT_SECRET || request.headers.get('Authorization') !== `Bearer ${env.DISCORD_BOT_SECRET}`) {
+        return json({ error: 'Accès refusé.' }, 401);
+      }
+      if (typeof input.number !== 'string' || !/^\d{3}$/.test(input.number) || input.number === '000') {
+        return json({ error: 'Numéro de bulletin invalide.' }, 400);
+      }
+      try {
+        const result = await notifyDiscordBot(env, {
+          type: 'bulletin', eventId: `bulletin:${input.number}`, number: input.number,
+          title: `Bulletin #${input.number}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
+          url: `${DISCORD_SITE}/${input.number}/bulletin-${input.number}.html`,
+        });
+        return json({ ok: true, discordNotification: result });
+      } catch (error) {
+        console.error('Automatic bulletin Discord notification failed:', error);
+        return json({ error: error?.message || 'Impossible de publier l’annonce Discord.' }, 502);
+      }
+    }
 
     if (input?.action === 'listAnnouncementSubscribers') {
       if (!env.DISCORD_BOT_SECRET || request.headers.get('Authorization') !== `Bearer ${env.DISCORD_BOT_SECRET}`) {
@@ -946,7 +1140,7 @@ export default {
         }
         const current = await firebaseRequest(env, subscriptionPath, idToken, 'GET');
         if (current?.enabled === true) return json({ consent: true, alreadyEnabled: true });
-        if (!env.DISCORD_BOT_URL || !env.DISCORD_BOT_SECRET) {
+        if (!env.DISCORD_BOT_TOKEN) {
           return json({ error: 'Les MP d’annonces ne sont pas encore configurés. Réessaie plus tard.' }, 503);
         }
         await notifyDiscordBot(env, {

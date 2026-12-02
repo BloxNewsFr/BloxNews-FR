@@ -53,16 +53,15 @@ jobs:
       - name: Notify Discord about a new bulletin
         if: steps.commit.outputs.bulletin_num != ''
         env:
-          DISCORD_BOT_URL: ${{ secrets.DISCORD_BOT_URL }}
           DISCORD_BOT_SECRET: ${{ secrets.DISCORD_BOT_SECRET }}
           NUM: ${{ steps.commit.outputs.bulletin_num }}
         run: |
-          if [ -n "$DISCORD_BOT_URL" ] && [ -n "$DISCORD_BOT_SECRET" ]; then
+          if [ -n "$DISCORD_BOT_SECRET" ]; then
             curl --fail-with-body --silent --show-error \
               -H "Authorization: Bearer $DISCORD_BOT_SECRET" \
               -H "Content-Type: application/json" \
-              -d "{\"type\":\"bulletin\",\"eventId\":\"bulletin:$NUM\",\"number\":\"$NUM\",\"title\":\"Bulletin #$NUM\",\"description\":\"Le dernier numéro du Blox Bulletin vient de paraître.\",\"url\":\"https://bloxnewsfr.github.io/BloxNews-FR/$NUM/bulletin-$NUM.html\"}" \
-              "${DISCORD_BOT_URL%/}/notify"
+              -d "{\"action\":\"notifyAutoBulletin\",\"number\":\"$NUM\"}" \
+              "https://blox-update-relay.c9yz5m8pw6.workers.dev"
           else
             echo "Discord bot secrets are not configured; skipping notification."
           fi
