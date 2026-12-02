@@ -273,16 +273,23 @@
         const num = numMatch ? parseInt(numMatch[1], 10) : null;
         const journalTitle = titleText.replace(/#\s*0*\d{1,3}\b.*$/, '').trim() || 'The Blox Bulletin';
 
+        const resolveAbsoluteImage = (raw) => {
+            const value = String(raw || '').trim();
+            if (!value || /^data:/i.test(value)) return null;
+            try {
+                const url = new URL(value, sourceUrl);
+                if (url.protocol === 'http:') url.protocol = 'https:';
+                return url.href;
+            } catch { return null; }
+        };
+
         const seenImages = new Set();
         const resolveImage = (img) => {
             const src = img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-original') || '';
-            if (!src || /^data:/i.test(src)) return null;
-            try {
-                const abs = new URL(src.trim(), sourceUrl).href;
-                if (seenImages.has(abs)) return null;
-                seenImages.add(abs);
-                return abs;
-            } catch { return null; }
+            const abs = resolveAbsoluteImage(src);
+            if (!abs || seenImages.has(abs)) return null;
+            seenImages.add(abs);
+            return abs;
         };
 
         const sections = [];
@@ -295,19 +302,38 @@
             clone.querySelectorAll('h1,h2,h3,.author,img,script,style,noscript,svg').forEach((n) => n.remove());
             const body = blocksFromNode(clone).join('\n\n');
             if (!secTitle && !body) return;
-            sections.push({ title: secTitle, author, body, images });
+
+            const classes = sec.classList;
+            sections.push({
+                title: secTitle,
+                author,
+                body,
+                images,
+                fullWidth: classes.contains('full-width'),
+                sideArticle: classes.contains('side-article')
+            });
         });
         if (!sections.length) throw new Error('Aucune section de bulletin reconnue sur cette page.');
 
         const footer = (doc.querySelector('.footer-note')?.textContent || '').replace(/\s+/g, ' ').trim();
 
-        let hero = null;
-        if (sections[0] && sections[0].images.length) {
-            hero = sections[0].images.shift();
-        } else {
-            for (const section of sections) {
-                if (section.images.length) { hero = section.images.shift(); break; }
-            }
+        // Image de couverture : on utilise l'image de partage / à la une de
+        // l'article (og:image), et non la première image d'une section.
+        // Ainsi, l'image de la première story reste dans sa section.
+        const ogImage = pageDoc.querySelector(
+            'meta[property="og:image"], meta[name="og:image"], meta[name="twitter:image"]'
+        );
+        let hero = resolveAbsoluteImage(ogImage && ogImage.getAttribute('content'));
+        if (!hero) {
+            const featured = pageDoc.querySelector(
+                'article > img, article .article__image img, .article-template__hero img, .featured-image img'
+            ) || pageDoc.querySelector('article img');
+            const featuredSrc = featured && (featured.getAttribute('src') || featured.getAttribute('data-src'));
+            hero = resolveAbsoluteImage(featuredSrc);
+        }
+        if (!hero) {
+            const firstImage = sections.find(section => section.images.length);
+            if (firstImage) hero = firstImage.images[0];
         }
 
         return {
@@ -406,13 +432,26 @@
         }
 
         if (opts.box && opts.box.title) {
-            body += `
+            if (opts.box.variant === 'story') {
+                body += `
+        <div class="wanted-box">
+            <h2 class="wanted-title">${esc(opts.box.title)}</h2>
+            ${opts.box.author ? `<span class="wanted-subtitle">Par ${esc(opts.box.author)}</span>` : ''}
+            ${opts.box.image ? `<img src="${esc(opts.box.image)}" alt="" class="wanted-img">` : ''}
+            <div class="wanted-text">
+                ${mdToHtml(opts.box.body || '')}
+                ${opts.box.summary ? `<div class="summary"><b>📌 Résumé :</b>${esc(opts.box.summary)}</div>` : ''}
+            </div>
+        </div>`;
+            } else {
+                body += `
         <div class="yellow-box">
             <h3>${esc(opts.box.title)}</h3>
             ${opts.box.image ? `<img src="${esc(opts.box.image)}" alt="">` : ''}
             ${opts.box.body ? mdToHtml(opts.box.body) : ''}
             ${opts.box.summary ? `<div class="summary"><b>📌 Résumé :</b>${esc(opts.box.summary)}</div>` : ''}
         </div>`;
+            }
         }
 
         if (!body) {
@@ -1464,6 +1503,10 @@ ${body}
             <input id="bcBoxTitle" type="text" placeholder="ACHETEZ MAINTENANT – …">
         </div>
         <div class="bcx-field">
+            <label for="bcBoxAuthor">Par (optionnel)</label>
+            <input id="bcBoxAuthor" type="text">
+        </div>
+        <div class="bcx-field">
             <label for="bcBoxImg">Image</label>
             <input id="bcBoxImg" type="file" accept="image/*">
             <span class="bcx-imglabel" id="bcBoxImgLabel"></span>
@@ -1567,6 +1610,7 @@ ${body}
                     ? URL.createObjectURL(inputFile)
                     : (imp.image || (file ? null : imp.remoteUrl) || null),
                 remoteUrl: file ? null : (imp.remoteUrl || null),
+                variant: imp.variant || null,
                 file
             };
         };
@@ -1777,7 +1821,9 @@ ${body}
                         images,
                         file: files[0] || null,
                         files,
-                        remoteUrl: firstRemote
+                        remoteUrl: firstRemote,
+                        fullWidth: !!section.fullWidth,
+                        sideArticle: !!section.sideArticle
                     };
                 };
 
@@ -1787,14 +1833,35 @@ ${body}
                     translatedSections.push(await mapSection(src.sections[i], i));
                 }
 
-                // Le design standard réserve : 1 story à la une (wanted),
-                // les stories intermédiaires en colonne gauche (articles),
-                // la dernière en colonne droite (side). L'encadré jaune est
-                // un emplacement promo, on le laisse vide pour un import.
+                // On respecte la disposition du bulletin officiel :
+                // - 1re section = story à la une
+                // - dernière section "side-article" = colonne de droite
+                // - section "full-width" finale = story pleine largeur (box)
+                // - le reste = articles de la colonne de gauche
                 imported.wanted = translatedSections[0] || {};
-                imported.articles = translatedSections.slice(1, Math.max(1, translatedSections.length - 1));
-                imported.side = translatedSections.length > 1 ? translatedSections[translatedSections.length - 1] : {};
-                imported.box = {};
+                const rest = translatedSections.slice(1);
+                let sideIndex = -1;
+                for (let i = rest.length - 1; i >= 0; i--) {
+                    if (rest[i].sideArticle && !rest[i].fullWidth) { sideIndex = i; break; }
+                }
+                let fullIndex = -1;
+                for (let i = rest.length - 1; i >= 0; i--) {
+                    if (i !== sideIndex && rest[i].fullWidth) { fullIndex = i; break; }
+                }
+                if (rest.length === 1) {
+                    // Pas assez de contenu pour une colonne de droite.
+                    imported.articles = [rest[0]];
+                    imported.side = {};
+                    imported.box = {};
+                } else {
+                    imported.articles = rest.filter((_, i) => i !== sideIndex && i !== fullIndex);
+                    imported.side = sideIndex >= 0
+                        ? rest[sideIndex]
+                        : (rest.length ? rest[rest.length - 1] : {});
+                    imported.box = fullIndex >= 0
+                        ? Object.assign({}, rest[fullIndex], { variant: 'story' })
+                        : {};
+                }
                 _bcState.imported = imported;
 
                 // Remplissage du formulaire
