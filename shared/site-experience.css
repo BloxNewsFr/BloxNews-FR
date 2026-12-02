@@ -131,3 +131,8 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
 .site-header__icons .site-notification__panel .site-notif-push-btn { text-align:left; white-space:normal; }
 .site-notif-push-btn__arrow { margin-left:auto; color:rgba(255,255,255,.42); font-size:15px; transition:transform .16s ease; }
 .site-notif-push-btn:hover .site-notif-push-btn__arrow { transform:translateX(2px); color:rgba(255,255,255,.8); }
+.site-notif-ios-note {
+    margin:-2px 12px 10px;
+    color:rgba(210,220,255,.5);
+    font:500 10.5px/1.5 Inter,sans-serif;
+}

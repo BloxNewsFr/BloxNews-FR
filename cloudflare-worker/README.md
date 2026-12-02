@@ -18,7 +18,7 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
    - `GEMINI_API_KEY` : clé API Google Gemini utilisée pour traduire le bulletin en français.
    - `GEMINI_MODEL` (optionnel) : modèle à utiliser en priorité (défaut : `gemini-2.5-flash`, avec repli automatique sur d’autres modèles Flash).
    Les actions `fetchBulletinPage` (téléchargement de la page gamerrobot.com) et `translateBulletin` (traduction Gemini) sont réservées aux admins Discord. Aucune clé n’est exposée au navigateur.
-6. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Remplace les branches `updates`, `content_edits`, `custom_cards` et `deleted_static_ids` par celles-ci, en remplaçant la valeur par cet UID :
+8. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Remplace les branches `updates`, `content_edits`, `custom_cards` et `deleted_static_ids` par celles-ci, en remplaçant la valeur par cet UID :
 
 ```json
 "updates": {
@@ -44,6 +44,20 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
 Ces branches ne doivent pas hériter d’un `.write` plus permissif défini sur la racine ou sur un parent : une autorisation d’écriture à un niveau supérieur s’applique aussi aux enfants. Ne mets pas `.write: true`. Les autres branches sont distinctes et gardent leurs règles actuelles; cette modification ne transforme pas les permissions de modération des commentaires en permissions serveur.
 
 Le compte technique ne doit servir qu’au Worker. Son mot de passe reste dans les secrets Cloudflare, jamais dans les fichiers du site. L’API key Firebase est déjà visible dans le code client; elle n’est pas un mot de passe.
+
+## Notifications push (PC, Android, iPhone/iPad)
+
+Les alertes utilisent **Firebase Cloud Messaging (FCM)**. Le site enregistre le jeton de chaque appareil via l’action publique `registerPushToken`, puis le Worker envoie les notifications avec l’API FCM HTTP v1.
+
+1. Dans la console Firebase du projet `blox-bulletin-comments`, ouvre **Paramètres du projet → Cloud Messaging** et vérifie que l’API **Firebase Cloud Messaging API (V1)** est activée.
+2. Dans **Paramètres du projet → Comptes de service**, génère une clé privée JSON pour un compte de service. Ajoute son contenu complet (une seule ligne JSON) comme secret Cloudflare `FCM_SERVICE_ACCOUNT_JSON`. Le Worker a besoin de `project_id`, `client_email` et `private_key`.
+3. La clé publique VAPID est déjà dans `shared/site-experience.js` (`VAPID_PUBLIC_KEY`). Si tu la régénères dans **Cloud Messaging → Configuration Web**, remplace-la aussi dans ce fichier et republie le site.
+4. Redéploie le Worker après avoir ajouté le secret. Le site doit aussi être republié pour prendre en compte les changements de `firebase-messaging-sw.js`, `manifest.json`, `shared/site-experience.js` et `shared/site-experience.css`.
+5. Vérifie la configuration avec les actions admin `pushStatus` (nombre de jetons + état FCM) et `pushTest` (envoi vers l’appareil courant). Elles nécessitent une connexion Discord admin, comme les autres actions sensibles.
+
+Sur iPhone/iPad, les notifications web ne fonctionnent qu’à partir d’iOS 16.4 et **uniquement lorsque le site est ajouté à l’écran d’accueil** (Partager → « Sur l’écran d’accueil »). Il faut ensuite ouvrir l’icône installée, puis activer les alertes depuis le panneau de notifications : Safari seul ne suffit pas. Sur Android et PC, l’autorisation suffit ; l’installation en application est recommandée mais pas obligatoire.
+
+Les jetons sont chiffrés dans `site_stats/push_tokens` avec une clé dérivée de `FIREBASE_EDITOR_PASSWORD`. Changer ce mot de passe invalide les appareils déjà enregistrés : ils devront réactiver les alertes.
 
 ## Statistiques visiteurs et lectures
 

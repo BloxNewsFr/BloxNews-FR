@@ -155,12 +155,19 @@ async function fcmAccessToken(env) {
   finally { cachedFcmAuth.pending = null; }
 }
 
-async function sendPushToSubscribers(env, idToken, { title, body, url }) {
+async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyToken = null) {
   if (typeof title !== 'string' || !title.trim() || title.length > 200) throw new Error('Titre de notification invalide.');
   const tokens = await firebaseRequest(env, 'site_stats/push_tokens', idToken, 'GET');
-  const entries = Object.entries(tokens || {}).filter(([, token]) =>
+  let entries = Object.entries(tokens || {}).filter(([, token]) =>
     (typeof token === 'string' && token.length > 10) || (token && token.v === 1 && token.ciphertext)
   );
+  if (onlyToken) {
+    const key = await sha256Hex(onlyToken);
+    if (!tokens || !tokens[key]) {
+      throw new Error('Cet appareil n’est pas encore enregistré. Active d’abord les alertes sur cet appareil.');
+    }
+    entries = [[key, tokens[key]]];
+  }
   if (!entries.length) return { sent: 0 };
   const account = JSON.parse(env.FCM_SERVICE_ACCOUNT_JSON || '{}');
   const accessToken = await fcmAccessToken(env);
@@ -423,6 +430,35 @@ async function handleAdminAction(env, input, idToken) {
     const { title, body, url } = input;
     if (body !== undefined && (typeof body !== 'string' || body.length > 500)) throw new Error('Texte de notification invalide.');
     return sendPushToSubscribers(env, idToken, { title, body, url });
+  }
+  if (action === 'pushStatus') {
+    const tokens = await firebaseRequest(env, 'site_stats/push_tokens', idToken, 'GET');
+    let fcmReady = false;
+    let fcmError = null;
+    try {
+      await fcmAccessToken(env);
+      fcmReady = true;
+    } catch (error) {
+      fcmError = error?.message || 'Configuration FCM invalide.';
+    }
+    return {
+      ok: true,
+      tokens: Object.keys(tokens || {}).length,
+      fcmReady,
+      fcmError,
+    };
+  }
+  if (action === 'pushTest') {
+    const token = input.token;
+    if (typeof token !== 'string' || token.length < 100 || token.length > 4096) {
+      throw new Error('Jeton de notification invalide pour cet appareil.');
+    }
+    const result = await sendPushToSubscribers(env, idToken, {
+      title: '🔔 Test Blox Leaks Network',
+      body: 'Les notifications push fonctionnent sur cet appareil.',
+      url: 'https://bloxnewsfr.github.io/BloxNews-FR/index.html',
+    }, token);
+    return { ok: true, ...result };
   }
   throw new Error('Action admin inconnue.');
 }
@@ -1093,7 +1129,7 @@ export default {
       if (!canManage && !canReadStats) return json({ error: 'Ce compte Discord ne peut pas gérer les updates.' }, 403);
 
       const updateActions = new Set(['create', 'editField', 'delete']);
-      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'getDiscordStats']);
+      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
       const gitActions = new Set(['createBulletin', 'deleteBulletin', 'gitBase', 'gitBlob', 'gitCommit', 'gitCheck', 'gitDeleteCommit']);
       const importActions = new Set(['fetchBulletinPage', 'translateBulletin']);
       if (!updateActions.has(input.action) && !adminActions.has(input.action) && !gitActions.has(input.action) && !importActions.has(input.action)) {
@@ -1286,7 +1322,7 @@ export default {
       const idToken = await firebaseToken(env);
       if (adminActions.has(input.action)) {
         const result = await handleAdminAction(env, input, idToken);
-        if (input.action === 'getDiscordStats') return json(result);
+        if (input.action === 'getDiscordStats' || input.action === 'pushStatus' || input.action === 'pushTest') return json(result);
       } else if (input.action === 'create') {
         const update = input.update;
         if (!update || update.id !== updateId || typeof update.title !== 'string' || update.title.length > 300 || typeof update.fullDesc !== 'string' || update.fullDesc.length > 30000) {

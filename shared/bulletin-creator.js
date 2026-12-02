@@ -72,7 +72,7 @@
 
     /* ── Compression image ── */
     function compressImage(file, maxDim, quality, maxChars) {
-        maxChars = maxChars || 85000; // sous la limite 100 Ko Cloudflare (blob base64)
+        maxChars = maxChars || 900000;
         return new Promise((resolve, reject) => {
             if (!file) return reject(new Error('Fichier manquant'));
             if (!/^image\//.test(file.type)) return reject(new Error('Type invalide : ' + file.type));
@@ -283,6 +283,22 @@
             } catch { return null; }
         };
 
+        // Shopify sert souvent une miniature `_1200x1200` via og:image.
+        // On retire ce suffixe pour récupérer l'image d'origine en pleine
+        // résolution avant de la compresser côté navigateur.
+        const upgradeShopifyImage = (raw) => {
+            const value = String(raw || '').trim();
+            if (!value) return value;
+            try {
+                const url = new URL(value, sourceUrl);
+                if (url.protocol === 'http:') url.protocol = 'https:';
+                if (!/shopify\.com$/i.test(url.hostname) && !/gamerrobot\.com$/i.test(url.hostname)) return url.href;
+                if (!/\/cdn\/shop\//i.test(url.pathname)) return url.href;
+                url.pathname = url.pathname.replace(/(_\d+x\d*(?:@\d+x)?)(\.[a-zA-Z0-9]{2,5})$/, '$2');
+                return url.href;
+            } catch { return value; }
+        };
+
         const seenImages = new Set();
         const resolveImage = (img) => {
             const src = img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-original') || '';
@@ -323,13 +339,13 @@
         const ogImage = pageDoc.querySelector(
             'meta[property="og:image"], meta[name="og:image"], meta[name="twitter:image"]'
         );
-        let hero = resolveAbsoluteImage(ogImage && ogImage.getAttribute('content'));
+        let hero = resolveAbsoluteImage(upgradeShopifyImage(ogImage && ogImage.getAttribute('content')));
         if (!hero) {
             const featured = pageDoc.querySelector(
                 'article > img, article .article__image img, .article-template__hero img, .featured-image img'
             ) || pageDoc.querySelector('article img');
             const featuredSrc = featured && (featured.getAttribute('src') || featured.getAttribute('data-src'));
-            hero = resolveAbsoluteImage(featuredSrc);
+            hero = resolveAbsoluteImage(upgradeShopifyImage(featuredSrc));
         }
         if (!hero) {
             const firstImage = sections.find(section => section.images.length);
@@ -1072,10 +1088,10 @@ ${body}
         ];
 
         const images = [
-            { key: 'hero', file: form.heroFile, dest: `${num}/img/hero.jpg`, maxDim: 1280, quality: 0.72 },
-            { key: 'wanted', file: form.wanted && form.wanted.file, dest: `${num}/img/wanted.jpg`, maxDim: 1100, quality: 0.7 },
-            { key: 'side', file: form.side && form.side.file, dest: `${num}/img/side.jpg`, maxDim: 900, quality: 0.68 },
-            { key: 'box', file: form.box && form.box.file, dest: `${num}/img/box.jpg`, maxDim: 900, quality: 0.68 }
+            { key: 'hero', file: form.heroFile, dest: `${num}/img/hero.jpg`, maxDim: 1800, quality: 0.86 },
+            { key: 'wanted', file: form.wanted && form.wanted.file, dest: `${num}/img/wanted.jpg`, maxDim: 1600, quality: 0.85 },
+            { key: 'side', file: form.side && form.side.file, dest: `${num}/img/side.jpg`, maxDim: 1200, quality: 0.84 },
+            { key: 'box', file: form.box && form.box.file, dest: `${num}/img/box.jpg`, maxDim: 1200, quality: 0.85 }
         ];
         (form.articles || []).forEach((a, i) => {
             const articleFiles = Array.isArray(a.files) && a.files.length ? a.files : (a.file ? [a.file] : []);
@@ -1085,25 +1101,31 @@ ${body}
                     key: 'art' + i + '-' + j,
                     file,
                     dest: `${num}/img/article-${i + 1}-${j + 1}.jpg`,
-                    maxDim: 900,
-                    quality: 0.68
+                    maxDim: 1400,
+                    quality: 0.85
                 });
             });
         });
         let heroCardImg = heroPublish && /^https?:\/\//i.test(heroPublish) ? heroPublish : null;
         let totalChars = html.length + css.length;
+        // Budget global généreux : chaque image peut monter jusqu'à 900 Ko
+        // de base64 (≈ 675 Ko de JPEG), largement sous la limite du Worker.
+        // On garde une marge pour ne pas créer de bulletins trop lourds.
+        const totalBudget = 8_000_000;
+        const imageCount = images.filter((img) => img.file).length;
+        let imageIndex = 0;
         for (const img of images) {
             if (!img.file) continue;
-            // budget restant pour rester sous la limite worker (~1,6 Mo utiles)
-            const remaining = 1_600_000 - totalChars;
-            const maxChars = Math.max(60000, Math.min(85000, Math.floor(remaining / Math.max(1, images.filter(x => x.file).length - images.indexOf(img)))));
+            imageIndex++;
+            const remaining = totalBudget - totalChars;
+            const maxChars = Math.max(180000, Math.min(900000, Math.floor(remaining / Math.max(1, imageCount - imageIndex + 1))));
             const { dataUrl } = await compressImage(img.file, img.maxDim, img.quality, maxChars);
             totalChars += dataUrl.length;
             files.push({ path: img.dest, content: dataUrl, encoding: 'base64-dataurl' });
             if (img.key === 'hero') heroCardImg = './' + img.dest;
             if (!heroCardImg) heroCardImg = './' + img.dest;
         }
-        if (totalChars > 1_900_000) {
+        if (totalChars > totalBudget) {
             throw new Error('Trop d\'images pour une seule publication (' + Math.round(totalChars / 1024) + ' Ko). Réduis le nombre ou la taille des images.');
         }
 
@@ -1274,12 +1296,22 @@ ${body}
 .bcx-field input[type="text"],
 .bcx-field input[type="number"],
 .bcx-field input[type="date"],
+.bcx-field input[type="url"],
 .bcx-field textarea,
 .bcx-field select{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:10px 13px;color:#edf0ff;font-family:Inter,sans-serif;font-size:13.5px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s;width:100%;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .bcx-field input[type="text"]:focus,
 .bcx-field input[type="number"]:focus,
 .bcx-field input[type="date"]:focus,
+.bcx-field input[type="url"]:focus,
 .bcx-field textarea:focus{border-color:rgba(135,164,255,.75);background:rgba(110,140,255,.08);box-shadow:0 0 0 3px rgba(110,140,255,.14)}
+.bcx-import-field{margin-bottom:14px}
+.bcx-urlbox{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(18,23,48,.92),rgba(9,12,28,.94));border:1px solid rgba(135,164,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.22);transition:border-color .2s,box-shadow .2s,background .2s}
+.bcx-urlbox:focus-within{border-color:rgba(255,218,0,.68);background:linear-gradient(135deg,rgba(24,28,54,.96),rgba(12,15,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 3px rgba(255,218,0,.13),0 10px 30px rgba(0,0,0,.28)}
+.bcx-urlbox__icon{font-size:16px;line-height:1;flex-shrink:0;filter:drop-shadow(0 0 7px rgba(255,218,0,.35));opacity:.9}
+.bcx-import-field .bcx-urlbox input.bcx-url-input{flex:1;min-width:0;width:auto;padding:10px 2px;background:transparent;border:none;border-radius:0;box-shadow:none;color:#f2f5ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.1px;outline:none}
+.bcx-urlbox__paste{flex-shrink:0;border:1px solid rgba(255,218,0,.28);border-radius:10px;padding:8px 14px;background:linear-gradient(135deg,rgba(255,218,0,.92),rgba(255,190,0,.92));color:#17130a;font:800 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.45px;cursor:pointer;box-shadow:0 3px 12px rgba(255,200,0,.2),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s,box-shadow .18s,filter .18s}
+.bcx-urlbox__paste:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 5px 18px rgba(255,200,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+.bcx-urlbox__paste:active{transform:translateY(0)}
 .bcx-field input[type="file"]{display:block;width:100%;min-width:0;box-sizing:border-box;color:rgba(230,235,255,.68);font:12px Inter,sans-serif;padding:7px 9px;background:rgba(7,10,24,.25);border:1px solid rgba(255,255,255,.12);border-radius:11px;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
 .bcx-field input[type="file"]:hover{border-color:rgba(155,175,255,.35);background:rgba(255,255,255,.055)}
 .bcx-field input[type="file"]::file-selector-button{margin-right:11px;padding:7px 12px;border:1px solid rgba(170,187,255,.3);border-radius:8px;color:#f3f5ff;background:linear-gradient(135deg,rgba(91,119,255,.32),rgba(255,255,255,.09));font:700 11px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:background .18s,border-color .18s}
@@ -1289,6 +1321,7 @@ ${body}
 .bcx-field input[type="date"]::-webkit-calendar-picker-indicator:hover{background:rgba(255,255,255,.12);opacity:1}
 .bcx-field textarea{min-height:88px;resize:vertical;line-height:1.55}
 .bcx-field input::placeholder,.bcx-field textarea::placeholder{color:rgba(197,207,241,.35)}
+.bcx-import-field .bcx-urlbox input.bcx-url-input::placeholder{color:rgba(167,180,220,.42)}
 
 /* ── Toolbar markdown ── */
 .bcx-mdbar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 7px;padding:7px;background:rgba(5,8,20,.24);border:1px solid rgba(255,255,255,.08);border-radius:12px}
@@ -1379,9 +1412,13 @@ ${body}
 <div class="bcx-body">
     <div class="bcx-section" id="bcImportSection">
         <h3>⚡ Import automatique depuis gamerrobot.com</h3>
-        <div class="bcx-field">
+        <div class="bcx-field bcx-import-field">
             <label for="bcImportUrl">Lien du bulletin officiel</label>
-            <input id="bcImportUrl" type="url" placeholder="https://gamerrobot.com/blogs/news/the-blox-bulletin-026" autocomplete="off" spellcheck="false">
+            <div class="bcx-urlbox">
+                <span class="bcx-urlbox__icon" aria-hidden="true">🔗</span>
+                <input id="bcImportUrl" class="bcx-url-input" type="url" placeholder="https://gamerrobot.com/blogs/news/the-blox-bulletin-026" autocomplete="off" spellcheck="false" inputmode="url">
+                <button class="bcx-urlbox__paste" type="button" onclick="BulletinCreator.pasteImportUrl()">Coller</button>
+            </div>
         </div>
         <div class="bcx-actions" style="margin-top:4px;padding-top:0;border-top:none">
             <button class="bcx-btn bcx-btn--primary" type="button" id="bcImportBtn" onclick="BulletinCreator.importFromUrl()">📥 Importer + traduire</button>
@@ -1736,6 +1773,26 @@ ${body}
         removeArticle(i) {
             const row = document.querySelector(`.bcx-article[data-i="${i}"]`);
             if (row) row.remove();
+        },
+
+        async pasteImportUrl() {
+            const input = document.getElementById('bcImportUrl');
+            if (!input) return;
+            try {
+                const text = await navigator.clipboard.readText();
+                if (!text || !text.trim()) {
+                    setImportStatus('Le presse-papiers est vide.', 'err');
+                    input.focus();
+                    return;
+                }
+                input.value = text.trim();
+                input.focus();
+                try { input.setSelectionRange(input.value.length, input.value.length); } catch { /* ignore */ }
+                setImportStatus('Lien collé. Clique sur « Importer + traduire ».', 'ok');
+            } catch {
+                input.focus();
+                setImportStatus('Impossible de lire le presse-papiers — colle le lien avec Cmd/Ctrl+V.', 'err');
+            }
         },
 
         async importFromUrl() {

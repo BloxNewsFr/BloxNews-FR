@@ -145,10 +145,11 @@
 
   // ── PWA : manifest + meta theme-color ──
   function initPWA() {
+    const base = appBasePath();
     // Manifest
     if (!document.querySelector('link[rel="manifest"]')) {
       const l = document.createElement('link');
-      l.rel = 'manifest'; l.href = '/BloxNews-FR/manifest.json';
+      l.rel = 'manifest'; l.href = base + 'manifest.json';
       document.head.appendChild(l);
     }
     // Theme color
@@ -160,9 +161,23 @@
     // Apple touch icon
     if (!document.querySelector('link[rel="apple-touch-icon"]')) {
       const a = document.createElement('link');
-      a.rel = 'apple-touch-icon'; a.href = '/BloxNews-FR/icons/icon-192x192.png';
+      a.rel = 'apple-touch-icon'; a.href = base + 'icons/icon-192x192.png';
       document.head.appendChild(a);
     }
+    // iOS : métadonnées pour l’ouverture en mode application depuis
+    // l’écran d’accueil (nécessaire aux notifications push sur iPhone).
+    const iosMeta = [
+      ['apple-mobile-web-app-capable', 'yes'],
+      ['mobile-web-app-capable', 'yes'],
+      ['apple-mobile-web-app-status-bar-style', 'black-translucent'],
+      ['apple-mobile-web-app-title', 'BF News']
+    ];
+    iosMeta.forEach(([name, content]) => {
+      if (document.querySelector(`meta[name="${name}"]`)) return;
+      const m = document.createElement('meta');
+      m.name = name; m.content = content;
+      document.head.appendChild(m);
+    });
   }
 
   // ── Notifications push FCM ──
@@ -176,6 +191,18 @@
   function appBasePath() {
     return location.pathname.startsWith('/BloxNews-FR/') ? '/BloxNews-FR/' : '/';
   }
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isStandaloneApp() {
+    return (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+      navigator.standalone === true;
+  }
+
+  const IOS_INSTALL_MESSAGE = 'Sur iPhone/iPad, ajoute d’abord le site à l’écran d’accueil (Partager → Sur l’écran d’accueil), puis ouvre l’icône et active les alertes.';
 
   function loadClassicScript(src) {
     return new Promise((resolve, reject) => {
@@ -215,6 +242,9 @@
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
       throw new Error('Les notifications push ne sont pas prises en charge par ce navigateur.');
     }
+    if (isIOSDevice() && !isStandaloneApp()) {
+      throw new Error(IOS_INSTALL_MESSAGE);
+    }
     if (Notification.permission !== 'granted') throw new Error('Autorise les notifications dans les réglages du navigateur.');
 
     try {
@@ -245,13 +275,25 @@
       if (!foregroundMessageBound && typeof messaging.onMessage === 'function') {
         messaging.onMessage(payload => {
           const data = payload?.data || payload?.notification || {};
-          if (Notification.permission === 'granted' && data.title) {
-            const notice = new Notification(data.title, {
-              body: data.body || 'Une nouveauté est disponible.',
-              icon: data.icon || '/BloxNews-FR/icons/icon-192x192.png',
-              data: { url: data.url || '/BloxNews-FR/index.html' }
-            });
-            notice.onclick = () => { window.focus(); location.href = notice.data.url; notice.close(); };
+          if (Notification.permission !== 'granted' || !data.title) return;
+          const options = {
+            body: data.body || 'Une nouveauté est disponible.',
+            icon: data.icon || `${appBasePath()}icons/icon-192x192.png`,
+            badge: data.badge || `${appBasePath()}icons/icon-96x96.png`,
+            data: { url: data.url || `${appBasePath()}index.html` },
+            tag: 'bloxnews-push'
+          };
+          try {
+            // iOS ne permet pas `new Notification()` : on passe par le
+            // service worker, qui gère aussi le clic.
+            if (reg && typeof reg.showNotification === 'function') {
+              reg.showNotification(data.title, options);
+            } else {
+              const notice = new Notification(data.title, options);
+              notice.onclick = () => { window.focus(); location.href = notice.data.url; notice.close(); };
+            }
+          } catch (error) {
+            console.warn('[PWA] Affichage de la notification impossible:', error.message);
           }
         });
         foregroundMessageBound = true;
@@ -278,6 +320,7 @@
       const label = btn.querySelector('span:nth-child(2)');
       const originalLabel = label?.textContent || 'Recevoir les alertes';
       try {
+        if (isIOSDevice() && !isStandaloneApp()) throw new Error(IOS_INSTALL_MESSAGE);
         const perm = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
         if (perm !== 'granted') throw new Error('Autorisation refusée. Modifie-la dans les réglages du navigateur.');
         await initPushNotifications();
@@ -286,10 +329,16 @@
         if (label) label.textContent = error.message || 'Activation impossible';
         btn.disabled = false;
         btn.setAttribute('aria-label', error.message || 'Réessayer d’activer les alertes');
-        setTimeout(() => { if (label?.isConnected) label.textContent = originalLabel; }, 5000);
+        setTimeout(() => { if (label?.isConnected) label.textContent = originalLabel; }, 8000);
       }
     });
     panel.querySelector('.site-notification__list').before(btn);
+    if (isIOSDevice() && !isStandaloneApp()) {
+      const note = document.createElement('div');
+      note.className = 'site-notif-ios-note';
+      note.textContent = 'iPhone/iPad : Partager → « Sur l’écran d’accueil », puis ouvre l’icône du site pour activer les alertes.';
+      btn.after(note);
+    }
   }
 
   ready(() => {
