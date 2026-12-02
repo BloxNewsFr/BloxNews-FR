@@ -4,6 +4,8 @@
     let profiles = [];
     let selectedId = '';
     let loading = false;
+    let announcementConsent = false;
+    let announcementConsentLoaded = false;
 
     function esc(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
@@ -43,6 +45,60 @@
             refreshConsentControl(error.message || 'Impossible d’enregistrer ce choix.');
         } finally {
             if (button) button.disabled = !window.BloxStats.hasDiscordSession();
+        }
+    }
+
+    function refreshAnnouncementConsentControl(message) {
+        const toggle = document.getElementById('settingsAnnouncementDmToggle');
+        const status = document.getElementById('announcementDmConsentStatus');
+        if (!toggle) return;
+        const connected = !!(window.BloxStats && window.BloxStats.hasDiscordSession());
+        toggle.disabled = !connected || !announcementConsentLoaded;
+        toggle.setAttribute('aria-checked', announcementConsent ? 'true' : 'false');
+        if (status) status.textContent = message || (connected
+            ? announcementConsentLoaded
+                ? (announcementConsent ? 'Inscription active. Tu peux arrêter les MP ici à tout moment.' : 'Inscription facultative. Un MP de bienvenue confirme que le bot peut te contacter.')
+                : 'Vérification de ton inscription…'
+            : 'Connecte-toi à Discord pour choisir si tu veux recevoir les annonces en MP.');
+    }
+
+    async function loadAnnouncementConsent() {
+        const connected = !!(window.BloxStats && window.BloxStats.hasDiscordSession());
+        if (!connected) {
+            announcementConsent = false;
+            announcementConsentLoaded = false;
+            refreshAnnouncementConsentControl();
+            return;
+        }
+        announcementConsentLoaded = false;
+        refreshAnnouncementConsentControl();
+        try {
+            announcementConsent = await window.BloxStats.getAnnouncementDmConsent();
+            announcementConsentLoaded = true;
+            refreshAnnouncementConsentControl();
+        } catch (error) {
+            refreshAnnouncementConsentControl(error.message || 'Impossible de charger ce choix.');
+        }
+    }
+
+    async function toggleAnnouncementDmConsent() {
+        const toggle = document.getElementById('settingsAnnouncementDmToggle');
+        if (!window.BloxStats || !announcementConsentLoaded) return;
+        const next = !announcementConsent;
+        if (toggle) toggle.disabled = true;
+        refreshAnnouncementConsentControl(next
+            ? 'Activation… le bot va envoyer un MP de bienvenue pour vérifier que les annonces peuvent te parvenir.'
+            : 'Désactivation…');
+        try {
+            announcementConsent = await window.BloxStats.setAnnouncementDmConsent(next);
+            announcementConsentLoaded = true;
+            refreshAnnouncementConsentControl(announcementConsent
+                ? 'Inscription activée. Le MP de bienvenue confirme que le bot peut te contacter.'
+                : 'Inscription désactivée. Tu ne recevras plus les annonces en MP.');
+        } catch (error) {
+            refreshAnnouncementConsentControl(error.message || 'Impossible d’enregistrer ce choix.');
+        } finally {
+            if (toggle) toggle.disabled = !window.BloxStats.hasDiscordSession();
         }
     }
 
@@ -145,10 +201,13 @@
             search.addEventListener('input', renderList);
         }
         refreshConsentControl();
+        loadAnnouncementConsent();
     }
 
-    window.BloxDiscordStats = { load, toggleVisitConsent, refreshConsentControl };
+    window.BloxDiscordStats = { load, toggleVisitConsent, toggleAnnouncementDmConsent, refreshConsentControl };
     window._refreshVisitConsentControl = refreshConsentControl;
+    window._refreshAnnouncementDmConsentControl = loadAnnouncementConsent;
+    window.addEventListener('blox-discord-authenticated', loadAnnouncementConsent);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
     else bind();
 })();

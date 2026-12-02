@@ -112,6 +112,20 @@
         return !!consent;
     }
 
+    async function getAnnouncementDmConsent() {
+        const token = discordToken();
+        if (!token) throw new Error('Connecte-toi avec Discord pour voir ce choix.');
+        const result = await send({ action: 'getAnnouncementDmConsent', discordAccessToken: token });
+        return result.consent === true;
+    }
+
+    async function setAnnouncementDmConsent(consent) {
+        const token = discordToken();
+        if (!token) throw new Error('Connecte-toi avec Discord pour modifier ce choix.');
+        const result = await send({ action: 'setAnnouncementDmConsent', discordAccessToken: token, consent: !!consent });
+        return result.consent === true;
+    }
+
     function loadDiscordDashboard(profileId) {
         const token = discordToken();
         if (!token) return Promise.reject(new Error('Reconnecte-toi avec un compte administrateur Discord.'));
@@ -142,7 +156,8 @@
 
     window.BloxStats = {
         recordVisit, recordDiscordLogin, recordBulletinView, recordCardView,
-        hasVisitConsent, hasDiscordSession: () => !!discordToken(), setVisitConsent, loadDiscordDashboard,
+        hasVisitConsent, hasDiscordSession: () => !!discordToken(), setVisitConsent,
+        getAnnouncementDmConsent, setAnnouncementDmConsent, loadDiscordDashboard,
         deleteDiscordProfileData,
     };
     window.addEventListener('blox-discord-authenticated', recordVisit);
