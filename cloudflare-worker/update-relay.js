@@ -1183,6 +1183,9 @@ export default {
             branch,
             repoValid: /^[\w.-]+\/[\w.-]+$/.test(repo),
             deletePasswordSet: !!env.DELETE_PASSWORD,
+            passwordOk: typeof input.password === 'string'
+              ? !!env.DELETE_PASSWORD && input.password === env.DELETE_PASSWORD
+              : null,
             authTest: null,
           };
           if (token && result.repoValid) {

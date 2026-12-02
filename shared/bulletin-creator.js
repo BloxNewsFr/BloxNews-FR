@@ -996,7 +996,7 @@ ${body}
                 msg = 'Session Discord expirée. Reconnecte-toi dans Paramètres → Profil Discord.';
             } else if (/GITHUB_/i.test(msg)) {
                 msg = msg + ' — (diagnostic complet dans la console du navigateur)';
-            } else if (/401|403/i.test(String(res.status))) {
+            } else if (!data?.error && /401|403/i.test(String(res.status))) {
                 msg = 'Accès refusé (' + res.status + '). Vérifie ton login Discord.';
             }
             throw new Error(msg);
@@ -2007,6 +2007,17 @@ ${body}
             const padded = fmtNum(n);
             if (!password) throw new Error('Mot de passe requis');
 
+            setStatus('Vérification des droits de suppression…');
+            const check = await callUpdateRelay('gitCheck', { password });
+            if (check) {
+                if (check.deletePasswordSet === false) {
+                    throw new Error('Aucun mot de passe de suppression n’est configuré dans le Worker. Ajoute le secret DELETE_PASSWORD dans Cloudflare, puis redéploie.');
+                }
+                if (check.passwordOk === false) {
+                    throw new Error('Mot de passe de suppression incorrect.');
+                }
+            }
+
             setStatus('Vérification de la base Git…');
             const base = await callUpdateRelay('gitBase', {});
 
@@ -2131,9 +2142,28 @@ ${body}
                 const url = './' + payload.num + '/bulletin-' + payload.num + '.html';
                 const statusEl = document.getElementById('bcStatus');
                 if (statusEl) {
+                    let pushInfo = '';
+                    const note = result && result.notification;
+                    if (note && Number(note.sent) > 0) {
+                        pushInfo = `🔔 Notification envoyée à ${note.sent} appareil(s).`;
+                    } else {
+                        // Diagnostic : le Worker renvoie le détail de l’échec push.
+                        let status = null;
+                        try { status = await callUpdateRelay('pushStatus', {}); } catch (e) { /* ancien Worker */ }
+                        if (status && status.fcmReady === false) {
+                            pushInfo = `⚠️ Push non configuré : ${status.fcmError || 'FCM_SERVICE_ACCOUNT_JSON manquant dans Cloudflare.'}`;
+                        } else if (status && Number(status.tokens) === 0) {
+                            pushInfo = '⚠️ Aucun appareil n’a activé les alertes.';
+                        } else if (note && note.error) {
+                            pushInfo = `⚠️ Notification non envoyée : ${note.error}`;
+                        } else if (note && Number(note.sent) === 0) {
+                            pushInfo = '⚠️ Aucun appareil n’a reçu la notification.';
+                        }
+                    }
                     statusEl.innerHTML = `✅ Bulletin #${payload.num} publié ! ` +
                         `<a href="${url}" target="_blank" rel="noopener" style="color:#8ab4ff;text-decoration:underline;font-weight:700">Ouvrir le bulletin</a> ` +
-                        `<span style="opacity:.65">— GitHub Pages peut prendre 1–2 min pour se déployer.</span>`;
+                        `<span style="opacity:.65">— GitHub Pages peut prendre 1–2 min pour se déployer.</span>` +
+                        (pushInfo ? `<br><span style="font-size:12px">${esc(pushInfo)}</span>` : '');
                     statusEl.className = 'bcx-status ok';
                 }
             } catch (e) {
