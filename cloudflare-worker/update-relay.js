@@ -72,26 +72,39 @@ async function discordApi(env, path, body) {
 
 function discordEmbed(event) {
   const isBulletin = event.type === 'bulletin';
+  const isCard = event.type === 'card';
   const isReply = event.type === 'reply';
   const isWelcome = event.type === 'welcome';
   const url = typeof event.url === 'string' && event.url.startsWith(`${DISCORD_SITE}/`)
     ? event.url : `${DISCORD_SITE}/index.html`;
-  let title = String(event.title || '').slice(0, 240);
-  let description = String(event.description || '').slice(0, 1000);
-  let color = isBulletin ? 0x3978e8 : 0xe94b5a;
+  const cleanText = (value, limit) => String(value || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .trim()
+    .slice(0, limit);
+  let title = cleanText(event.title, 220);
+  let description = cleanText(event.description, 1000);
+  let color = isBulletin ? 0x3978e8 : isCard ? 0xe94b5a : 0x5865f2;
 
   if (isWelcome) {
-    title = 'Annonces BloxNews activées';
-    const username = String(event.username || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
-    description = `Salut${username ? ` ${username}` : ''} ! Je suis le bot de BloxNews FR. Tu recevras ici les annonces des nouvelles cards et des bulletins. Tu peux arrêter ces MP à tout moment dans les paramètres de ton profil sur le site.`;
+    title = '🔔 Annonces BloxNews activées';
+    const username = cleanText(event.username, 80);
+    description = `Salut${username ? ` ${username}` : ''} !\n\nJe t’enverrai ici les nouvelles cards et les nouveaux bulletins. Tu peux arrêter les MP à tout moment dans les paramètres de ton profil.`;
   } else if (isReply) {
     title = 'Tu as reçu une réponse';
-    const authorName = String(event.authorName || 'Un membre').replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
-    const excerpt = String(event.excerpt || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 500);
+    const authorName = cleanText(event.authorName || 'Un membre', 80);
+    const excerpt = cleanText(event.excerpt, 500);
     description = `**${authorName}** a répondu à ton commentaire${excerpt ? ` :\n> ${excerpt}` : '.'}`;
-    color = 0x5865f2;
+  } else if (isBulletin) {
+    const number = /^\d{3}$/.test(String(event.number || '')) ? ` #${event.number}` : '';
+    title = `📰 Le Blox Bulletin${number} est en ligne !`;
+    description = '**Une nouvelle édition à découvrir !**\n\nLes dernières actus et nouveautés de Blox Fruits t’attendent dans ce numéro.\n\n↗ Clique sur le titre pour le lire.';
+  } else if (isCard) {
+    const cardTitle = cleanText(event.title, 190) || 'Une nouvelle card';
+    const excerpt = cleanText(event.description, 700);
+    title = `✨ ${cardTitle}`.slice(0, 240);
+    description = `**Nouvelle card publiée sur BloxNews FR**\n\n${excerpt || 'Une nouvelle info Blox Fruits vient de paraître.'}\n\n↗ Clique sur le titre pour découvrir les détails.`;
   } else {
-    if (isBulletin && /^\d{3}$/.test(event.number || '')) title = `Bulletin #${event.number}`;
     if (!title) title = isBulletin ? 'Nouveau bulletin' : 'Nouvelle card';
     if (!description) description = 'Une nouveauté vient d’être publiée.';
   }
@@ -99,12 +112,14 @@ function discordEmbed(event) {
   const embed = {
     color,
     title,
-    description,
+    description: description.slice(0, 4000),
     url: isWelcome ? `${DISCORD_SITE}/index.html` : url,
-    footer: { text: 'BloxNews FR' },
+    author: { name: 'BloxNews FR', url: DISCORD_SITE },
+    thumbnail: { url: `${DISCORD_SITE}/shared/logo.png` },
+    footer: { text: 'L’actualité Blox Fruits, en français' },
     timestamp: new Date().toISOString(),
   };
-  if (isReply) embed.fields = [{ name: 'Discussion', value: String(event.title || 'BloxNews FR').slice(0, 120) }];
+  if (isReply) embed.fields = [{ name: '💬 Discussion', value: cleanText(event.title || 'BloxNews FR', 120) }];
   return embed;
 }
 
@@ -591,8 +606,8 @@ async function handleAdminAction(env, input, idToken) {
         JSON.stringify(card).length > 90_000) throw new Error('Carte invalide.');
     await firebaseRequest(env, `custom_cards/${encodeFirebaseKey(card.id)}`, idToken, 'PUT', card);
     const notification = await sendPushBestEffort(env, idToken, {
-      title: `Nouvelle fuite : ${card.title}`.slice(0, 200),
-      body: String(card.excerpt || card.status || 'Une nouvelle fuite vient d’être publiée.').slice(0, 500),
+      title: '✨ Nouvelle card sur BloxNews FR',
+      body: `${String(card.title).trim()}${card.excerpt || card.status ? ` · ${String(card.excerpt || card.status).trim()}` : ' · Une nouvelle info Blox Fruits vient de paraître.'}`.slice(0, 500),
       url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`,
     });
     const discordNotification = await notifyDiscordBestEffort(env, {
@@ -1474,8 +1489,8 @@ export default {
           const result = await createBulletinOnGitHub(env, payload);
           const idToken = await firebaseToken(env);
           const notification = await sendPushBestEffort(env, idToken, {
-            title: `Nouveau bulletin #${payload.num}`,
-            body: 'Le dernier numéro du Blox Bulletin vient de paraître.',
+            title: `📰 Bulletin #${payload.num} disponible`,
+            body: 'Le nouveau numéro du Blox Bulletin est en ligne. Découvre les dernières actus et nouveautés de Blox Fruits !',
             url: `https://bloxnewsfr.github.io/BloxNews-FR/${payload.num}/bulletin-${payload.num}.html`,
           });
           const discordNotification = await notifyDiscordBestEffort(env, {
@@ -1639,8 +1654,8 @@ export default {
           const idToken = await firebaseToken(env);
           const bulletinNum = typeof num === 'string' && /^\d{3}$/.test(num) ? num : '';
           const notification = bulletinNum ? await sendPushBestEffort(env, idToken, {
-            title: `Nouveau bulletin #${bulletinNum}`,
-            body: 'Le dernier numéro du Blox Bulletin vient de paraître.',
+            title: `📰 Bulletin #${bulletinNum} disponible`,
+            body: 'Le nouveau numéro du Blox Bulletin est en ligne. Découvre les dernières actus et nouveautés de Blox Fruits !',
             url: `https://bloxnewsfr.github.io/BloxNews-FR/${bulletinNum}/bulletin-${bulletinNum}.html`,
           }) : { sent: 0 };
           const discordNotification = bulletinNum ? await notifyDiscordBestEffort(env, {
@@ -1664,8 +1679,8 @@ export default {
         }
         await firebaseRequest(env, `updates/${encodeURIComponent(updateId)}`, idToken, 'PUT', update);
         await sendPushBestEffort(env, idToken, {
-          title: `Nouvelle fuite : ${update.title}`.slice(0, 200),
-          body: String(update.version || update.date || 'Une nouvelle actualité a été publiée.').slice(0, 500),
+          title: '✨ Nouvelle card sur BloxNews FR',
+          body: `${String(update.title).trim()}${update.version || update.date ? ` · ${String(update.version || update.date).trim()}` : ' · Une nouvelle info Blox Fruits vient de paraître.'}`.slice(0, 500),
           url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(updateId)}`,
         });
         await notifyDiscordBestEffort(env, {
