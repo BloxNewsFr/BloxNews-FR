@@ -557,19 +557,58 @@ function parseJsonLoose(text) {
   return null;
 }
 
+async function geminiListModels(key) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=1000`
+  );
+  const raw = await response.text();
+  let data = null;
+  try { data = JSON.parse(raw); } catch { /* ignore */ }
+  if (!response.ok) {
+    const detail = data?.error?.message || raw.slice(0, 200);
+    throw new Error(`ListModels (${response.status}) : ${detail}`);
+  }
+  return (Array.isArray(data?.models) ? data.models : [])
+    .filter(model => (model?.supportedGenerationMethods || []).includes('generateContent'))
+    .map(model => String(model?.name || '').replace(/^models\//, ''))
+    .filter(Boolean);
+}
+
+function geminiModelScore(model) {
+  let score = 0;
+  if (/flash/i.test(model)) score -= 100;
+  if (/lite/i.test(model)) score -= 15;
+  if (/2\.5/i.test(model)) score -= 50;
+  if (/2\.0/i.test(model)) score -= 40;
+  if (/latest/i.test(model)) score -= 10;
+  if (/pro/i.test(model)) score += 30;
+  if (/vision|embedding|imagen|tts|audio|live|native|learnlm/i.test(model)) score += 500;
+  return score;
+}
+
 async function geminiJson(env, prompt) {
   const key = String(env.GEMINI_API_KEY || '').trim();
   if (!key) {
     throw new Error('GEMINI_API_KEY manquante dans le Worker Cloudflare (Settings → Variables and Secrets), puis redéploie.');
   }
-  const models = [
+
+  const preferredModels = [
     String(env.GEMINI_MODEL || '').trim(),
     'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
     'gemini-2.0-flash',
-    'gemini-1.5-flash',
+    'gemini-2.0-flash-001',
+    'gemini-flash-latest',
+    'gemini-2.0-flash-lite',
+    'gemini-2.5-pro',
   ].filter((model, index, list) => model && list.indexOf(model) === index);
-  let lastError = '';
-  for (const model of models) {
+
+  const tried = new Set();
+  const failures = [];
+
+  async function tryModel(model) {
+    if (!model || tried.has(model)) return null;
+    tried.add(model);
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
     for (let attempt = 0; attempt < 2; attempt++) {
       let response;
@@ -583,8 +622,8 @@ async function geminiJson(env, prompt) {
           }),
         });
       } catch (error) {
-        lastError = `Gemini ${model} injoignable : ${error.message}`;
-        break;
+        failures.push(`${model} injoignable : ${error.message}`);
+        return null;
       }
       const raw = await response.text();
       if (response.ok) {
@@ -595,23 +634,48 @@ async function geminiJson(env, prompt) {
           .join('');
         const parsed = parseJsonLoose(text);
         if (parsed) return parsed;
-        lastError = `Gemini ${model} a renvoyé une réponse illisible.`;
-        break;
+        failures.push(`${model} : réponse illisible`);
+        return null;
       }
       let detail = raw.slice(0, 220);
       try {
         const body = JSON.parse(raw);
         detail = body?.error?.message || detail;
       } catch { /* ignore */ }
-      lastError = `Gemini ${model} (${response.status}) : ${detail}`;
+      failures.push(`${model} (${response.status}) : ${detail}`);
       if ((response.status === 429 || response.status === 503) && attempt === 0) {
         await new Promise(resolve => setTimeout(resolve, 1500));
         continue;
       }
-      break;
+      return null;
     }
+    return null;
   }
-  throw new Error('Traduction impossible. ' + lastError);
+
+  for (const model of preferredModels) {
+    const parsed = await tryModel(model);
+    if (parsed) return parsed;
+  }
+
+  // Si aucun modèle préféré ne fonctionne, on demande à l'API la liste
+  // réelle des modèles accessibles avec cette clé et on réessaie.
+  let available = [];
+  try {
+    available = await geminiListModels(key);
+  } catch (error) {
+    failures.push(error.message);
+  }
+  available.sort((a, b) => geminiModelScore(a) - geminiModelScore(b));
+  for (const model of available.slice(0, 8)) {
+    if (tried.has(model)) continue;
+    const parsed = await tryModel(model);
+    if (parsed) return parsed;
+  }
+
+  const hint = available.length
+    ? ` Modèles disponibles avec cette clé : ${available.slice(0, 12).join(', ')}.`
+    : '';
+  throw new Error('Traduction impossible. ' + failures.slice(0, 6).join(' | ') + hint);
 }
 
 async function translateBulletin(env, input) {
