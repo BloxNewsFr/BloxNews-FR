@@ -192,7 +192,7 @@
         document.body.classList.remove('profile-hide-reaction-animations');
         renderSettings();
         const status = document.getElementById('profileDataStatus');
-        if (status) status.textContent = 'Données statistiques du profil, visites associées et préférences locales supprimées. Les compteurs agrégés anonymes et les commentaires publics restent.';
+        if (status) status.textContent = 'Profil statistique, visites associées, inscription aux annonces MP et préférences locales supprimés. Les compteurs agrégés anonymes et les commentaires publics restent.';
     }
 
     document.addEventListener('DOMContentLoaded', renderSettings, { once: true });

@@ -11,6 +11,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const port = Number(process.env.PORT || 8788);
 const seenEvents = new Map();
 const site = 'https://bloxnewsfr.github.io/BloxNews-FR';
+const relayUrl = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
 
 function safeText(value, maxLength) {
   return String(value || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, maxLength);
@@ -52,11 +53,27 @@ function channelEmbed(event, isBulletin) {
 }
 
 async function deliver(event) {
-  if (!event || !['card', 'bulletin', 'reply'].includes(event.type)) throw new Error('Unsupported notification type');
+  if (!event || !['card', 'bulletin', 'reply', 'welcome'].includes(event.type)) throw new Error('Unsupported notification type');
   const eventId = safeText(event.eventId, 180);
   if (eventId && seenEvents.has(eventId)) return { sent: true, duplicate: true };
 
-  if (event.type === 'reply') {
+  if (event.type === 'welcome') {
+    const recipientId = String(event.recipientId || '');
+    if (!/^\d{5,30}$/.test(recipientId)) throw new Error('Invalid recipient');
+    const user = await client.users.fetch(recipientId);
+    const embed = new EmbedBuilder()
+      .setColor(0xe94b5a)
+      .setTitle('Annonces BloxNews activées')
+      .setDescription(`Salut${safeText(event.username, 80) ? ` ${safeText(event.username, 80)}` : ''} ! Je suis le bot de BloxNews FR. Tu recevras ici les annonces des nouvelles cards et des bulletins. Tu peux arrêter ces MP à tout moment dans les paramètres de ton profil sur le site.`)
+      .setURL(`${site}/index.html`)
+      .setFooter({ text: 'BloxNews FR' })
+      .setTimestamp();
+    try {
+      await user.send({ embeds: [embed], allowedMentions: { parse: [] } });
+    } catch {
+      throw new Error('Je ne peux pas t’envoyer de MP. Vérifie les paramètres de confidentialité de Discord puis réessaie.');
+    }
+  } else if (event.type === 'reply') {
     const recipientId = String(event.recipientId || '');
     if (!/^\d{5,30}$/.test(recipientId)) throw new Error('Invalid recipient');
     const user = await client.users.fetch(recipientId);
@@ -74,6 +91,26 @@ async function deliver(event) {
     const channel = await client.channels.fetch(channelId);
     if (!channel?.isTextBased()) throw new Error('Configured channel is unavailable or not text-based');
     await channel.send({ embeds: [channelEmbed(event, event.type === 'bulletin')], allowedMentions: { parse: [] } });
+    const response = await fetch(relayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DISCORD_BOT_SECRET}` },
+      body: JSON.stringify({ action: 'listAnnouncementSubscribers' }),
+    });
+    if (!response.ok) throw new Error('Could not load announcement subscribers');
+    const { recipients = [] } = await response.json();
+    let sent = 0;
+    let failed = 0;
+    for (const recipientId of recipients.slice(0, 500)) {
+      try {
+        const user = await client.users.fetch(String(recipientId));
+        await user.send({ embeds: [channelEmbed(event, event.type === 'bulletin')], allowedMentions: { parse: [] } });
+        sent += 1;
+      } catch (error) {
+        failed += 1;
+        console.error(`Announcement DM failed for ${recipientId}:`, error.message);
+      }
+    }
+    if (failed) console.error(`Announcement DMs: ${sent} sent, ${failed} failed`);
   }
 
   if (eventId) {

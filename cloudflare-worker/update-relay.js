@@ -903,6 +903,66 @@ export default {
       if (raw.length > MAX_REQUEST_BYTES) return json({ error: 'Requête trop volumineuse.' }, 413);
     } catch { /* ignore */ }
 
+    if (input?.action === 'listAnnouncementSubscribers') {
+      if (!env.DISCORD_BOT_SECRET || request.headers.get('Authorization') !== `Bearer ${env.DISCORD_BOT_SECRET}`) {
+        return json({ error: 'Accès refusé.' }, 401);
+      }
+      try {
+        const idToken = await firebaseToken(env);
+        const records = await firebaseRequest(env, 'site_stats/discord_auth/announcement_dm_subscriptions', idToken, 'GET') || {};
+        const recipients = Object.entries(records)
+          .filter(([id, record]) => /^\d{5,30}$/.test(id) && record?.enabled === true)
+          .map(([id]) => id);
+        return json({ recipients });
+      } catch (error) {
+        console.error('Announcement subscriber lookup failed:', error);
+        return json({ error: error?.message || 'Impossible de charger les inscriptions.' }, 502);
+      }
+    }
+
+    if (input?.action === 'getAnnouncementDmConsent' || input?.action === 'setAnnouncementDmConsent') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+      ]);
+      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
+          (input.action === 'setAnnouncementDmConsent' && typeof input.consent !== 'boolean')) {
+        return json({ error: 'Choix de notification invalide.' }, 400);
+      }
+      try {
+        const user = await discordUserFromToken(input.discordAccessToken);
+        if (!user) return json({ error: 'Reconnecte-toi avec Discord.' }, 401);
+        const idToken = await firebaseToken(env);
+        const subscriptionPath = `site_stats/discord_auth/announcement_dm_subscriptions/${encodeFirebaseKey(user.id)}`;
+        if (input.action === 'getAnnouncementDmConsent') {
+          const current = await firebaseRequest(env, subscriptionPath, idToken, 'GET');
+          return json({ consent: current?.enabled === true });
+        }
+        if (!input.consent) {
+          await firebaseRequest(env, subscriptionPath, idToken, 'DELETE');
+          return json({ consent: false });
+        }
+        const current = await firebaseRequest(env, subscriptionPath, idToken, 'GET');
+        if (current?.enabled === true) return json({ consent: true, alreadyEnabled: true });
+        if (!env.DISCORD_BOT_URL || !env.DISCORD_BOT_SECRET) {
+          return json({ error: 'Les MP d’annonces ne sont pas encore configurés. Réessaie plus tard.' }, 503);
+        }
+        await notifyDiscordBot(env, {
+          type: 'welcome', eventId: `announcement-welcome:${user.id}:${Date.now()}`,
+          recipientId: String(user.id), username: String(user.global_name || user.username).slice(0, 80),
+        });
+        await firebaseRequest(env, subscriptionPath, idToken, 'PUT', {
+          enabled: true, consentAt: Date.now(), username: String(user.global_name || user.username).slice(0, 80),
+        });
+        return json({ consent: true });
+      } catch (error) {
+        console.error('Announcement DM consent failure:', error);
+        return json({ error: error?.message || 'Impossible de confirmer l’inscription par MP.' }, 502);
+      }
+    }
+
     if (input?.action === 'notifyReply') {
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 || typeof input.kind !== 'string' ||
           !['bulletin', 'update'].includes(input.kind) || typeof input.commentId !== 'string' ||
@@ -1069,6 +1129,7 @@ export default {
         await Promise.all([
           firebaseRequest(env, `site_stats/discord_auth/profiles/${id}`, token, 'DELETE'),
           firebaseRequest(env, `site_stats/discord_auth/linked_visits/${id}`, token, 'DELETE'),
+          firebaseRequest(env, `site_stats/discord_auth/announcement_dm_subscriptions/${id}`, token, 'DELETE'),
         ]);
         return json({ ok: true });
       } catch (error) {

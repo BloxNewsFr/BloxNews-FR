@@ -13051,6 +13051,7 @@
         _settingsRefreshProfile();
         _settingsRefreshToggles();
         if (window._refreshVisitConsentControl) window._refreshVisitConsentControl();
+        if (window._refreshAnnouncementDmConsentControl) window._refreshAnnouncementDmConsentControl();
         const ov = document.getElementById('settingsOverlay');
         if (!ov) return;
         ov.setAttribute('aria-hidden', 'false');
@@ -13245,7 +13246,7 @@
                     </div>
                     <p class="profile-preferences-help">Le pseudo et l’avatar Discord d’origine restent visibles aux admins pour les nouveaux commentaires. Ces personnalisations sont enregistrées dans ce navigateur.</p>
                     <p class="profile-preferences-status" id="profilePreferencesStatus" aria-live="polite"></p>
-                    <div class="profile-preferences-actions"><button class="settings-btn settings-btn--secondary" onclick="window.BloxProfile?.resetPreferences()">Réinitialiser ma personnalisation</button><button class="settings-btn settings-btn--danger" onclick="if(confirm('Supprimer le profil statistique Discord et les visites qui lui sont associées ? Les compteurs agrégés et les commentaires publics ne seront pas supprimés.')) window.BloxProfile?.deleteMyProfileData().catch(e=>{const s=document.getElementById('profileDataStatus');if(s)s.textContent=e.message})">Supprimer mes données de profil</button></div>
+                    <div class="profile-preferences-actions"><button class="settings-btn settings-btn--secondary" onclick="window.BloxProfile?.resetPreferences()">Réinitialiser ma personnalisation</button><button class="settings-btn settings-btn--danger" onclick="if(confirm('Supprimer le profil statistique Discord, les visites associées et l’inscription aux annonces MP ? Les compteurs agrégés et les commentaires publics ne seront pas supprimés.')) window.BloxProfile?.deleteMyProfileData().catch(e=>{const s=document.getElementById('profileDataStatus');if(s)s.textContent=e.message})">Supprimer mes données de profil</button></div>
                     <p class="profile-preferences-status profile-preferences-danger-note" id="profileDataStatus" aria-live="polite">La suppression efface les statistiques du profil, les visites associées et tes préférences locales, mais garde les compteurs agrégés anonymes et les commentaires publics.</p>
                 </div>
                 <div class="settings-row discord-visit-consent-row">
