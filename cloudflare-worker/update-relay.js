@@ -503,6 +503,167 @@ function validateBulletinFiles(input) {
   return { num, theme: input.theme || null, files };
 }
 
+const BULLETIN_IMPORT_HOSTS = new Set(['gamerrobot.com', 'www.gamerrobot.com']);
+
+function validateGamerRobotUrl(value) {
+  let parsed;
+  try {
+    parsed = new URL(String(value || ''));
+  } catch {
+    throw new Error('Lien invalide.');
+  }
+  if (parsed.protocol !== 'https:') throw new Error('Le lien doit commencer par https://');
+  if (!BULLETIN_IMPORT_HOSTS.has(parsed.hostname.toLowerCase())) {
+    throw new Error('Seuls les bulletins de gamerrobot.com sont acceptés.');
+  }
+  if (!parsed.pathname.startsWith('/blogs/news/')) {
+    throw new Error('Le lien doit pointer vers un article de gamerrobot.com/blogs/news/.');
+  }
+  return parsed;
+}
+
+async function fetchBulletinPage(url) {
+  const parsed = validateGamerRobotUrl(url);
+  const response = await fetch(parsed.href, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36',
+      Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+    },
+    redirect: 'follow',
+  });
+  if (!response.ok) throw new Error(`gamerrobot.com a répondu ${response.status}.`);
+  const finalUrl = validateGamerRobotUrl(response.url || parsed.href);
+  const buffer = await response.arrayBuffer();
+  if (buffer.byteLength > 3_000_000) throw new Error('La page du bulletin est trop volumineuse.');
+  return {
+    ok: true,
+    url: finalUrl.href,
+    html: new TextDecoder('utf-8').decode(buffer),
+  };
+}
+
+function parseJsonLoose(text) {
+  const cleaned = String(text || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try { return JSON.parse(cleaned); } catch { /* continue */ }
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try { return JSON.parse(cleaned.slice(start, end + 1)); } catch { /* continue */ }
+  }
+  return null;
+}
+
+async function geminiJson(env, prompt) {
+  const key = String(env.GEMINI_API_KEY || '').trim();
+  if (!key) {
+    throw new Error('GEMINI_API_KEY manquante dans le Worker Cloudflare (Settings → Variables and Secrets), puis redéploie.');
+  }
+  const models = [
+    String(env.GEMINI_MODEL || '').trim(),
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash',
+  ].filter((model, index, list) => model && list.indexOf(model) === index);
+  let lastError = '';
+  for (const model of models) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
+          }),
+        });
+      } catch (error) {
+        lastError = `Gemini ${model} injoignable : ${error.message}`;
+        break;
+      }
+      const raw = await response.text();
+      if (response.ok) {
+        let data;
+        try { data = JSON.parse(raw); } catch { data = null; }
+        const text = (data?.candidates?.[0]?.content?.parts || [])
+          .map(part => part?.text || '')
+          .join('');
+        const parsed = parseJsonLoose(text);
+        if (parsed) return parsed;
+        lastError = `Gemini ${model} a renvoyé une réponse illisible.`;
+        break;
+      }
+      let detail = raw.slice(0, 220);
+      try {
+        const body = JSON.parse(raw);
+        detail = body?.error?.message || detail;
+      } catch { /* ignore */ }
+      lastError = `Gemini ${model} (${response.status}) : ${detail}`;
+      if ((response.status === 429 || response.status === 503) && attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        continue;
+      }
+      break;
+    }
+  }
+  throw new Error('Traduction impossible. ' + lastError);
+}
+
+async function translateBulletin(env, input) {
+  const sections = Array.isArray(input.sections) ? input.sections : [];
+  if (!sections.length || sections.length > 20) throw new Error('Sections du bulletin invalides.');
+  const cleanSections = sections.map(section => ({
+    title: String(section?.title || '').slice(0, 300),
+    author: String(section?.author || '').slice(0, 200),
+    body: String(section?.body || '').slice(0, 12000),
+  }));
+  const payload = {
+    subtitle: String(input.subtitle || '').slice(0, 500),
+    footer: String(input.footer || '').slice(0, 2000),
+    sections: cleanSections,
+  };
+  if (JSON.stringify(payload).length > 80000) throw new Error('Contenu du bulletin trop long pour la traduction.');
+
+  const prompt = `Tu es le rédacteur principal de BloxNewsFr, média communautaire français dédié à Blox Fruits (Roblox).
+Traduis fidèlement en français ce bulletin officiel de gamerrobot.com, section par section, sans rien inventer et sans ajouter d'information.
+Ton : dynamique, tutoiement, vocabulaire communautaire Blox Fruits.
+
+Ne traduis jamais ces termes : Rework, Sneak peek, Sea 1/2/3, Buff, Nerf, Bounty, Honor, Build, Combo, Fruit, Farm, PvP, Gacha, Update, Event.
+
+Règles de forme :
+- Conserve EXACTEMENT la mise en forme markdown-lite fournie : **gras**, *italique*, __souligné__, ~~barré~~, ==surligné==, listes "- ", sauts de paragraphe.
+- Le champ "body" doit rester du markdown-lite, sans balise HTML.
+- Traduis "By ..." en "Par ...".
+- Pour chaque section, écris un "summary" : une seule phrase française courte (160 caractères max) qui résume l'info clé.
+- Le tableau "sections" doit avoir exactement ${cleanSections.length} éléments, dans le même ordre.
+
+Réponds UNIQUEMENT avec un objet JSON valide, sans backticks ni commentaire, de cette forme :
+{"subtitle":"...","footer":"...","sections":[{"title":"...","author":"...","body":"...","summary":"..."}]}
+
+Contenu source :
+${JSON.stringify(payload)}`;
+
+  const data = await geminiJson(env, prompt);
+  if (!data || !Array.isArray(data.sections) || data.sections.length !== cleanSections.length) {
+    throw new Error('La traduction Gemini ne contient pas toutes les sections attendues.');
+  }
+  return {
+    subtitle: String(data.subtitle || ''),
+    footer: String(data.footer || ''),
+    sections: data.sections.map((section, index) => ({
+      title: String(section?.title || cleanSections[index].title || ''),
+      author: String(section?.author || cleanSections[index].author || ''),
+      body: String(section?.body || ''),
+      summary: String(section?.summary || ''),
+    })),
+  };
+}
+
 async function createBulletinOnGitHub(env, payload) {
   const { files, theme } = payload;
   const branch = (env.GITHUB_BRANCH || 'main').trim();
@@ -870,12 +1031,20 @@ export default {
       const updateActions = new Set(['create', 'editField', 'delete']);
       const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'getDiscordStats']);
       const gitActions = new Set(['createBulletin', 'deleteBulletin', 'gitBase', 'gitBlob', 'gitCommit', 'gitCheck', 'gitDeleteCommit']);
-      if (!updateActions.has(input.action) && !adminActions.has(input.action) && !gitActions.has(input.action)) {
+      const importActions = new Set(['fetchBulletinPage', 'translateBulletin']);
+      if (!updateActions.has(input.action) && !adminActions.has(input.action) && !gitActions.has(input.action) && !importActions.has(input.action)) {
         return json({ error: 'Action inconnue.' }, 400);
       }
       const updateId = input.action === 'create' ? input.update?.id : input.updateId;
       if (updateActions.has(input.action) && (typeof updateId !== 'string' || !/^upd_[a-zA-Z0-9_-]{1,80}$/.test(updateId))) {
         return json({ error: 'Identifiant d’update invalide.' }, 400);
+      }
+
+      if (importActions.has(input.action)) {
+        if (input.action === 'fetchBulletinPage') {
+          return json(await fetchBulletinPage(input.url));
+        }
+        return json({ ok: true, data: await translateBulletin(env, input) });
       }
 
       if (gitActions.has(input.action)) {
