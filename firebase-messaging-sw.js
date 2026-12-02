@@ -2,7 +2,8 @@
 // À placer à la RACINE du repo : /BloxNews-FR/firebase-messaging-sw.js
 
 // Base réelle du site (GitHub Pages, Vercel, prévisualisation…).
-const APP_BASE = new URL(self.registration.scope).pathname;
+// Déduite de l'URL du script pour être disponible dès son évaluation.
+const APP_BASE = new URL('./', self.location.href).pathname;
 
 // Le gestionnaire de clic doit être enregistré AVANT le chargement du SDK
 // Firebase, sinon le SDK ajoute son propre comportement et la notification
