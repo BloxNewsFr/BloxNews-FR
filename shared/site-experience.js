@@ -185,6 +185,8 @@
   const VAPID_PUBLIC_KEY = 'BDxYpmLmyw5GrZByri54qulYuyS-mfvCWMkw89xluUSzCOJChVLrhm7v_S74PUgMa1QII8-k1jSSDwAJ_5ITbBo';
   const FCM_STORAGE_KEY  = 'bloxsite_fcm_token_v1';
   const FCM_REGISTERED_KEY = 'bloxsite_fcm_registered_v1';
+  const PUSH_RELAY_URL = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
+  const FULL_ADMIN_IDS = ['1503444854410317984', '775096691240992798'];
   let messagingScriptsPromise = null;
   let foregroundMessageBound = false;
 
@@ -262,7 +264,7 @@
       // Réenregistre le jeton à chaque activation : cela répare aussi un ancien
       // jeton resté uniquement dans le stockage local après une erreur réseau.
       localStorage.setItem(FCM_STORAGE_KEY, token);
-      const registerResponse = await fetch('https://blox-update-relay.c9yz5m8pw6.workers.dev', {
+      const registerResponse = await fetch(PUSH_RELAY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'registerPushToken', token })
@@ -305,6 +307,79 @@
     }
   }
 
+  // ── Diagnostic push réservé aux admins ──
+  function getDiscordAuth() {
+    try {
+      const rawToken = localStorage.getItem('bloxbulletin_discord_token');
+      const rawUser = localStorage.getItem('bloxbulletin_discord_user');
+      return {
+        token: rawToken ? JSON.parse(rawToken).token : null,
+        user: rawUser ? JSON.parse(rawUser) : null
+      };
+    } catch {
+      return { token: null, user: null };
+    }
+  }
+
+  function isFullAdmin() {
+    const { user } = getDiscordAuth();
+    return !!(user && FULL_ADMIN_IDS.includes(String(user.id || '')));
+  }
+
+  async function pushRelayAction(action, extra = {}) {
+    const { token } = getDiscordAuth();
+    const response = await fetch(PUSH_RELAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, discordAccessToken: token, ...extra })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+      let msg = data.error || data.message || ('HTTP ' + response.status);
+      if (/Action (Git )?inconnue|Action inconnue/i.test(msg)) {
+        msg = 'Worker Cloudflare pas à jour : redéploie update-relay.js.';
+      }
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function injectPushTestButton(widget) {
+    if (!isFullAdmin() || Notification.permission !== 'granted') return;
+    const token = localStorage.getItem(FCM_STORAGE_KEY);
+    if (!token) return;
+    const panel = widget.querySelector('.site-notification__panel');
+    if (!panel || panel.querySelector('.site-notif-test-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.className = 'site-notif-push-btn site-notif-test-btn';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">wifi_tethering</span><span>Tester les alertes</span><span class="site-notif-push-btn__arrow" aria-hidden="true">→</span>';
+    const label = btn.querySelector('span:nth-child(2)');
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const original = label?.textContent || 'Tester les alertes';
+      if (label) label.textContent = 'Test en cours…';
+      try {
+        const status = await pushRelayAction('pushStatus');
+        if (status.fcmReady === false) {
+          throw new Error(status.fcmError || 'FCM_SERVICE_ACCOUNT_JSON manquant dans Cloudflare.');
+        }
+        const result = await pushRelayAction('pushTest', { token });
+        if (!result.sent) throw new Error('Aucun appareil ciblé.');
+        if (label) label.textContent = 'Notification de test envoyée !';
+      } catch (error) {
+        if (label) label.textContent = error.message || 'Échec du test';
+      } finally {
+        setTimeout(() => {
+          if (label?.isConnected) label.textContent = original;
+          btn.disabled = false;
+        }, 6000);
+      }
+    });
+    panel.querySelector('.site-notification__list').before(btn);
+  }
+
   // Action discrète pour activer les notifications push
   function injectPushToggle(widget) {
     if (!('Notification' in window)) return;
@@ -325,6 +400,7 @@
         if (perm !== 'granted') throw new Error('Autorisation refusée. Modifie-la dans les réglages du navigateur.');
         await initPushNotifications();
         btn.remove();
+        injectPushTestButton(widget);
       } catch (error) {
         if (label) label.textContent = error.message || 'Activation impossible';
         btn.disabled = false;
@@ -347,9 +423,14 @@
     initNotifications();
     setTimeout(() => {
       const widget = document.querySelector('.site-notification');
-      if (widget) injectPushToggle(widget);
+      if (widget) {
+        injectPushToggle(widget);
+        injectPushTestButton(widget);
+      }
       if ('Notification' in window && Notification.permission === 'granted') {
-        initPushNotifications().catch(error => {
+        initPushNotifications().then(() => {
+          if (widget) injectPushTestButton(widget);
+        }).catch(error => {
           console.warn('[PWA] Push re-registration failed:', error.message);
           localStorage.removeItem(FCM_REGISTERED_KEY);
           if (widget) injectPushToggle(widget);
