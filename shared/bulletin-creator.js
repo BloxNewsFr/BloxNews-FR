@@ -20,7 +20,8 @@
     function formatDateFR(iso) {
         const d = new Date(iso + 'T12:00:00');
         if (isNaN(d)) return iso;
-        return d.getDate() + ' ' + FR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+        const day = d.getDate();
+        return (day === 1 ? '1er' : day) + ' ' + FR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
     }
 
     /* ── Markdown-lite (mêmes tokens que bulletin-editor) ── */
