@@ -57,6 +57,14 @@ Les alertes utilisent **Firebase Cloud Messaging (FCM)**. Le site enregistre le 
 
 Sur iPhone/iPad, les notifications web ne fonctionnent qu’à partir d’iOS 16.4 et **uniquement lorsque le site est ajouté à l’écran d’accueil** (Partager → « Sur l’écran d’accueil »). Il faut ensuite ouvrir l’icône installée, puis activer les alertes depuis le panneau de notifications : Safari seul ne suffit pas. Sur Android et PC, l’autorisation suffit ; l’installation en application est recommandée mais pas obligatoire.
 
+## Notifications Discord
+
+Le service Node.js avec `discord.js` se trouve dans `discord-bot/`. Héberge ce dossier sur un service Node.js qui garde le processus actif, puis configure ses variables dans le panneau sécurisé de l’hébergeur. Invite le bot sur le serveur avec les permissions **Voir les salons**, **Envoyer des messages** et **Intégrer des liens**; aucun intent privilégié n’est nécessaire.
+
+Dans les secrets du Worker Cloudflare, ajoute `DISCORD_BOT_URL` (URL HTTPS du service, sans `/notify`) et `DISCORD_BOT_SECRET` (même secret que dans le service). Redéploie ensuite `update-relay.js`. Le Worker transmet alors les nouvelles cards/updates et bulletins; les réponses sont vérifiées avec le compte Discord connecté et les données de Firebase avant de demander le MP.
+
+Pour les bulletins ajoutés par le workflow automatique `.github/workflows/auto_bulletin.yml`, ajoute aussi `DISCORD_BOT_URL` et `DISCORD_BOT_SECRET` dans **Settings → Secrets and variables → Actions** du dépôt GitHub. Les alertes automatiques sont ignorées tant que ces deux secrets ne sont pas définis. Choisis les identifiants des salons dans les variables du bot, jamais dans le code public.
+
 Les jetons sont chiffrés dans `site_stats/push_tokens` avec une clé dérivée de `FIREBASE_EDITOR_PASSWORD`. Changer ce mot de passe invalide les appareils déjà enregistrés : ils devront réactiver les alertes.
 
 ## Statistiques visiteurs et lectures

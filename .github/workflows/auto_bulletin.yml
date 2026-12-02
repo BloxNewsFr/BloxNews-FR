@@ -37,13 +37,32 @@ jobs:
           GEMINI_MODEL: gemini-1.5-flash-latest
         run: python fetch_bulletin.py
       - name: Commit & push if changes
+        id: commit
         run: |
           git config user.name  "bulletin-bot"
           git config user.email "bulletin-bot@users.noreply.github.com"
           git add -A
+          NUM=$(git diff --cached --name-only | awk -F/ '/^[0-9][0-9][0-9]\/bulletin-[0-9][0-9][0-9]\.html$/ {print substr($1, 1, 3)}' | tail -n 1)
+          echo "bulletin_num=$NUM" >> "$GITHUB_OUTPUT"
           if git diff --cached --quiet; then
             echo "Rien a committer."
           else
             git commit -m "Auto : nouveau bulletin Blox Fruits"
             git push
+          fi
+      - name: Notify Discord about a new bulletin
+        if: steps.commit.outputs.bulletin_num != ''
+        env:
+          DISCORD_BOT_URL: ${{ secrets.DISCORD_BOT_URL }}
+          DISCORD_BOT_SECRET: ${{ secrets.DISCORD_BOT_SECRET }}
+          NUM: ${{ steps.commit.outputs.bulletin_num }}
+        run: |
+          if [ -n "$DISCORD_BOT_URL" ] && [ -n "$DISCORD_BOT_SECRET" ]; then
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $DISCORD_BOT_SECRET" \
+              -H "Content-Type: application/json" \
+              -d "{\"type\":\"bulletin\",\"eventId\":\"bulletin:$NUM\",\"number\":\"$NUM\",\"title\":\"Bulletin #$NUM\",\"description\":\"Le dernier numéro du Blox Bulletin vient de paraître.\",\"url\":\"https://bloxnewsfr.github.io/BloxNews-FR/$NUM/bulletin-$NUM.html\"}" \
+              "${DISCORD_BOT_URL%/}/notify"
+          else
+            echo "Discord bot secrets are not configured; skipping notification."
           fi

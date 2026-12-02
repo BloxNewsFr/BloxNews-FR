@@ -45,6 +45,28 @@ async function firebaseRequest(env, path, token, method, body) {
   return result;
 }
 
+async function notifyDiscordBot(env, event) {
+  if (!env.DISCORD_BOT_URL || !env.DISCORD_BOT_SECRET) return { sent: false, skipped: true };
+  const response = await fetch(`${env.DISCORD_BOT_URL.replace(/\/$/, '')}/notify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.DISCORD_BOT_SECRET}` },
+    body: JSON.stringify(event),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(result.error || `Le bot Discord a refusé la notification (${response.status}).`);
+  }
+  return response.json().catch(() => ({ sent: true }));
+}
+
+async function notifyDiscordBestEffort(env, event) {
+  try { return await notifyDiscordBot(env, event); }
+  catch (error) {
+    console.error('Discord notification failure:', error?.message || error);
+    return { sent: false, error: error?.message || 'Échec de la notification Discord.' };
+  }
+}
+
 async function firebaseToken(env) {
   if (cachedFirebaseAuth.token && cachedFirebaseAuth.expiresAt > Date.now() + 60_000) return cachedFirebaseAuth.token;
   if (cachedFirebaseAuth.pending) return cachedFirebaseAuth.pending;
@@ -406,7 +428,11 @@ async function handleAdminAction(env, input, idToken) {
       body: String(card.excerpt || card.status || 'Une nouvelle fuite vient d’être publiée.').slice(0, 500),
       url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`,
     });
-    return { notification };
+    const discordNotification = await notifyDiscordBestEffort(env, {
+      type: 'card', eventId: `card:${card.id}`, title: card.title, description: card.excerpt || card.status || 'Une nouvelle card vient d’être publiée.',
+      url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`,
+    });
+    return { notification, discordNotification };
   }
   if (action === 'deleteCard') {
     const cardId = input.cardId;
@@ -877,6 +903,46 @@ export default {
       if (raw.length > MAX_REQUEST_BYTES) return json({ error: 'Requête trop volumineuse.' }, 413);
     } catch { /* ignore */ }
 
+    if (input?.action === 'notifyReply') {
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 || typeof input.kind !== 'string' ||
+          !['bulletin', 'update'].includes(input.kind) || typeof input.commentId !== 'string' ||
+          typeof input.replyId !== 'string' || input.commentId.length > 120 || input.replyId.length > 120 ||
+          (input.kind === 'bulletin' && !/^\d{3}$/.test(input.bulletinId || '')) ||
+          (input.kind === 'update' && !/^upd_[a-zA-Z0-9_-]{1,80}$/.test(input.updateId || ''))) {
+        return json({ error: 'Données de réponse invalides.' }, 400);
+      }
+      try {
+        const author = await discordUserFromToken(input.discordAccessToken);
+        if (!author) return json({ error: 'Reconnecte-toi avec Discord.' }, 401);
+        const idToken = await firebaseToken(env);
+        const path = input.kind === 'bulletin'
+          ? `card_comments/bulletin-${input.bulletinId}`
+          : `update_comments/${encodeURIComponent(input.updateId)}`;
+        const comments = await firebaseRequest(env, path, idToken, 'GET');
+        const commentList = Array.isArray(comments) ? comments : Object.values(comments || {});
+        const comment = commentList.find(item => String(item?.id || '') === input.commentId);
+        const reply = (comment?.replies || []).find(item => String(item?.id || '') === input.replyId);
+        if (!comment || !reply || String(reply.userId || '') !== String(author.id)) {
+          return json({ error: 'Réponse introuvable ou identité Discord non correspondante.' }, 403);
+        }
+        const recipientId = String(comment.userId || '');
+        if (!/^\d{5,30}$/.test(recipientId) || recipientId === String(author.id)) return json({ ok: true, skipped: true });
+        const title = input.kind === 'bulletin' ? `Bulletin #${input.bulletinId}` : String(input.updateId);
+        const discordNotification = await notifyDiscordBestEffort(env, {
+          type: 'reply', eventId: `reply:${input.kind}:${input.updateId || input.bulletinId}:${input.commentId}:${input.replyId}`,
+          recipientId, authorName: String(author.global_name || author.username).slice(0, 80),
+          excerpt: String(reply.text || '').slice(0, 500), title,
+          url: input.kind === 'bulletin'
+            ? `https://bloxnewsfr.github.io/BloxNews-FR/${input.bulletinId}/bulletin-${input.bulletinId}.html`
+            : `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(input.updateId)}`,
+        });
+        return json({ ok: true, discordNotification });
+      } catch (error) {
+        console.error('Reply notification validation failure:', error);
+        return json({ error: error?.message || 'Impossible de vérifier cette réponse.' }, 502);
+      }
+    }
+
     // Inscription push accessible aux visiteurs du site, sans session Discord.
     // L’écriture reste limitée au sous-arbre prévu dans site_stats.
     if (input?.action === 'registerPushToken') {
@@ -1157,7 +1223,12 @@ export default {
             body: 'Le dernier numéro du Blox Bulletin vient de paraître.',
             url: `https://bloxnewsfr.github.io/BloxNews-FR/${payload.num}/bulletin-${payload.num}.html`,
           });
-          return json({ ok: true, commit: result.commit, num: payload.num, notification });
+          const discordNotification = await notifyDiscordBestEffort(env, {
+            type: 'bulletin', eventId: `bulletin:${payload.num}`, number: payload.num,
+            title: `Bulletin #${payload.num}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
+            url: `https://bloxnewsfr.github.io/BloxNews-FR/${payload.num}/bulletin-${payload.num}.html`,
+          });
+          return json({ ok: true, commit: result.commit, num: payload.num, notification, discordNotification });
         }
         if (input.action === 'deleteBulletin') {
           if (!env.DELETE_PASSWORD || input.password !== env.DELETE_PASSWORD) {
@@ -1317,7 +1388,12 @@ export default {
             body: 'Le dernier numéro du Blox Bulletin vient de paraître.',
             url: `https://bloxnewsfr.github.io/BloxNews-FR/${bulletinNum}/bulletin-${bulletinNum}.html`,
           }) : { sent: 0 };
-          return json({ ok: true, commit: commit.sha, tree: tree.sha, notification });
+          const discordNotification = bulletinNum ? await notifyDiscordBestEffort(env, {
+            type: 'bulletin', eventId: `bulletin:${bulletinNum}`, number: bulletinNum,
+            title: `Bulletin #${bulletinNum}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
+            url: `https://bloxnewsfr.github.io/BloxNews-FR/${bulletinNum}/bulletin-${bulletinNum}.html`,
+          }) : { sent: false, skipped: true };
+          return json({ ok: true, commit: commit.sha, tree: tree.sha, notification, discordNotification });
         }
         return json({ error: 'Action Git inconnue.' }, 400);
       }
@@ -1335,6 +1411,11 @@ export default {
         await sendPushBestEffort(env, idToken, {
           title: `Nouvelle fuite : ${update.title}`.slice(0, 200),
           body: String(update.version || update.date || 'Une nouvelle actualité a été publiée.').slice(0, 500),
+          url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(updateId)}`,
+        });
+        await notifyDiscordBestEffort(env, {
+          type: 'card', eventId: `update:${updateId}`, title: update.title,
+          description: String(update.version || update.date || 'Une nouvelle actualité vient d’être publiée.'),
           url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(updateId)}`,
         });
       } else if (input.action === 'editField') {

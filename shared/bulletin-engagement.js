@@ -355,8 +355,19 @@
             const textValue = textarea.value.trim(); const user = currentUser(); if (!textValue || !user) return;
             submit.disabled = true;
             item.replies = item.replies || [];
-            item.replies.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, ...(window.BloxProfile ? window.BloxProfile.commentIdentity(user) : { userId: user.id || null, username: user.username, avatar: avatarUrl(user) }), text: textValue, time: new Date().toISOString(), likes: 0 });
-            await saveAfterChange(); renderComments({ val: () => commentItems });
+            const reply = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, ...(window.BloxProfile ? window.BloxProfile.commentIdentity(user) : { userId: user.id || null, username: user.username, avatar: avatarUrl(user) }), text: textValue, time: new Date().toISOString(), likes: 0 };
+            item.replies.push(reply);
+            await saveAfterChange();
+            try {
+                const session = JSON.parse(localStorage.getItem('bloxbulletin_discord_token') || 'null');
+                const token = typeof session === 'string' ? session : session?.token;
+                if (token) await fetch('https://blox-update-relay.c9yz5m8pw6.workers.dev', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'notifyReply', kind: 'bulletin', bulletinId: bulletin,
+                        commentId: String(item.id || item.key), replyId: reply.id, discordAccessToken: token })
+                });
+            } catch (error) { console.warn('[bulletin comments] Discord notification unavailable', error); }
+            renderComments({ val: () => commentItems });
         });
         form.addEventListener('submit', event => { event.preventDefault(); submit.click(); }); form.append(textarea, submit); content.append(form);
         const replies = Array.isArray(item.replies) ? item.replies : [];

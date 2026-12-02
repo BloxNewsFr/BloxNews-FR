@@ -14493,16 +14493,27 @@
     };
 
     // ── Reply ────────────────────────────────────────────────────
-    window._updPostReply = function(updId, cid, rwId) {
+    window._updPostReply = async function(updId, cid, rwId) {
         if (!window.currentUser) return;
         const box = document.getElementById(rwId);
         const ta  = box?.querySelector('textarea');
         const txt = (ta?.value||'').trim(); if (!txt) return;
         const c   = (_updCommentsDB[updId]||[]).find(x=>x.id===cid); if(!c) return;
         c.replies = c.replies||[];
-        c.replies.push({ id:uid(), ..._profileCommentFields(),
-            text:txt, time:isoNow(), likes:0, likedByMe:false });
-        _updFirebaseSave(updId);
+        const reply = { id:uid(), ..._profileCommentFields(), text:txt, time:isoNow(), likes:0, likedByMe:false };
+        c.replies.push(reply);
+        const saved = await _updFirebaseSave(updId);
+        if (saved.ok) {
+            try {
+                const session = JSON.parse(localStorage.getItem('bloxbulletin_discord_token') || 'null');
+                const token = typeof session === 'string' ? session : session?.token;
+                if (token) await fetch(UPDATE_RELAY_ENDPOINT, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'notifyReply', kind: 'update', updateId: updId,
+                        commentId: String(c.id), replyId: reply.id, discordAccessToken: token })
+                });
+            } catch (error) { console.warn('[updates] Discord reply notification unavailable', error); }
+        }
         ta.value=''; ta.style.height='';
         _updRenderComments(updId);
     };
