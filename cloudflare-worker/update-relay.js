@@ -1264,6 +1264,7 @@ export default {
         await Promise.all(images.map(image => firebaseRequest(
           env, `comment_images/${encodeFirebaseKey(image.id)}`, idToken, 'PUT', image.url
         )));
+        const now = Date.now();
         const comment = {
           id: input.commentId,
           userId: String(user.id),
@@ -1271,17 +1272,24 @@ export default {
           discordUsername: String(user.username).slice(0, 80),
           avatar: discordAvatarUrl(user),
           text,
-          time: new Date().toISOString(),
+          time: new Date(now).toISOString(),
+          author: String(user.global_name || user.username).slice(0, 80),
+          timestamp: now,
           likes: 0,
           pinned: false,
           images: images.map(image => image.id),
           replies: [],
         };
-        await firebaseTransform(env, `card_comments/${encodeFirebaseKey(input.cardId)}`, idToken, current => {
-          const comments = Array.isArray(current) ? current.slice() : Object.values(current || {});
-          if (!comments.some(item => String(item?.id || '') === comment.id)) comments.unshift(comment);
-          return comments;
-        });
+        // Les règles Firebase autorisent l’écriture sur un commentaire enfant
+        // avec auth != null et exigent author/timestamp pour les cards Actus.
+        // Une écriture au parent entier serait refusée par ces règles.
+        const inverseTime = String(9999999999999 - now).padStart(13, '0');
+        const randomSuffix = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+        const commentKey = `${inverseTime}${randomSuffix}`;
+        await firebaseRequest(env,
+          `card_comments/${encodeFirebaseKey(input.cardId)}/${commentKey}`,
+          idToken, 'PUT', comment
+        );
         return json({ ok: true, comment });
       } catch (error) {
         console.error('Actus comment save failure:', error);
