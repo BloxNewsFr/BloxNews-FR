@@ -1232,6 +1232,63 @@ export default {
       }
     }
 
+    // Commentaires des cards Actus : vérifie l'identité Discord puis écrit
+    // uniquement dans card_comments/<id> avec le jeton Firebase du Worker.
+    if (input?.action === 'createActusComment') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+      ]);
+      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
+          typeof input.cardId !== 'string' || !/^cc_[a-zA-Z0-9_-]{1,80}$/.test(input.cardId) ||
+          typeof input.commentId !== 'string' || !/^[a-zA-Z0-9_-]{6,80}$/.test(input.commentId) ||
+          typeof input.text !== 'string' || input.text.length > 240 ||
+          (input.images !== undefined && (!Array.isArray(input.images) || input.images.length > 4))) {
+        return json({ error: 'Données du commentaire invalides.' }, 400);
+      }
+      const text = input.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ').trim();
+      if (!text && !(input.images || []).length) return json({ error: 'Écris un commentaire ou ajoute une image.' }, 400);
+      try {
+        const user = await discordUserFromToken(input.discordAccessToken);
+        if (!user) return json({ error: 'Reconnecte-toi avec Discord.' }, 401);
+        const images = (input.images || []).map(image => {
+          if (!image || typeof image.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(image.id) ||
+              typeof image.url !== 'string' || image.url.length > 650000 || !image.url.startsWith('data:image/jpeg;base64,')) {
+            throw new Error('Une image jointe est invalide.');
+          }
+          return { id: image.id, url: image.url };
+        });
+        const idToken = await firebaseToken(env);
+        await Promise.all(images.map(image => firebaseRequest(
+          env, `comment_images/${encodeFirebaseKey(image.id)}`, idToken, 'PUT', image.url
+        )));
+        const comment = {
+          id: input.commentId,
+          userId: String(user.id),
+          username: String(user.global_name || user.username).slice(0, 80),
+          discordUsername: String(user.username).slice(0, 80),
+          avatar: discordAvatarUrl(user),
+          text,
+          time: new Date().toISOString(),
+          likes: 0,
+          pinned: false,
+          images: images.map(image => image.id),
+          replies: [],
+        };
+        await firebaseTransform(env, `card_comments/${encodeFirebaseKey(input.cardId)}`, idToken, current => {
+          const comments = Array.isArray(current) ? current.slice() : Object.values(current || {});
+          if (!comments.some(item => String(item?.id || '') === comment.id)) comments.unshift(comment);
+          return comments;
+        });
+        return json({ ok: true, comment });
+      } catch (error) {
+        console.error('Actus comment save failure:', error);
+        return json({ error: error?.message || 'Impossible d’enregistrer le commentaire.' }, 502);
+      }
+    }
+
     // Inscription push accessible aux visiteurs du site, sans session Discord.
     // L’écriture reste limitée au sous-arbre prévu dans site_stats.
     if (input?.action === 'registerPushToken') {

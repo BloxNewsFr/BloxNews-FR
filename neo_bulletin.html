@@ -9395,24 +9395,20 @@
         if (submit) { submit.disabled = true; submit.textContent = 'Envoi…'; }
         setStatus('Envoi du commentaire…');
         try {
-        if (taken.imgs.length) {
-            try { c.images = await _imgUpload(taken.imgs); }
-            catch(e) { console.error('[actus] image upload error:', e); }
-        }
-        const db = _actusCommentsDB[cardId] || [];
-        db.unshift(c);
-        _actusCommentsDB[cardId] = db;
-        const saved = await _actusFirebaseSave(cardId);
-        if (!saved) {
-            _actusCommentsDB[cardId] = (_actusCommentsDB[cardId] || []).filter(item => item.id !== c.id);
+            const result = await callUpdateRelay('createActusComment', {
+                cardId, commentId: c.id, text: txt, images: taken.imgs,
+            });
+            Object.assign(c, result.comment || {});
+            const db = _actusCommentsDB[cardId] || [];
+            if (!db.some(item => item.id === c.id)) db.unshift(c);
+            _actusCommentsDB[cardId] = db;
+            inp.value = ''; inp.style.height = '';
+            window._actusUpdateCharCounter(inp, cardId);
             _actusRenderComments(cardId);
-            setStatus('Impossible d’enregistrer le commentaire. Réessaie dans un instant.', true);
-            return;
-        }
-        inp.value = ''; inp.style.height = '';
-        window._actusUpdateCharCounter(inp, cardId);
-        _actusRenderComments(cardId);
-        setStatus('Commentaire publié.');
+            setStatus('Commentaire publié.');
+        } catch (error) {
+            console.error('[actus] comment relay failed:', error);
+            setStatus(error?.message || 'Impossible d’enregistrer le commentaire. Réessaie dans un instant.', true);
         } finally {
             _actusCommentSubmitLocks.delete(cardId);
             if (submit) { submit.disabled = false; submit.textContent = 'Poster'; }
