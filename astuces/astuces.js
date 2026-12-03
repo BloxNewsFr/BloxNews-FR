@@ -5,6 +5,8 @@
         "Change de thème à tout moment avec le bouton Mode Sombre.",
         "Abonne-toi au Discord officiel pour ne manquer aucun leak !",
         "Ajoute ce site comme signet si tu es sur mobile !",
+        "Tu peux recevoir les annonces BloxNews sur Discord ! Vas dans les paramètres",
+        "Ouvre tes paramètres pour voir tes options de modifications !",
     ];
 
     const DISPLAY_DURATION = 6000;  // Visible pendant 6 secondes
