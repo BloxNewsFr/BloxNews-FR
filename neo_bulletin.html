@@ -6052,6 +6052,9 @@
         }
         #cat-actus .card-comment-input:focus { border-color: rgba(201,23,30,.55); }
         #cat-actus .card-comment-submit { border-radius: 7px; animation: none; }
+        #cat-actus .actus-cc-status { min-height: 0; margin: -8px 0 8px 58px; color: #827b74; font-size: 12px; }
+        #cat-actus .actus-cc-status:empty { display: none; }
+        #cat-actus .actus-cc-status.is-error { color: #c9171e; }
         #cat-actus .card-comment-sort-bar { padding: 14px 0 10px; }
         #cat-actus .card-comment-sort-label { color: #827b74; }
         #cat-actus .card-comment-sort-btn {
@@ -6102,6 +6105,8 @@
         html[data-theme="dark"] #cat-actus .card-comment-item__username { color: #f0eae4; }
         html[data-theme="dark"] #cat-actus .card-comment-item__text { color: #d2ccc5; }
         html[data-theme="dark"] #cat-actus .card-comment-input { background: #141417; color: #f3eee8; border-color: rgba(255,255,255,.12); }
+        html[data-theme="dark"] #cat-actus .actus-cc-status { color: rgba(255,255,255,.55); }
+        html[data-theme="dark"] #cat-actus .actus-cc-status.is-error { color: #ff8585; }
         html[data-theme="dark"] #cat-actus .card-comment-sort-label,
         html[data-theme="dark"] #cat-actus .card-comment-divider { color: #9b948c; }
         html[data-theme="dark"] #cat-actus .card-comment-divider::before,
@@ -9064,6 +9069,7 @@
     const _actusCommentsDB = {};
     const _actusShown = {};
     const _actusSortMode = {};
+    const _actusCommentSubmitLocks = new Set();
     const ACTUS_CC_MAX = 5;
 
     function _initActusComments(cardId) {
@@ -9359,23 +9365,36 @@
     };
     // Helper save Firebase
     function _actusFirebaseSave(cardId) {
-        const db = _actusCommentsDB[cardId]; if (!db) return;
-        FB_DB.ref('card_comments/' + cardId)
+        const db = _actusCommentsDB[cardId]; if (!db || !FB_DB) return Promise.resolve(false);
+        return FB_DB.ref('card_comments/' + cardId)
             .set(db.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions;
                 n.replies = (n.replies||[]).map(r=>{ const q={...r}; delete q.likedByMe; return q; }); return n; }))
-            .catch(e => console.error('[actus] save error:', e));
+            .then(() => true)
+            .catch(e => { console.error('[actus] save error:', e); return false; });
     }
 
     window._actusPostComment = async function(cardId) {
         if (!window.currentUser) return;
         const inp = document.querySelector(`.actus-cc-input[data-actus-id="${cardId}"]`);
+        const status = document.querySelector(`[data-actus-status="${cardId}"]`);
+        const submit = document.querySelector(`.actus-cc-write[data-actus-id="${cardId}"] .card-comment-submit`);
+        const setStatus = (message, isError = false) => {
+            if (!status) return;
+            status.textContent = message;
+            status.classList.toggle('is-error', isError);
+        };
+        if (_actusCommentSubmitLocks.has(cardId)) return;
         const txt = (inp?.value||'').trim();
         const check = _filterComment(txt);
-        if (check.blocked) { _showCommentWarning('Contenu inapproprié.'); return; }
+        if (check.blocked) { setStatus('Ce commentaire ne peut pas être publié.', true); _showCommentWarning('Contenu inapproprié.'); return; }
         const taken = _imgTake(document.querySelector(`.actus-cc-write[data-actus-id="${cardId}"]`));
-        if (!txt && !taken.imgs.length) return;
+        if (!txt && !taken.imgs.length) { setStatus('Écris un commentaire ou ajoute une image avant de poster.'); inp?.focus(); return; }
         const c = { id: uid(), ..._profileCommentFields(),
             text: txt, time: isoNow(), likes: 0, likedByMe: false, pinned: false, images: [] };
+        _actusCommentSubmitLocks.add(cardId);
+        if (submit) { submit.disabled = true; submit.textContent = 'Envoi…'; }
+        setStatus('Envoi du commentaire…');
+        try {
         if (taken.imgs.length) {
             try { c.images = await _imgUpload(taken.imgs); }
             catch(e) { console.error('[actus] image upload error:', e); }
@@ -9383,10 +9402,21 @@
         const db = _actusCommentsDB[cardId] || [];
         db.unshift(c);
         _actusCommentsDB[cardId] = db;
-        _actusFirebaseSave(cardId);
+        const saved = await _actusFirebaseSave(cardId);
+        if (!saved) {
+            _actusCommentsDB[cardId] = (_actusCommentsDB[cardId] || []).filter(item => item.id !== c.id);
+            _actusRenderComments(cardId);
+            setStatus('Impossible d’enregistrer le commentaire. Réessaie dans un instant.', true);
+            return;
+        }
         inp.value = ''; inp.style.height = '';
         window._actusUpdateCharCounter(inp, cardId);
         _actusRenderComments(cardId);
+        setStatus('Commentaire publié.');
+        } finally {
+            _actusCommentSubmitLocks.delete(cardId);
+            if (submit) { submit.disabled = false; submit.textContent = 'Poster'; }
+        }
     };
 
     window._actusSetSort = function(cardId, mode) {
@@ -11445,6 +11475,7 @@
                                 <button class="card-comment-submit" onclick="_actusPostComment('${e(card.id)}')">Poster</button>
                             </div>
                         </div>
+                        <div class="actus-cc-status" data-actus-status="${e(card.id)}" role="status" aria-live="polite"></div>
                         <div class="card-comment-sort-bar" data-actus-sort-bar="${e(card.id)}">
                             <span class="card-comment-sort-label">Trier :</span>
                             <button class="card-comment-sort-btn active" data-actus-sort="top-${e(card.id)}" onclick="_actusSetSort('${e(card.id)}','top')">${commentIcon('trend')} Top</button>
