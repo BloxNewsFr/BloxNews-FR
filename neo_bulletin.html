@@ -7919,27 +7919,7 @@
         }).join('');
         drawerVideoReplace();
 
-        // Rebind les boutons like dans le drawer
-        grid.querySelectorAll('.post-like-btn').forEach(btn => {
-            btn.addEventListener('click', e => {
-                e.stopPropagation();
-                const id = btn.dataset.postId;
-                if (!id) return;
-                const local = _plLoadLocal();
-                const prev  = local[id] || { liked: false, count: 0 };
-                const nowLiked = !prev.liked;
-                local[id] = { liked: nowLiked, count: (prev.count || 0) + (nowLiked ? 1 : -1) };
-                try { localStorage.setItem(POST_LIKE_KEY, JSON.stringify(local)); } catch {}
-                const countEl = btn.querySelector('.post-like-count');
-                const delta = nowLiked ? 1 : -1;
-                _plGlobalCounts[id] = Math.max(0, (_plGlobalCounts[id] || 0) + delta);
-                if (countEl) countEl.textContent = _plGlobalCounts[id];
-                btn.classList.toggle('liked', nowLiked);
-                if (typeof FB_LIKES_REF !== 'undefined' && FB_LIKES_REF) {
-                    FB_LIKES_REF.child(id).transaction(cur => Math.max(0, (cur || 0) + delta));
-                }
-            });
-        });
+        
 
         overlay.classList.add('is-active');
         document.body.style.overflow = 'hidden';
