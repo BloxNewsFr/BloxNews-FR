@@ -7559,7 +7559,7 @@
         Object.entries(GROUP_DATA).forEach(([groupId, group]) => {
             (group.items || []).forEach(item => {
                 if (item._ccId || item._staticId) return;
-                const source = `${item.src || ''}__${item.label || ''}`;
+                const source = item.src || item.label || 'item';
                 const slug = source.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 90);
                 item._staticId = `group_${groupId}_${slug || 'item'}`.slice(0, 120);
             });
@@ -7582,7 +7582,14 @@
                 const currentImage = groupCard.querySelector('.group-card__image');
                 const coverSrc = cover ? (cover.type === 'video' ? _getVideoThumb(cover.src) : cover.src) : '';
                 if (coverSrc && currentImage?.tagName === 'IMG') currentImage.src = coverSrc;
-                else if (!coverSrc && currentImage) currentImage.remove();
+                else if (coverSrc && currentImage) {
+                    const image = document.createElement('img');
+                    image.className = currentImage.className;
+                    image.src = coverSrc;
+                    image.alt = group.badge || '';
+                    image.loading = 'lazy';
+                    currentImage.replaceWith(image);
+                } else if (!coverSrc && currentImage) currentImage.remove();
             }
             if (_activeGroupDrawerId === groupId) openGroupDrawer(groupId);
         });
