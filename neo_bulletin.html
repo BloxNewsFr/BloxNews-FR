@@ -7555,6 +7555,40 @@
         }
     };
 
+    function _assignGroupStaticIds() {
+        Object.entries(GROUP_DATA).forEach(([groupId, group]) => {
+            (group.items || []).forEach(item => {
+                if (item._ccId || item._staticId) return;
+                const source = `${item.src || ''}__${item.label || ''}`;
+                const slug = source.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 90);
+                item._staticId = `group_${groupId}_${slug || 'item'}`.slice(0, 120);
+            });
+        });
+    }
+
+    function _removeGroupStaticItem(staticId) {
+        let removed = false;
+        Object.entries(GROUP_DATA).forEach(([groupId, group]) => {
+            const previousLength = group.items.length;
+            group.items = group.items.filter(item => item._staticId !== staticId);
+            if (group.items.length === previousLength) return;
+            removed = true;
+
+            const groupCard = document.querySelector(`.group-card[onclick="openGroupDrawer('${groupId}')"]`);
+            if (groupCard) {
+                const count = groupCard.querySelector('.group-card__count-pill');
+                if (count) count.textContent = `${group.items.length} leak${group.items.length === 1 ? '' : 's'}`;
+                const cover = group.items.find(item => item.type !== 'video' && item.src) || group.items.find(item => item.src);
+                const currentImage = groupCard.querySelector('.group-card__image');
+                const coverSrc = cover ? (cover.type === 'video' ? _getVideoThumb(cover.src) : cover.src) : '';
+                if (coverSrc && currentImage?.tagName === 'IMG') currentImage.src = coverSrc;
+                else if (!coverSrc && currentImage) currentImage.remove();
+            }
+            if (_activeGroupDrawerId === groupId) openGroupDrawer(groupId);
+        });
+        return removed;
+    }
+
     /* ════════════════════════════════════════════════════════════════
        SYNC GROUP CARDS — intègre les cards Firebase dans GROUP_DATA
     ═══════════════════════════════════════════════════════════════ */
@@ -7780,9 +7814,11 @@
         return 'card-' + _plSlug(groupId + '-' + idx);
     }
 
+    let _activeGroupDrawerId = null;
     function openGroupDrawer(groupId) {
         const data = GROUP_DATA[groupId];
         if (!data) return;
+        _activeGroupDrawerId = groupId;
         const overlay = document.getElementById('groupDrawerOverlay');
         const grid    = document.getElementById('drawerGrid');
         document.getElementById('drawerBadge').textContent = data.badge;
@@ -7930,11 +7966,13 @@
     function closeGroupDrawer(e) {
         if (e && e.target !== document.getElementById('groupDrawerOverlay')) return;
         document.getElementById('groupDrawerOverlay')?.classList.remove('is-active');
+        _activeGroupDrawerId = null;
         document.body.style.overflow = '';
     }
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             document.getElementById('groupDrawerOverlay')?.classList.remove('is-active');
+            _activeGroupDrawerId = null;
         }
     });
     </script>
@@ -12482,7 +12520,7 @@
         const groupItems = [];
         Object.entries(GROUP_DATA).forEach(([gid, g]) => {
             (g.items||[]).forEach((item, idx) => {
-                if (!item._ccId) return;
+                if (!item._ccId && !item._staticId) return;
                 groupItems.push({ gid, idx, item, groupBadge: g.badge });
             });
         });
@@ -12490,6 +12528,8 @@
             html += `<div class="dcm-section-sep" data-sep-filter="groupe">📦 Items dans les groupes <span style="color:rgba(255,255,255,0.35);font-weight:400">(${groupItems.length})</span></div>`;
             groupItems.forEach(({ gid, idx: gi, item, groupBadge }) => {
                 const uid = 'grp_' + gid + '_' + gi;
+                const groupCcId = item._ccId || '';
+                const groupStaticId = item._staticId || '';
                 const thumb = item.type === 'video' ? `<span style="font-size:22px">🎬</span>` : `<span style="font-size:22px">🖼️</span>`;
                 html += `<div class="dcm-item" id="dcm-item-${uid}" data-section="groupe" data-title="${_ccEsc((item.label||'').toLowerCase())}" data-badge="${_ccEsc((item.badge||groupBadge||gid).toLowerCase())}">
                     <div class="dcm-item-thumb">${thumb}</div>
@@ -12505,10 +12545,10 @@
                 <div class="dcm-confirm-zone" id="dcm-confirm-${uid}" data-section="groupe">
                     <div class="dcm-confirm-label">🔒 Mot de passe requis pour supprimer <strong style="color:#fff">"${_ccEsc(item.label||'')}"</strong></div>
                     <input class="dcm-confirm-pwd" type="password" placeholder="Entrer le mot de passe…"
-                        id="dcm-pwd-${uid}" onkeydown="if(event.key==='Enter')_cmdDeleteConfirm('${uid}','${item._ccId}','')">
+                        id="dcm-pwd-${uid}" onkeydown="if(event.key==='Enter')_cmdDeleteConfirm('${uid}','${groupCcId}','${groupStaticId}')">
                     <div class="dcm-confirm-actions">
                         <button class="dcm-confirm-cancel" onclick="_dcmCloseConfirm('${uid}')">Annuler</button>
-                        <button class="dcm-confirm-ok" onclick="_cmdDeleteConfirm('${uid}','${item._ccId}','')">🗑️ Supprimer</button>
+                        <button class="dcm-confirm-ok" onclick="_cmdDeleteConfirm('${uid}','${groupCcId}','${groupStaticId}')">🗑️ Supprimer</button>
                     </div>
                 </div>`;
                 counts.groupe++;
@@ -12641,6 +12681,7 @@
             }
             const el = document.querySelector(`[data-static-id="${staticId}"]`);
             if (el) el.remove();
+            _removeGroupStaticItem(staticId);
         }
         document.querySelectorAll('.category-section:not(#cat-actus)').forEach(s => {
             _originalOrder.set(s.id, [...s.querySelectorAll('.news-grid > .news-card, .news-grid > .group-card')]);
@@ -12694,6 +12735,7 @@
 
         // 1. Assigner des IDs stables aux cards statiques (avant tout)
         _assignStaticIds();
+        _assignGroupStaticIds();
         _nbApplyAll();   // badges « Nouveau » sur les cards récentes
         _injectDateLabels();   // dates relatives sur les cards
         _ensureAllVideoThumbnails(document);
@@ -12702,9 +12744,13 @@
         if (FB_DELETED_REF) {
             FB_DELETED_REF.on('value', snap => {
                 const deletedIds = snap.val() || [];
-                deletedIds.forEach(sid => {
+                const deletedList = Array.isArray(deletedIds)
+                    ? deletedIds
+                    : Object.keys(deletedIds).filter(sid => deletedIds[sid]);
+                deletedList.forEach(sid => {
                     const el = document.querySelector(`[data-static-id="${sid}"]`);
                     if (el) el.remove();
+                    _removeGroupStaticItem(sid);
                 });
             });
         }
