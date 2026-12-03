@@ -10199,6 +10199,29 @@
         return btn;
     }
 
+    // ─── Application locale d'un compteur (tous les boutons du même id) ──
+    function _plApplyCount(id, count) {
+        const safe = Math.max(0, Number(count) || 0);
+        _plGlobalCounts[id] = safe;
+        document.querySelectorAll('.post-like-btn[data-post-id]').forEach(b => {
+            if (b.dataset.postId !== id) return;
+            const el = b.querySelector('.post-like-count');
+            if (el) el.textContent = safe;
+        });
+    }
+
+    // ─── File d'attente par post : garde l'ordre des +1 / -1 ──────
+    const _plPending = new Map();
+    function _plQueueSync(id, task) {
+        const previous = _plPending.get(id) || Promise.resolve();
+        const next = previous.catch(() => {}).then(task);
+        _plPending.set(id, next);
+        next.catch(() => {}).finally(() => {
+            if (_plPending.get(id) === next) _plPending.delete(id);
+        });
+        return next;
+    }
+
     function _plToggle(e) {
         const btn   = e.currentTarget;
         const id    = btn.dataset.postId;
@@ -10208,28 +10231,41 @@
         local[id]   = entry;
         _plSaveLocal(local);
 
-        // ── Firebase est le SEUL à mettre à jour le compteur ──────
-        // Pas d'update optimiste du nombre → zéro double-comptage
-        // (sauf si Firebase échoue : on bascule alors en repli local
-        //  pour que le bouton reste fonctionnel plutôt que "mort")
-        const countEl = btn.querySelector('.post-like-count');
-        if (FB_LIKES_REF) {
-            FB_LIKES_REF.child(id).transaction(
-                cur => Math.max(0, (cur || 0) + (entry.liked ? 1 : -1)),
-                (error) => {
-                    if (error) {
-                        console.error('[likes] échec de synchronisation Firebase pour "' + id + '" :', error);
-                        if (countEl) {
-                            const current = parseInt(countEl.textContent, 10) || 0;
-                            countEl.textContent = Math.max(0, current + (entry.liked ? 1 : -1));
-                        }
+        const delta = entry.liked ? 1 : -1;
+
+        // ── Le compteur est écrit par le relais Cloudflare ────────
+        // Les règles Firebase interdisent l'écriture directe depuis le
+        // navigateur (permission_denied) : le compteur retombait à 0.
+        _plQueueSync(id, async () => {
+            try {
+                if (typeof callPublicRelay === 'function') {
+                    const result = await callPublicRelay('likePost', { postId: id, delta });
+                    if (Number.isFinite(Number(result?.count))) _plApplyCount(id, result.count);
+                    return;
+                }
+                throw new Error('Relais Cloudflare indisponible.');
+            } catch (error) {
+                console.error('[likes] échec du relais pour "' + id + '" :', error);
+                // Repli : ancienne synchronisation directe (utile si les
+                // règles Firebase autorisent encore les visiteurs) puis
+                // repli local pour que le bouton reste utilisable.
+                if (FB_LIKES_REF) {
+                    try {
+                        await FB_LIKES_REF.child(id).transaction(
+                            cur => Math.max(0, (cur || 0) + delta)
+                        );
+                        return;
+                    } catch (fbError) {
+                        console.error('[likes] échec de synchronisation Firebase pour "' + id + '" :', fbError);
                     }
                 }
-            );
-        } else if (countEl) {
-            const current = parseInt(countEl.textContent, 10) || 0;
-            countEl.textContent = Math.max(0, current + (entry.liked ? 1 : -1));
-        }
+                const current = Number(_plGlobalCounts[id]);
+                const fallback = Number.isFinite(current)
+                    ? current
+                    : (parseInt(btn.querySelector('.post-like-count')?.textContent, 10) || 0);
+                _plApplyCount(id, fallback + delta);
+            }
+        });
 
         // ── Feedback visuel immédiat (cœur + particules) ──────────
         btn.classList.toggle('liked', entry.liked);
@@ -13059,6 +13095,20 @@
         const response = await fetch(UPDATE_RELAY_ENDPOINT, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action, discordAccessToken: token, ...payload })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Relais indisponible (${response.status}).`);
+        return result;
+    }
+
+    // Actions publiques (sans session Discord) : likes, statistiques…
+    async function callPublicRelay(action, payload = {}) {
+        if (UPDATE_RELAY_ENDPOINT.includes('YOUR-WORKER')) {
+            throw new Error('Le relais Cloudflare n’est pas encore configuré dans le site.');
+        }
+        const response = await fetch(UPDATE_RELAY_ENDPOINT, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || `Relais indisponible (${response.status}).`);

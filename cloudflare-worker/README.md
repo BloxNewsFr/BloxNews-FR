@@ -81,6 +81,24 @@ L’association de visites à un profil est désactivée par défaut et nécessi
 
 Ces actions sont accessibles aux visiteurs pour permettre la collecte publique. Configure une règle de limitation de débit Cloudflare pour le Worker afin de réduire les requêtes abusives. Ne rends pas `site_stats` publiquement inscriptible dans les règles Firebase. Déploie `update-relay.js` dans Cloudflare après toute mise à jour de ces fonctionnalités.
 
+## Likes des posts
+
+Les compteurs de likes (`post_likes/<id>`) ne sont plus écrits directement par le navigateur : les clics passent par l'action publique `likePost` du Worker (`postId`, `delta` valant `1` ou `-1`). Le Worker applique le delta avec le compte technique Firebase et renvoie le compteur à jour. Sans cela, les règles Firebase refusent l'écriture anonyme (`permission_denied`) et le compteur retombe à 0 au rechargement.
+
+La branche `post_likes` doit rester lisible publiquement mais protégée en écriture. Exemple de règle, en remplaçant `UID_FIREBASE_DU_COMPTE_TECHNIQUE` par le même UID que les autres branches :
+
+```json
+"post_likes": {
+  ".read": true,
+  "$postId": {
+    ".write": "auth != null && auth.uid === 'UID_FIREBASE_DU_COMPTE_TECHNIQUE'",
+    ".validate": "newData.isNumber() && newData.val() >= 0"
+  }
+}
+```
+
+Si le site est servi depuis un autre domaine (domaine personnalisé, autre aperçu Vercel), ajoute-le à la liste `allowedOrigins` de l'action `likePost`. Après toute modification de `update-relay.js`, redéploie le Worker (ou pousse sur `main` si le déploiement automatique est configuré).
+
 
 ## Déploiement automatique du Worker
 

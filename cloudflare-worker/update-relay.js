@@ -1534,6 +1534,40 @@ export default {
       }
     }
 
+    // Likes publics : le compteur global post_likes/<id> est protégé en
+    // écriture. Le Worker applique le delta (+1/-1) avec le compte technique,
+    // ce qui évite le permission_denied côté navigateur.
+    if (input?.action === 'likePost') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+      ]);
+      const isLocalDev = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
+      if (!allowedOrigins.has(origin) && !isLocalDev) {
+        return json({ error: 'Origine du site non autorisée.' }, 403);
+      }
+      const postId = input.postId;
+      const delta = input.delta;
+      if (typeof postId !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(postId) ||
+          (delta !== 1 && delta !== -1)) {
+        return json({ error: 'Like invalide.' }, 400);
+      }
+      try {
+        const idToken = await firebaseToken(env);
+        const count = await firebaseTransform(
+          env,
+          `post_likes/${encodeFirebaseKey(postId)}`,
+          idToken,
+          value => Math.max(0, (Number(value) || 0) + delta),
+        );
+        return json({ ok: true, count });
+      } catch (error) {
+        console.error('Post like relay failure:', error);
+        return json({ error: error?.message || 'Impossible d’enregistrer ce like.' }, 502);
+      }
+    }
+
     const discordToken = input?.discordAccessToken;
     if (typeof discordToken !== 'string' || discordToken.length < 10 || discordToken.length > 4096) {
       return json({ error: 'Reconnecte-toi avec Discord.' }, 401);
