@@ -7872,8 +7872,12 @@
     }
 
     /* ── Rerender du drawer avec likes ─────────────────────────────── */
-    function _drawerLikeId(groupId, idx) {
-        return 'card-' + _plSlug(groupId + '-' + idx);
+    function _drawerLikeId(groupId, item, idx) {
+        // Les groupes automatiques sont recréés et leur identifiant ou l’ordre
+        // de leurs items peut changer quand on change de section. Utiliser
+        // l’identité stable de la card pour que son compteur reste le même.
+        const identity = item?._ccId || item?._staticId || item?.src || item?.label || `${groupId}-${idx}`;
+        return 'card-group-' + _plSlug(identity);
     }
 
     let _activeGroupDrawerId = null;
@@ -7900,7 +7904,7 @@
                     ? `<img src="${videoThumb}" class="group-drawer__item-img" alt="${item.label}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover">`
                     : `<video src="${isExternal ? item.src : videoSrc}" preload="metadata" muted playsinline class="group-drawer__item-img"${isExternal ? ' crossorigin="anonymous"' : ''}></video>`)
                 : `<img src="${item.src}" class="group-drawer__item-img" alt="${item.label}" loading="lazy">`;
-            const likeId = _drawerLikeId(groupId, i);
+            const likeId = _drawerLikeId(groupId, item, i);
             const local  = _plLoadLocal();
             const liked  = (local[likeId] || {}).liked || false;
             const count  = _plGlobalCounts[likeId] || 0;
