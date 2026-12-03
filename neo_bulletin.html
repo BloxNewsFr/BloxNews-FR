@@ -4429,6 +4429,8 @@
         }
         #deleteCardModal .dcm-confirm-pwd:focus { border-color: rgba(255,50,50,0.55); }
         #deleteCardModal .dcm-confirm-pwd::placeholder { color: rgba(255,255,255,0.2); }
+        #deleteCardModal .dcm-confirm-status { min-height: 0; color: #ff9a9a; font-size: 11px; line-height: 1.4; }
+        #deleteCardModal .dcm-confirm-ok:disabled { opacity: 0.6; cursor: wait; }
         #deleteCardModal .dcm-confirm-actions { display: flex; gap: 8px; }
         #deleteCardModal .dcm-confirm-cancel {
             flex: 1; padding: 7px; border-radius: 8px; border: none;
@@ -12649,6 +12651,7 @@
                     <input class="dcm-confirm-pwd" type="password" placeholder="Entrer le mot de passe…"
                         id="dcm-pwd-${uid}"
                         onkeydown="if(event.key==='Enter')_cmdDeleteConfirm('${uid}','${ccId||''}','${staticId}','${updateId||''}')">
+                    <div class="dcm-confirm-status" id="dcm-status-${uid}" aria-live="polite"></div>
                     <div class="dcm-confirm-actions">
                         <button class="dcm-confirm-cancel" onclick="_dcmCloseConfirm('${uid}')">Annuler</button>
                         <button class="dcm-confirm-ok" onclick="_cmdDeleteConfirm('${uid}','${ccId||''}','${staticId}','${updateId||''}')">🗑️ Supprimer</button>
@@ -12693,6 +12696,7 @@
                     <div class="dcm-confirm-label">🔒 Mot de passe requis pour supprimer <strong style="color:#fff">"${_ccEsc(item.label||'')}"</strong></div>
                     <input class="dcm-confirm-pwd" type="password" placeholder="Entrer le mot de passe…"
                         id="dcm-pwd-${uid}" onkeydown="if(event.key==='Enter')_cmdDeleteConfirm('${uid}','${groupCcId}','${groupStaticId}')">
+                    <div class="dcm-confirm-status" id="dcm-status-${uid}" aria-live="polite"></div>
                     <div class="dcm-confirm-actions">
                         <button class="dcm-confirm-cancel" onclick="_dcmCloseConfirm('${uid}')">Annuler</button>
                         <button class="dcm-confirm-ok" onclick="_cmdDeleteConfirm('${uid}','${groupCcId}','${groupStaticId}')">🗑️ Supprimer</button>
@@ -12758,20 +12762,41 @@
     function _dcmOpenConfirm(uid) {
         document.querySelectorAll('.dcm-confirm-zone').forEach(z => z.classList.remove('is-open'));
         const zone = document.getElementById('dcm-confirm-' + uid);
-        if (zone) { zone.classList.add('is-open'); zone.querySelector('.dcm-confirm-pwd')?.focus(); }
+        if (zone) {
+            zone.classList.add('is-open');
+            const status = document.getElementById('dcm-status-' + uid);
+            if (status) { status.textContent = ''; status.style.color = ''; }
+            zone.querySelector('.dcm-confirm-pwd')?.focus();
+        }
     }
     function _dcmCloseConfirm(uid) {
         const zone = document.getElementById('dcm-confirm-' + uid);
-        if (zone) { zone.classList.remove('is-open'); const p = document.getElementById('dcm-pwd-' + uid); if(p) p.value=''; }
+        if (zone) {
+            zone.classList.remove('is-open');
+            const p = document.getElementById('dcm-pwd-' + uid); if(p) p.value='';
+            const status = document.getElementById('dcm-status-' + uid); if(status) status.textContent='';
+            const button = zone.querySelector('.dcm-confirm-ok'); if(button) { button.disabled = false; button.textContent = '🗑️ Supprimer'; }
+        }
     }
     async function _cmdDeleteConfirm(uid, ccId, staticId, updateId) {
-        const pwd = document.getElementById('dcm-pwd-' + uid)?.value || '';
+        const zone = document.getElementById('dcm-confirm-' + uid);
+        const status = document.getElementById('dcm-status-' + uid);
+        const input = document.getElementById('dcm-pwd-' + uid);
+        const button = zone?.querySelector('.dcm-confirm-ok');
+        const pwd = input?.value || '';
+        const fail = message => {
+            if (status) { status.style.color = '#ff9a9a'; status.textContent = message; }
+            if (button) { button.disabled = false; button.textContent = '🗑️ Supprimer'; }
+        };
+        if (status) status.textContent = '';
         if (pwd !== 'N30l!x€') {
             editLog('err', 'Mot de passe incorrect.');
-            const inp = document.getElementById('dcm-pwd-' + uid);
-            if (inp) { inp.style.borderColor='rgba(255,50,50,0.7)'; setTimeout(()=>inp.style.borderColor='',1400); }
+            if (input) { input.style.borderColor='rgba(255,50,50,0.7)'; setTimeout(()=>input.style.borderColor='',1400); input.focus(); }
+            fail('Mot de passe incorrect. Vérifie-le puis réessaie.');
             return;
         }
+        if (button) { button.disabled = true; button.textContent = 'Suppression…'; }
+        if (status) { status.style.color = '#ffd08a'; status.textContent = 'Suppression en cours…'; }
 
         // ── GESTION SPÉCIFIQUE POUR LES UPDATES ──
         if (updateId) {
@@ -12779,6 +12804,7 @@
                 await callUpdateRelay('delete', { updateId });
             } catch (error) {
                 editLog('err', 'Suppression refusée : ' + (error?.message || error));
+                fail('Suppression refusée : ' + (error?.message || 'le relais est indisponible.'));
                 return;
             }
             // Supprimer de UPDATES_DATA
@@ -12802,6 +12828,7 @@
                 await callUpdateRelay('deleteCard', { cardId: ccId });
             } catch (error) {
                 editLog('err', 'Suppression refusée par le relais sécurisé : ' + (error?.message || error));
+                fail('Suppression refusée : ' + (error?.message || 'le relais est indisponible.'));
                 return;
             }
             _ccRemove(ccId);
@@ -12824,6 +12851,7 @@
                 await callUpdateRelay('deleteStaticCard', { staticId });
             } catch (error) {
                 editLog('err', 'Suppression refusée par le relais sécurisé : ' + (error?.message || error));
+                fail('Suppression refusée : ' + (error?.message || 'le relais est indisponible.'));
                 return;
             }
             const el = document.querySelector(`[data-static-id="${staticId}"]`);
