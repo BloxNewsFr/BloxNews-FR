@@ -616,6 +616,26 @@ async function handleAdminAction(env, input, idToken) {
     });
     return { notification, discordNotification };
   }
+  if (action === 'updateCard') {
+    const card = input.card;
+    if (!card || typeof card.id !== 'string' || !/^cc_[a-zA-Z0-9_-]{1,80}$/.test(card.id) ||
+        typeof card.title !== 'string' || !card.title.trim() || card.title.length > 300 ||
+        typeof card.sectionId !== 'string' || card.sectionId.length > 100 ||
+        (card.src !== undefined && (typeof card.src !== 'string' || card.src.length > 90_000)) ||
+        JSON.stringify(card).length > 90_000) throw new Error('Carte invalide.');
+    const path = `custom_cards/${encodeFirebaseKey(card.id)}`;
+    const existing = await firebaseRequest(env, path, idToken, 'GET');
+    if (!existing || existing.id !== card.id) throw new Error('Carte introuvable.');
+    const updated = {
+      ...existing,
+      ...card,
+      id: existing.id,
+      createdAt: existing.createdAt || card.createdAt || Date.now(),
+      updatedAt: Date.now(),
+    };
+    await firebaseRequest(env, path, idToken, 'PUT', updated);
+    return { updated: true };
+  }
   if (action === 'deleteCard') {
     const cardId = input.cardId;
     if (typeof cardId !== 'string' || !/^cc_[a-zA-Z0-9_-]{1,80}$/.test(cardId)) throw new Error('Identifiant de carte invalide.');
@@ -1465,7 +1485,7 @@ export default {
       if (!canManage && !canReadStats) return json({ error: 'Ce compte Discord ne peut pas gérer les updates.' }, 403);
 
       const updateActions = new Set(['create', 'editField', 'delete']);
-      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
+      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'updateCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
       const gitActions = new Set(['createBulletin', 'deleteBulletin', 'gitBase', 'gitBlob', 'gitCommit', 'gitCheck', 'gitDeleteCommit']);
       const importActions = new Set(['fetchBulletinPage', 'translateBulletin']);
       if (!updateActions.has(input.action) && !adminActions.has(input.action) && !gitActions.has(input.action) && !importActions.has(input.action)) {
