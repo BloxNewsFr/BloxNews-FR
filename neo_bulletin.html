@@ -7917,6 +7917,12 @@
                 </div>
             </div>`;
         }).join('');
+        // Les boutons sont convertis en chaîne HTML ci-dessus : outerHTML ne
+        // conserve pas le gestionnaire posé par _plMakeBtn. On le réattache
+        // après le rendu du drawer pour que les likes des cards groupées répondent.
+        grid.querySelectorAll('.post-like-btn[data-post-id]').forEach(btn => {
+            btn.addEventListener('click', _plToggle);
+        });
         drawerVideoReplace();
 
         
