@@ -44,10 +44,10 @@
 </ul>
 </nav>
 <div class="site-header__icons">
-<span class="material-symbols-outlined" onclick="openSearch()" translate="no">search</span>
-<span class="material-symbols-outlined dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Dark Mode" translate="no">dark_mode</span>
+<span class="material-symbols-outlined" translate="no" data-blox-click-handler="e081fe12fe27f4b7">search</span>
+<span class="material-symbols-outlined dark-mode-toggle" id="darkModeToggle" title="Dark Mode" translate="no" data-blox-click-handler="164fc4f12ce2fec7">dark_mode</span>
 <div class="discord-skeleton" id="discordSkeleton"></div>
-<button class="discord-login-btn" id="discordLoginBtn" onclick="_discordLogin()" style="display:none">
+<button class="discord-login-btn" id="discordLoginBtn" style="display:none" data-blox-click-handler="dda41dafbac3761e">
 <svg fill="none" height="12" translate="no" viewbox="0 0 71 55" width="16" xmlns="http://www.w3.org/2000/svg">
 <path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.44077 45.4204 0.52529C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.52529C25.5141 0.44359 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="white"></path>
 </svg>
@@ -66,7 +66,7 @@
 </div>
 </div>
 <div class="discord-dropdown-body">
-<div class="discord-dropdown-item" onclick="_discordLogout()">
+<div class="discord-dropdown-item" data-blox-click-handler="955d454379f40c40">
 <span>🚪</span> Sair
                         </div>
 </div>
@@ -144,242 +144,19 @@ YouTube
 <a class="back-button" href="../index.pt-br.html#bulletin-028">← Voltar às notícias</a>
 </div>
 </main>
-<script>
-    const menuBtn = document.getElementById('menuToggle');
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
-    const mobileNavClose = document.getElementById('mobileNavClose');
-    function openMobileNav() {
-        mobileNav.classList.add('is-open');
-        mobileNavBackdrop?.classList.add('is-open');
-        mobileNav.setAttribute('aria-hidden', 'false');
-        menuBtn.textContent = 'close';
-        menuBtn.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeMobileNav() {
-        mobileNav.classList.remove('is-open');
-        mobileNavBackdrop?.classList.remove('is-open');
-        mobileNav.setAttribute('aria-hidden', 'true');
-        menuBtn.textContent = 'menu';
-        menuBtn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-    }
-    if (menuBtn && mobileNav) {
-        menuBtn.addEventListener('click', () => {
-            mobileNav.classList.contains('is-open') ? closeMobileNav() : openMobileNav();
-        });
-        menuBtn.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menuBtn.click(); }
-        });
-        mobileNavBackdrop?.addEventListener('click', closeMobileNav);
-        mobileNavClose?.addEventListener('click', closeMobileNav);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileNav(); });
-        mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMobileNav));
-    }
-
-    window.addEventListener('scroll', () => {
-        const header = document.querySelector('.site-header');
-        const darkZones = document.querySelectorAll('.blue-banner, .hero-image');
-        let isOverDarkZone = false;
-        const headerCenter = header.getBoundingClientRect().top + (header.offsetHeight / 2);
-        darkZones.forEach(zone => {
-            const rect = zone.getBoundingClientRect();
-            if (headerCenter >= rect.top && headerCenter <= rect.bottom) isOverDarkZone = true;
-        });
-        if (isOverDarkZone) header.classList.add('nav-light-text');
-        else header.classList.remove('nav-light-text');
-    });
-    window.dispatchEvent(new Event('scroll'));
-
-    function toggleDarkMode() {
-        const isDark = !document.body.classList.contains('dark-mode');
-        document.body.classList.toggle('dark-mode', isDark);
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        localStorage.setItem('blox_dark_mode', isDark);
-        localStorage.setItem('blox_theme', isDark ? 'dark' : 'light');
-        document.getElementById('darkModeToggle').textContent = isDark ? 'light_mode' : 'dark_mode';
-    }
-    (function() {
-        const dark = localStorage.getItem('blox_dark_mode') === 'true' || localStorage.getItem('blox_theme') === 'dark';
-        if (dark) {
-            document.body.classList.add('dark-mode');
-            document.documentElement.setAttribute('data-theme', 'dark');
-            var el = document.getElementById('darkModeToggle');
-            if (el) el.textContent = 'light_mode';
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-        }
-    })();
-
-    let searchMatches = [];
-    let searchCurrent = -1;
-    function openSearch() {
-        document.getElementById('searchOverlay').classList.add('is-active');
-        const inp = document.getElementById('searchInput');
-        inp.value = '';
-        document.getElementById('searchStats').textContent = '';
-        searchMatches = []; searchCurrent = -1;
-        removeHighlights();
-        setTimeout(() => inp.focus(), 200);
-    }
-    function closeSearch(keepHl) {
-        document.getElementById('searchOverlay').classList.remove('is-active');
-        if (!keepHl) removeHighlights();
-        if (!keepHl) { searchMatches = []; searchCurrent = -1; }
-    }
-    function removeHighlights() {
-        document.querySelectorAll('mark.search-hl').forEach(m => {
-            const p = m.parentNode;
-            p.replaceChild(document.createTextNode(m.textContent), m);
-            p.normalize();
-        });
-    }
-    function executeSearch() {
-        const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        removeHighlights();
-        searchMatches = []; searchCurrent = -1;
-        const stats = document.getElementById('searchStats');
-        stats.textContent = '';
-        if (!q) return;
-        const root = document.querySelector('main.main-content, main.bulletin-container, .bulletin-container') || document.body;
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-            acceptNode: n => {
-                const p = n.parentNode;
-                if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
-                if (p.closest('.search-overlay, .material-symbols-outlined, .mobile-menu-btn')) return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
-            }
-        });
-        const nodes = []; let n;
-        while (n = walker.nextNode()) nodes.push(n);
-        nodes.forEach(textNode => {
-            const text = textNode.textContent;
-            const lower = text.toLowerCase();
-            let idx = lower.indexOf(q);
-            if (idx === -1) return;
-            const frag = document.createDocumentFragment();
-            let last = 0;
-            while (idx !== -1) {
-                if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
-                const mark = document.createElement('mark');
-                mark.className = 'search-hl';
-                mark.textContent = text.slice(idx, idx + q.length);
-                frag.appendChild(mark);
-                searchMatches.push(mark);
-                last = idx + q.length;
-                idx = lower.indexOf(q, last);
-            }
-            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-            textNode.parentNode.replaceChild(frag, textNode);
-        });
-        const c = searchMatches.length;
-        if (c > 0) {
-            searchCurrent = 0;
-            searchMatches[0].classList.add('active');
-            searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-            stats.textContent = c + ' résultat' + (c > 1 ? 's' : '');
-            closeSearch(true);
-        } else {
-            stats.textContent = 'Aucun résultat';
-        }
-    }
-</script>
-<div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)closeSearch()">
+<script src="../shared/page-scripts/bulletins/026-navigation-search.js"></script>
+<div class="search-overlay" id="searchOverlay" data-blox-click-handler="111cbdb51bb4d3a3">
 <div class="search-container">
 <div class="search-bar">
 <span class="material-symbols-outlined search-icon" style="font-size:22px;color:#999;flex-shrink:0" translate="no">search</span>
-<input id="searchInput" onkeydown="if(event.key==='Escape')closeSearch();if(event.key==='Enter'){event.preventDefault();executeSearch()}" placeholder="Pesquisar…" type="text"/>
-<button class="search-go-btn" onclick="executeSearch()">Pesquisar</button>
-<button class="search-close-btn" onclick="closeSearch()">✕</button>
+<input id="searchInput" placeholder="Pesquisar…" type="text" data-blox-keydown-handler="76cf82e83dd3a058"/>
+<button class="search-go-btn" data-blox-click-handler="914e986d2a548ff5">Pesquisar</button>
+<button class="search-close-btn" data-blox-click-handler="48f0c3e1a15e818b">✕</button>
 </div>
 <div class="search-stats" id="searchStats"></div>
 </div>
 </div>
-<script>
-    const DISCORD_CLIENT_ID   = '1517793695573999646';
-    const DISCORD_REDIRECT_URI = window.location.href.split('#')[0].split('?')[0];
-    const DISCORD_SCOPE        = 'identify';
-    const DISCORD_TOKEN_KEY    = 'bloxbulletin_discord_token';
-    const DISCORD_USER_KEY     = 'bloxbulletin_discord_user';
-    function _discordLogin() {
-        const params = new URLSearchParams({
-            client_id: DISCORD_CLIENT_ID, redirect_uri: DISCORD_REDIRECT_URI,
-            response_type: 'token', scope: DISCORD_SCOPE,
-        });
-        window.location.href = 'https://discord.com/api/oauth2/authorize?' + params.toString();
-    }
-    async function _discordFetchUser(token) {
-        const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + token } });
-        if (!res.ok) throw new Error('Token invalide');
-        return res.json();
-    }
-    function _discordAvatarUrl(user) {
-        if (user.avatar) return 'https://cdn.discordapp.com/avatars/' + user.id + '/' + user.avatar + '.webp?size=80';
-        const idx = user.discriminator !== '0' ? parseInt(user.discriminator) % 5 : (parseInt(user.id) >> 22) % 6;
-        return 'https://cdn.discordapp.com/embed/avatars/' + idx + '.png';
-    }
-    function _discordShowUser(user) {
-        const avatarUrl = _discordAvatarUrl(user);
-        const displayName = user.global_name || user.username;
-        document.getElementById('discordLoginBtn').style.display = 'none';
-        document.getElementById('discordSkeleton').classList.remove('is-visible');
-        const pill = document.getElementById('discordUserPill');
-        document.getElementById('discordAvatar').src = avatarUrl;
-        document.getElementById('discordUsername').textContent = displayName;
-        pill.classList.add('is-visible');
-        document.getElementById('discordDropdownAvatar').src = avatarUrl;
-        document.getElementById('discordDropdownName').textContent = displayName;
-        document.getElementById('discordDropdownTag').textContent = '@' + user.username;
-        pill.onclick = function(e) { e.stopPropagation(); pill.classList.toggle('dropdown-open'); };
-        document.addEventListener('click', function() { pill.classList.remove('dropdown-open'); });
-    }
-    function _discordLogout() {
-        localStorage.removeItem(DISCORD_TOKEN_KEY);
-        localStorage.removeItem(DISCORD_USER_KEY);
-        document.getElementById('discordUserPill').classList.remove('is-visible', 'dropdown-open');
-        document.getElementById('discordLoginBtn').style.display = '';
-    }
-    (async function() {
-        var skeleton = document.getElementById('discordSkeleton');
-        var loginBtn = document.getElementById('discordLoginBtn');
-        var hash = window.location.hash;
-        if (hash.includes('access_token=')) {
-            var params = new URLSearchParams(hash.slice(1));
-            var token = params.get('access_token');
-            var expiresIn = parseInt(params.get('expires_in') || '604800');
-            var expiresAt = Date.now() + expiresIn * 1000;
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-            if (token) {
-                skeleton.classList.add('is-visible');
-                try {
-                    var user = await _discordFetchUser(token);
-                    localStorage.setItem(DISCORD_TOKEN_KEY, JSON.stringify({ token: token, expiresAt: expiresAt }));
-                    try { sessionStorage.setItem('blox_stats_discord_login_event', Date.now() + '_' + Math.random().toString(36).slice(2, 12)); } catch (_) {}
-                    localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(user));
-                    _discordShowUser(user);
-                } catch(e) { skeleton.classList.remove('is-visible'); loginBtn.style.display = ''; }
-                return;
-            }
-        }
-        try {
-            var stored = JSON.parse(localStorage.getItem(DISCORD_TOKEN_KEY) || 'null');
-            var cachedUser = JSON.parse(localStorage.getItem(DISCORD_USER_KEY) || 'null');
-            if (cachedUser) {
-                _discordShowUser(cachedUser);
-                if (stored && stored.expiresAt > Date.now()) {
-                    try {
-                        var freshUser = await _discordFetchUser(stored.token);
-                        localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(freshUser));
-                        _discordShowUser(freshUser);
-                    } catch(e) {}
-                }
-                return;
-            }
-        } catch(e) {}
-        loginBtn.style.display = '';
-    })();
-    </script>
+<script src="../shared/page-scripts/bulletins/026-discord-login.js"></script>
 <script src="../shared/site-experience.js"></script>
 <script src="../shared/bulletin-lightbox.js"></script>
 <script src="../astuces/astuces.js"></script>
@@ -388,5 +165,6 @@ YouTube
 <script src="../shared/bulletin-editor.js?v=20261025-resize-4"></script>
 <script src="../shared/site-stats.js"></script>
     <script src="../shared/language-switcher.js" defer></script>
+    <script src="../shared/page-scripts/inline-actions.js"></script>
 </body>
 </html>

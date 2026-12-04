@@ -517,10 +517,10 @@
             </ul>
         </nav>
         <div class="site-header__icons">
-            <span class="material-symbols-outlined" onclick="openSearch()">search</span>
-            <span class="material-symbols-outlined dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Dark Mode">dark_mode</span>
+            <span class="material-symbols-outlined" data-blox-click-handler="49d722c16c223b64">search</span>
+            <span class="material-symbols-outlined dark-mode-toggle" id="darkModeToggle" data-blox-click-handler="b7f43a4460607541" title="Dark Mode">dark_mode</span>
             <div class="discord-skeleton" id="discordSkeleton"></div>
-            <button class="discord-login-btn" id="discordLoginBtn" onclick="_discordLogin()" style="display:none">
+            <button class="discord-login-btn" id="discordLoginBtn" data-blox-click-handler="4c86d6e043a94f0a" style="display:none">
                 <svg width="16" height="12" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.44077 45.4204 0.52529C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.52529C25.5141 0.44359 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="white"/>
                 </svg>
@@ -539,7 +539,7 @@
                         </div>
                     </div>
                     <div class="discord-dropdown-body">
-                        <div class="discord-dropdown-item" onclick="_discordLogout()">
+                        <div class="discord-dropdown-item" data-blox-click-handler="6f0246e50b5b53f9">
                             <span>&#128682;</span> Se d&#233;connecter
                         </div>
                     </div>
@@ -620,155 +620,15 @@ ${body}
 
     </main>
 
-<script>
-    const menuBtn = document.getElementById('menuToggle');
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
-    const mobileNavClose = document.getElementById('mobileNavClose');
-    function openMobileNav() {
-        mobileNav.classList.add('is-open');
-        mobileNavBackdrop?.classList.add('is-open');
-        mobileNav.setAttribute('aria-hidden', 'false');
-        menuBtn.textContent = 'close';
-        menuBtn.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeMobileNav() {
-        mobileNav.classList.remove('is-open');
-        mobileNavBackdrop?.classList.remove('is-open');
-        mobileNav.setAttribute('aria-hidden', 'true');
-        menuBtn.textContent = 'menu';
-        menuBtn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-    }
-    if (menuBtn && mobileNav) {
-        menuBtn.addEventListener('click', () => {
-            mobileNav.classList.contains('is-open') ? closeMobileNav() : openMobileNav();
-        });
-        menuBtn.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menuBtn.click(); }
-        });
-        mobileNavBackdrop?.addEventListener('click', closeMobileNav);
-        mobileNavClose?.addEventListener('click', closeMobileNav);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileNav(); });
-        mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMobileNav));
-    }
+<script src="../shared/page-scripts/bulletins/generated-runtime.js"></script>
 
-    window.addEventListener('scroll', () => {
-        const header = document.querySelector('.site-header');
-        const darkZones = document.querySelectorAll('.blue-banner, .hero-image');
-        let isOverDarkZone = false;
-        const headerCenter = header.getBoundingClientRect().top + (header.offsetHeight / 2);
-        darkZones.forEach(zone => {
-            const rect = zone.getBoundingClientRect();
-            if (headerCenter >= rect.top && headerCenter <= rect.bottom) isOverDarkZone = true;
-        });
-        if (isOverDarkZone) header.classList.add('nav-light-text');
-        else header.classList.remove('nav-light-text');
-    });
-    window.dispatchEvent(new Event('scroll'));
-
-    function toggleDarkMode() {
-        const isDark = !document.body.classList.contains('dark-mode');
-        document.body.classList.toggle('dark-mode', isDark);
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        localStorage.setItem('blox_dark_mode', isDark);
-        localStorage.setItem('blox_theme', isDark ? 'dark' : 'light');
-        document.getElementById('darkModeToggle').textContent = isDark ? 'light_mode' : 'dark_mode';
-    }
-    (function() {
-        const dark = localStorage.getItem('blox_dark_mode') === 'true' || localStorage.getItem('blox_theme') === 'dark';
-        if (dark) {
-            document.body.classList.add('dark-mode');
-            document.documentElement.setAttribute('data-theme', 'dark');
-            var el = document.getElementById('darkModeToggle');
-            if (el) el.textContent = 'light_mode';
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-        }
-    })();
-
-    let searchMatches = [];
-    let searchCurrent = -1;
-    function openSearch() {
-        document.getElementById('searchOverlay').classList.add('is-active');
-        const inp = document.getElementById('searchInput');
-        inp.value = '';
-        document.getElementById('searchStats').textContent = '';
-        searchMatches = []; searchCurrent = -1;
-        removeHighlights();
-        setTimeout(() => inp.focus(), 200);
-    }
-    function closeSearch(keepHl) {
-        document.getElementById('searchOverlay').classList.remove('is-active');
-        if (!keepHl) removeHighlights();
-        if (!keepHl) { searchMatches = []; searchCurrent = -1; }
-    }
-    function removeHighlights() {
-        document.querySelectorAll('mark.search-hl').forEach(m => {
-            const p = m.parentNode;
-            p.replaceChild(document.createTextNode(m.textContent), m);
-            p.normalize();
-        });
-    }
-    function executeSearch() {
-        const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        removeHighlights();
-        searchMatches = []; searchCurrent = -1;
-        const stats = document.getElementById('searchStats');
-        stats.textContent = '';
-        if (!q) return;
-        const root = document.querySelector('main.main-content, main.bulletin-container, .bulletin-container') || document.body;
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-            acceptNode: n => {
-                const p = n.parentNode;
-                if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
-                if (p.closest('.search-overlay, .material-symbols-outlined, .mobile-menu-btn')) return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
-            }
-        });
-        const nodes = []; let n;
-        while (n = walker.nextNode()) nodes.push(n);
-        nodes.forEach(textNode => {
-            const text = textNode.textContent;
-            const lower = text.toLowerCase();
-            let idx = lower.indexOf(q);
-            if (idx === -1) return;
-            const frag = document.createDocumentFragment();
-            let last = 0;
-            while (idx !== -1) {
-                if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
-                const mark = document.createElement('mark');
-                mark.className = 'search-hl';
-                mark.textContent = text.slice(idx, idx + q.length);
-                frag.appendChild(mark);
-                searchMatches.push(mark);
-                last = idx + q.length;
-                idx = lower.indexOf(q, last);
-            }
-            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-            textNode.parentNode.replaceChild(frag, textNode);
-        });
-        const c = searchMatches.length;
-        if (c > 0) {
-            searchCurrent = 0;
-            searchMatches[0].classList.add('active');
-            searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-            stats.textContent = c + ' résultat' + (c > 1 ? 's' : '');
-            closeSearch(true);
-        } else {
-            stats.textContent = 'Aucun résultat';
-        }
-    }
-</script>
-
-<div id="searchOverlay" class="search-overlay" onclick="if(event.target===this)closeSearch()">
+<div id="searchOverlay" class="search-overlay" data-blox-click-handler="9dcad247068b34fb">
     <div class="search-container">
         <div class="search-bar">
             <span class="material-symbols-outlined search-icon" style="font-size:22px;color:#999;flex-shrink:0">search</span>
-            <input id="searchInput" type="text" placeholder="Rechercher&#8230;" onkeydown="if(event.key==='Escape')closeSearch();if(event.key==='Enter'){event.preventDefault();executeSearch()}">
-            <button class="search-go-btn" onclick="executeSearch()">Chercher</button>
-            <button class="search-close-btn" onclick="closeSearch()">&#10005;</button>
+            <input id="searchInput" type="text" placeholder="Rechercher&#8230;" data-blox-keydown-handler="1c9c3275ade6ac52">
+            <button class="search-go-btn" data-blox-click-handler="34402b001731fa0e">Chercher</button>
+            <button class="search-close-btn" data-blox-click-handler="a2b69a4f126c838d">&#10005;</button>
         </div>
         <div id="searchStats" class="search-stats"></div>
     </div>
@@ -865,6 +725,7 @@ ${body}
     <script src="../shared/bulletin-engagement.js"></script>
     <script src="../shared/bulletin-editor.js?v=20261025-resize-4"></script>
     <script src="../shared/site-stats.js"></script>
+    <script src="../shared/page-scripts/inline-actions.js"></script>
     <script src="../shared/language-switcher.js" defer></script>
 </body>
 </html>`;
@@ -1382,12 +1243,12 @@ ${body}
 
     function mdBar(targetId) {
         return `<div class="bcx-mdbar">
-            <button type="button" onclick="_bcMd('${targetId}','**')">Gras</button>
-            <button type="button" onclick="_bcMd('${targetId}','*')">Ital</button>
-            <button type="button" onclick="_bcMd('${targetId}','__')">Soul</button>
-            <button type="button" onclick="_bcMd('${targetId}','~~')">Barré</button>
-            <button type="button" onclick="_bcMd('${targetId}','hl')">Surligner</button>
-            <button type="button" onclick="_bcMd('${targetId}','color')">Couleur</button>
+            <button type="button" data-blox-click-handler="7dad24ddb6ca50fa">Gras</button>
+            <button type="button" data-blox-click-handler="d71754f281de92aa">Ital</button>
+            <button type="button" data-blox-click-handler="d1d6c8d6bbab3552">Soul</button>
+            <button type="button" data-blox-click-handler="bf271a86bc777656">Barré</button>
+            <button type="button" data-blox-click-handler="d7c3f78f2dacbfa1">Surligner</button>
+            <button type="button" data-blox-click-handler="b991c4c53e60c6c6">Couleur</button>
         </div>`;
     }
 
@@ -1407,7 +1268,7 @@ ${body}
         Créer un bulletin
         <span class="bcx-title-num">#${fmtNum(nextNum)}</span>
     </h2>
-    <button class="bcx-close" onclick="BulletinCreator.close()" aria-label="Fermer">✕</button>
+    <button class="bcx-close" data-blox-click-handler="f927424de7dce12d" aria-label="Fermer">✕</button>
 </div>
 <div class="bcx-body">
     <div class="bcx-section" id="bcImportSection">
@@ -1417,12 +1278,12 @@ ${body}
             <div class="bcx-urlbox">
                 <span class="bcx-urlbox__icon" aria-hidden="true">🔗</span>
                 <input id="bcImportUrl" class="bcx-url-input" type="url" placeholder="https://gamerrobot.com/blogs/news/the-blox-bulletin-026" autocomplete="off" spellcheck="false" inputmode="url">
-                <button class="bcx-urlbox__paste" type="button" onclick="BulletinCreator.pasteImportUrl()">Coller</button>
+                <button class="bcx-urlbox__paste" type="button" data-blox-click-handler="a118d30d47006253">Coller</button>
             </div>
         </div>
         <div class="bcx-actions" style="margin-top:4px;padding-top:0;border-top:none">
-            <button class="bcx-btn bcx-btn--primary" type="button" id="bcImportBtn" onclick="BulletinCreator.importFromUrl()">📥 Importer + traduire</button>
-            <button class="bcx-btn bcx-btn--ghost" type="button" onclick="document.getElementById('bcImportUrl').value='';document.getElementById('bcImportUrl').focus()">Effacer</button>
+            <button class="bcx-btn bcx-btn--primary" type="button" id="bcImportBtn" data-blox-click-handler="065ac36b1ed1b4a6">📥 Importer + traduire</button>
+            <button class="bcx-btn bcx-btn--ghost" type="button" data-blox-click-handler="5171d38dfa7dd123">Effacer</button>
         </div>
         <div class="bcx-status" id="bcImportStatus" style="margin-top:10px"></div>
         <p style="margin:8px 0 0;font-size:11px;line-height:1.55;color:rgba(210,220,255,.45)">
@@ -1504,7 +1365,7 @@ ${body}
     <div class="bcx-section">
         <h3>📰 Articles (colonnes)</h3>
         <div id="bcArticles"></div>
-        <button class="bcx-btn bcx-btn--ghost" type="button" onclick="BulletinCreator.addArticle()">+ Ajouter un article</button>
+        <button class="bcx-btn bcx-btn--ghost" type="button" data-blox-click-handler="9a65987de40f3cac">+ Ajouter un article</button>
     </div>
 
     <div class="bcx-section">
@@ -1560,8 +1421,8 @@ ${body}
     </div>
 
     <div class="bcx-actions">
-        <button class="bcx-btn bcx-btn--ghost" type="button" onclick="BulletinCreator.preview()">👁 Aperçu</button>
-        <button class="bcx-btn bcx-btn--primary" type="button" id="bcPublishBtn" onclick="BulletinCreator.publish()">🚀 Publier le bulletin</button>
+        <button class="bcx-btn bcx-btn--ghost" type="button" data-blox-click-handler="52b5337129729dda">👁 Aperçu</button>
+        <button class="bcx-btn bcx-btn--primary" type="button" id="bcPublishBtn" data-blox-click-handler="d7f8508c0d16647a">🚀 Publier le bulletin</button>
     </div>
     <div class="bcx-status" id="bcStatus"></div>
 
@@ -1577,7 +1438,7 @@ ${body}
 <div class="bcx-section bcx-article" data-i="${i}" style="background:rgba(120,140,255,0.04)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h3 style="margin:0">Article ${i + 1}</h3>
-        <button type="button" class="bcx-btn bcx-btn--danger" style="padding:6px 12px;font-size:12px" onclick="BulletinCreator.removeArticle(${i})">Retirer</button>
+        <button type="button" class="bcx-btn bcx-btn--danger" style="padding:6px 12px;font-size:12px" data-blox-click-handler="4908bbedba33b47e">Retirer</button>
     </div>
     <div class="bcx-grid">
         <div class="bcx-field">

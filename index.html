@@ -1,15 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <script>
-        // Applique le thème sauvegardé AVANT le rendu, pour éviter le flash blanc/sombre
-        (function() {
-            try {
-                var saved = localStorage.getItem('bloxsite_theme');
-                if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-            } catch (e) {}
-        })();
-    </script>
+    <script src="shared/page-scripts/home/theme-bootstrap.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>News – Blox Fruits</title>
@@ -2259,13 +2251,13 @@
             </ul>
         </nav>
         <div class="site-header__icons">
-            <span class="material-symbols-outlined" onclick="openSearch()">search</span>
+            <span class="material-symbols-outlined" data-blox-click-handler="e081fe12fe27f4b7">search</span>
             <span class="material-symbols-outlined" id="themeToggle" role="button" tabindex="0" aria-label="Changer de thème" title="Changer de thème">dark_mode</span>
-            <span class="material-symbols-outlined" id="settingsToggle" role="button" tabindex="0" aria-label="Paramètres" title="Paramètres" onclick="openSettings()">settings</span>
+            <span class="material-symbols-outlined" id="settingsToggle" role="button" tabindex="0" aria-label="Paramètres" title="Paramètres" data-blox-click-handler="ec37f47931e9c03e">settings</span>
 
             <div class="discord-skeleton" id="discordSkeleton"></div>
 
-            <button class="discord-login-btn" id="discordLoginBtn" onclick="_discordLogin()" style="display:none">
+            <button class="discord-login-btn" id="discordLoginBtn" style="display:none" data-blox-click-handler="dda41dafbac3761e">
                 <svg width="16" height="12" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.44077 45.4204 0.52529C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.52529C25.5141 0.44359 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="white"/></svg>
                 Connexion
             </button>
@@ -2283,7 +2275,7 @@
                         </div>
                     </div>
                     <div class="discord-dropdown-body">
-                        <div class="discord-dropdown-item" onclick="_discordLogout()">
+                        <div class="discord-dropdown-item" data-blox-click-handler="955d454379f40c40">
                             <span>🚪</span> Se déconnecter
                         </div>
                     </div>
@@ -2322,10 +2314,10 @@
         <div class="pagination-bar">
             <div class="blue-banner">Blox News</div>
             <div class="pagination-controls">
-                <button id="prev-top" onclick="changePage(-1)" disabled>←</button>
+                <button id="prev-top" disabled data-blox-click-handler="97f73acc573bcc67">←</button>
                 <div class="pagination-pages" id="pagination-pages-top" aria-label="Pages des bulletins"></div>
                 <span class="pagination-info" id="page-info-top">1 / 4</span>
-                <button id="next-top" onclick="changePage(1)">→</button>
+                <button id="next-top" data-blox-click-handler="658da1335c3967e0">→</button>
             </div>
         </div>
 
@@ -2335,1356 +2327,57 @@
         <div class="news-grid" id="news-grid"></div>
         
         <div class="pagination-bottom">
-            <button id="prev-bot" onclick="changePage(-1)" disabled>←</button>
+            <button id="prev-bot" disabled data-blox-click-handler="97f73acc573bcc67">←</button>
             <div class="pagination-pages" id="pagination-pages-bottom" aria-label="Pages des bulletins"></div>
             <span class="pagination-info" id="page-info-bot">1 / 4</span>
-            <button id="next-bot" onclick="changePage(1)">→</button>
+            <button id="next-bot" data-blox-click-handler="658da1335c3967e0">→</button>
         </div>
 
         <div class="mobile-pagination-pill" id="pagination-mobile">
             <div class="pill-switcher">
-                <a href="./index.html" class="active" onclick="return slideTo('./index.html',event)">News</a>
-                <a href="./neo_bulletin.html" onclick="return slideTo('./neo_bulletin.html',event)">Leaks</a>
+                <a href="./index.html" class="active" data-blox-click-handler="ba625cdc08cf0c71">News</a>
+                <a href="./neo_bulletin.html" data-blox-click-handler="7fc81fd1485fb443">Leaks</a>
             </div>
             <div class="pill-divider"></div>
-            <button id="prev-mobile" onclick="changePage(-1)">←</button>
+            <button id="prev-mobile" data-blox-click-handler="97f73acc573bcc67">←</button>
             <div class="pagination-pages pagination-pages--mobile" id="pagination-pages-mobile" aria-label="Pages des bulletins"></div>
             <span class="page-info" id="page-info-mobile">1 / 4</span>
-            <button id="next-mobile" onclick="changePage(1)">→</button>
+            <button id="next-mobile" data-blox-click-handler="658da1335c3967e0">→</button>
         </div>
     </main>
 
-    <script>
-        const bulletins = [
-            { num: "001", img: "./001/img/img_fruit.png",          href: "./001/bulletin-001.html", date: "2025-03-20" },
-            { num: "002", img: "./002/img/1th_img.png",            href: "./002/bulletin-002.html", date: "2025-03-27" },
-            { num: "003", img: "./003/img/1th_img.png",            href: "./003/bulletin-003.html", date: "2025-04-03" },
-            { num: "004", img: "./004/img/1th_img.png",            href: "./004/bulletin-004.html", date: "2025-04-10" },
-            { num: "005", img: "./005/img/bloxyNews1.png",         href: "./005/bulletin-005.html", date: "2025-05-09" },
-            { num: "006", img: "./006/img/Thumbnail1Woohoo.png",   href: "./006/bulletin-006.html", date: "2025-05-15" },
-            { num: "007", img: "./007/img/IndraCover.png",         href: "./007/bulletin-007.html", date: "2025-05-23" },
-            { num: "008", img: "./008/img/ZiolesAuraFarm.png",     href: "./008/bulletin-008.html", date: "2025-05-30" },
-            { num: "009", img: "./009/img/duel.png",               href: "./009/bulletin-009.html", date: "2025-06-05" },
-            { num: "010", img: "./010/img/RipVSRed.png",           href: "./010/bulletin-010.html", date: "2025-06-13" },
-            { num: "011", img: "./011/img/bulletin011cover.png",   href: "./011/bulletin-011.html", date: "2025-06-20" },
-            { num: "012", img: "./012/img/hack.png",               href: "./012/bulletin-012.html", date: "2025-06-20" },
-            { num: "013", img: "./013/img/BrokenShip.png",         href: "./013/bulletin-013.html", date: "2025-07-04" },
-            { num: "014", img: "./014/img/rocket.png",             href: "./014/bulletin-014.html", date: "2025-07-11" },
-            { num: "015", img: "./015/img/darkblade.png",          href: "./015/bulletin-015.html", date: "2025-07-19" },
-            { num: "016", img: "./016/img/kraken.png",             href: "./016/bulletin-016.html", date: "2025-07-25" },
-            { num: "017", img: "./017/img/halloween.png",          href: "./017/bulletin-017.html", date: "2025-10-16" },
-            { num: "018", img: "./018/img/MysteryMan.png",         href: "./018/bulletin-018.html", date: "2025-12-01" },
-            { num: "019", img: "./019/img/Mygame.png",             href: "./019/bulletin-019.html", date: "2026-02-08" },
-            { num: "020", img: "./020/img/bulletin_20.png",        href: "./020/bulletin-020.html", date: "2026-07-02" },
-            { num: "021", img: "./021/img/SummerVacay.png",        href: "./021/bulletin-021.html", date: "2026-07-09" },
-            { num: "022", img: "./022/img/SummerBanner.png",       href: "./022/bulletin-022.html", date: "2026-07-17" },
-            { num: "023", img: "./023/img/INDRAATTACK.png",        href: "./023/bulletin-023.html", date: "2026-07-23" },
-            { num: "024", img: "./024/img/ItsHere.png",            href: "./024/bulletin-024.html", date: "2026-07-31" },
-            { num: "PVP 1", img: "./pvp1/img/PvpChanges.png",        href: "./pvp1/bulletin-pvp1.html", date: "2026-08-07" },
-            { num: "025", img: "./025/img/HalloweenBanner.png",      href: "./025/bulletin-025.html", date: "2026-10-18" },
-                    { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01" },
-        ];
-        let NEW_DAYS = parseInt(localStorage.getItem('bloxnews_new_days') || '7', 10); // Badge "Nouveau" visible pendant N jours après publication
-        function isRecentBulletin(b) {
-            if (!b.date) return false;
-            const diff = Date.now() - new Date(b.date).getTime();
-            return diff >= 0 && diff < NEW_DAYS * 24 * 60 * 60 * 1000;
-        }
-        function relativeTime(dateStr) {
-            if (!dateStr) return "";
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return dateStr;
-            const diff = Date.now() - d.getTime();
-            const s = Math.floor(diff / 1000);
-            if (s < 60) return "à l'instant";
-            const m = Math.floor(s / 60);
-            if (m < 60) return `il y a ${m}min`;
-            const h = Math.floor(m / 60);
-            if (h < 24) return `il y a ${h}h`;
-            const j = Math.floor(h / 24);
-            if (j < 30) return `il y a ${j}j`;
-            return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-        }
-        let PER_PAGE = parseInt(localStorage.getItem('bloxnews_per_page') || '6', 10);
-        let currentPage = 1;
-        // ── État recherche filtre ──────────────────────────────────────
-        let _searchActive = false;   // mode filtre actif
-        let _searchQuery  = '';      // requête en cours
-        let _filteredList = null;    // null = pas de filtre, array = filtrés
-        // ── Ordre d'affichage ──────────────────────────────────────────
-        let _sortNewest = localStorage.getItem('bloxnews_sort_newest') !== '0';
-        function _activeList() {
-            let list = _filteredList ?? bulletins;
-            if (_sortNewest) list = [...list].reverse();
-            return list;
-        }
-        function _totalPages()   { return Math.max(1, Math.ceil(_activeList().length / PER_PAGE)); }
-        
-        // BADGES DES BULLETINS :
-        // - status: "" enlève le badge rouge "Nouveau" automatique.
-        // - status: "HACK" met un badge personnalisé.
-        // - supprime la ligne du bulletin pour laisser le badge "Nouveau" automatique.
-        const specialCards = {
-            "012": { className: "glitch-card", badge: "#012", status: "HACK", eyebrow: "Terminal compromis", title: "BULLETIN #012", button: "Accéder au terminal" },
-            //"015": { className: "fire-card", badge: "#015", status: "", eyebrow: "The Blox Bulletin", title: "BULLETIN #015", button: "Lire maintenant →" },
-            //"016": { className: "water-card", badge: "#016", status: null, eyebrow: "The Blox Bulletin", title: "BULLETIN #016", button: "Lire maintenant →" },
-            "017": { className: "halloween-card", badge: "#017", status: "HALLOWEEN", eyebrow: "Halloween Event", title: "BULLETIN #017", button: "Ouvrir la porte" },
-            //"018": { className: "ice-card", badge: "#018", status: null, eyebrow: "The Blox Bulletin", title: "BULLETIN #018", button: "Lire maintenant →" },
-            "019": { className: "valentine-card", badge: "#019", status: "SAINT-VALENTIN", eyebrow: "Saint-Valentin", title: "BULLETIN #019", button: "Lire la lettre" },
-            "020": { status: "" },
-            "021": { status: "" },
-            "023": { className: "glitch-card", badge: "#023", status: "HACK", eyebrow: "Terminal compromis", title: "BULLETIN #023", button: "Accéder au terminal" },
-            "PVP 1": { badge: "PVP 1", eyebrow: "The Balance Blog", title: "Summer PvP Patch 001", button: "Lire le patch →" },
-            "025": { className: "halloween-card", badge: "#025", status: "HALLOWEEN", eyebrow: "Halloween Event", title: "BULLETIN #025", button: "Ouvrir la porte" },
-        };
-
-        // ════════════════════════════════════════════════════════
-        //  ENGINE 015 — EMERALD PLASMA FIRE (canvas, 60fps)
-        // ════════════════════════════════════════════════════════
-        let _fireEngines = [];
-
-        class GreenFlameEngine {
-            constructor(canvas) {
-                this.canvas = canvas;
-                this.ctx    = canvas.getContext('2d', { alpha: true });
-                this.running = false;
-                this.hovering = false;
-                this.raf  = null;
-                this.time = 0;
-                this.pts  = [];
-                this.resize();
-                this.init();
-                this._onEnter = () => { this.hovering = true; };
-                this._onLeave = () => { this.hovering = false; };
-                const card = canvas.closest('.news-card');
-                if (card) {
-                    card.addEventListener('mouseenter', this._onEnter);
-                    card.addEventListener('mouseleave', this._onLeave);
-                }
-                this._obs = new IntersectionObserver(([e]) => {
-                    e.isIntersecting ? this.start() : this.stop();
-                }, { threshold: 0.05 });
-                this._obs.observe(canvas.parentElement || canvas);
-            }
-            resize() {
-                const p   = this.canvas.parentElement;
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                const w   = p ? p.clientWidth  : 360;
-                const h   = p ? p.clientHeight : 480;
-                if (w < 1 || h < 1) return;
-                this.w = w; this.h = h; this.dpr = dpr;
-                this.canvas.width  = w * dpr;
-                this.canvas.height = h * dpr;
-                this.canvas.style.width  = w + 'px';
-                this.canvas.style.height = h + 'px';
-            }
-            gauss() {
-                let u,v;
-                do { u = Math.random(); } while (!u);
-                do { v = Math.random(); } while (!v);
-                return Math.sqrt(-2*Math.log(u)) * Math.cos(6.283*v);
-            }
-            genPt(life) {
-                return {
-                    life,
-                    sx:  Math.max(0.02, Math.min(0.98, 0.5 + this.gauss() * 0.22)),
-                    spd: 0.1  + Math.random() * 0.3,
-                    wp:  Math.random() * 6.28,
-                    wf:  1.2  + Math.random() * 2.8,
-                    wa:  0.003 + Math.random() * 0.014,
-                    sz:  2.5  + Math.random() * 5.5,
-                    al:  0.6  + Math.random() * 0.4,
-                };
-            }
-            init() {
-                this.pts = [];
-                for (let i = 0; i < 320; i++) this.pts.push(this.genPt(Math.random()));
-            }
-            start() {
-                if (this.running) return;
-                this.running = true;
-                this.resize();
-                this._loop();
-            }
-            stop() {
-                this.running = false;
-                if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
-            }
-            destroy() {
-                this.stop();
-                this._obs.disconnect();
-                const card = this.canvas.closest('.news-card');
-                if (card) {
-                    card.removeEventListener('mouseenter', this._onEnter);
-                    card.removeEventListener('mouseleave', this._onLeave);
-                }
-                this.pts = [];
-            }
-            _loop() {
-                if (!this.running) return;
-                if (this.w < 1) { this.raf = requestAnimationFrame(() => this._loop()); return; }
-                this.time += this.hovering ? 0.022 : 0.016;
-                this._update();
-                this._draw();
-                this.raf = requestAnimationFrame(() => this._loop());
-            }
-            _update() {
-                const sp = this.hovering ? 1.55 : 1;
-                for (const p of this.pts) {
-                    p.life += 0.0065 * p.spd * sp;
-                    if (p.life >= 1) { Object.assign(p, this.genPt(0)); p.life = 0; }
-                }
-            }
-            _draw() {
-                const { ctx, w, h, dpr, time } = this;
-                ctx.setTransform(1,0,0,1,0,0);
-                ctx.clearRect(0, 0, w*dpr, h*dpr);
-                ctx.scale(dpr, dpr);
-
-                // Layer 0 — ambient base glow
-                const bg = ctx.createRadialGradient(w*.5, h, 0, w*.5, h, h*.72);
-                bg.addColorStop(0,   'rgba(0,200,60,0.18)');
-                bg.addColorStop(0.45,'rgba(0,160,20,0.08)');
-                bg.addColorStop(1,   'rgba(0,100,0,0)');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, w, h);
-
-                for (const p of this.pts) this._drawPt(p, time);
-            }
-            _drawPt(p, time) {
-                const { ctx, w, h } = this;
-                const vy    = p.life * 0.58;
-                const y     = h * (1 - vy);
-                const drift = (0.5 - p.sx) * p.life * 0.38;
-                const wob   = Math.sin(p.life * time * p.wf + p.wp) * p.wa;
-                const x     = Math.max(0.01, Math.min(0.99, p.sx + drift + wob)) * w;
-                const sz    = p.sz * (1 + p.life * 0.7);
-                const al    = Math.sin(p.life * Math.PI) * p.al;
-                const v     = p.life;
-                let r, g, b;
-                if      (v < 0.15) { const t=v/.15;     r=255; g=200+55*t;    b=130+110*t; }
-                else if (v < 0.42) { const t=(v-.15)/.27;r=255-80*t;g=255;    b=220-140*t; }
-                else if (v < 0.70) { const t=(v-.42)/.28;r=175-150*t;g=255;   b=80-60*t;   }
-                else               { const t=(v-.70)/.30;r=25*(1-t);  g=120*(1-t);b=20*(1-t); }
-                const gr = ctx.createRadialGradient(x, y, 0, x, y, sz);
-                gr.addColorStop(0,   `rgba(${r|0},${g|0},${b|0},${al.toFixed(3)})`);
-                gr.addColorStop(0.48,`rgba(${(r*.65)|0},${(g*.65)|0},${(b*.65)|0},${(al*.35).toFixed(3)})`);
-                gr.addColorStop(1,   'rgba(0,200,0,0)');
-                ctx.fillStyle = gr;
-                ctx.fillRect(x-sz, y-sz, sz*2, sz*2);
-            }
-        }
-
-        // ════════════════════════════════════════════════════════
-        //  ENGINE 016 — LIQUID TIDE (dual canvas: fluid + bubbles)
-        // ════════════════════════════════════════════════════════
-        let _waterEngines = [];
-
-        class LiquidTideEngine {
-            constructor(fluidCanvas, bubbleCanvas) {
-                this.fc  = fluidCanvas;
-                this.bc  = bubbleCanvas;
-                this.fctx = fluidCanvas.getContext('2d',  { alpha: true });
-                this.bctx = bubbleCanvas.getContext('2d', { alpha: true });
-                this.running  = false;
-                this.hovering = false;
-                this.raf = null;
-                this.t   = 0;
-                this.bubbles = [];
-                this.waves   = [];
-                this.resize();
-                this._initWaves();
-                this._initBubbles();
-                const card = fluidCanvas.closest('.news-card');
-                this._card = card;
-                this._onEnter = () => { this.hovering = true; };
-                this._onLeave = () => { this.hovering = false; };
-                if (card) {
-                    card.addEventListener('mouseenter', this._onEnter);
-                    card.addEventListener('mouseleave', this._onLeave);
-                }
-                this._obs = new IntersectionObserver(([e]) => {
-                    e.isIntersecting ? this.start() : this.stop();
-                }, { threshold: 0.05 });
-                this._obs.observe(fluidCanvas.parentElement || fluidCanvas);
-            }
-            resize() {
-                const p   = this.fc.parentElement;
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                const w   = p ? p.clientWidth  : 360;
-                const h   = p ? p.clientHeight : 480;
-                if (w < 1 || h < 1) return;
-                this.w = w; this.h = h; this.dpr = dpr;
-                for (const cv of [this.fc, this.bc]) {
-                    cv.width  = w * dpr; cv.height = h * dpr;
-                    cv.style.width = w+'px'; cv.style.height = h+'px';
-                }
-            }
-            _initWaves() {
-                this.waves = Array.from({length:6}, (_, i) => ({
-                    amp:   12  + i*4,
-                    freq:  0.008 + i*0.002,
-                    speed: 0.012 + i*0.004,
-                    phase: Math.random()*6.28,
-                    alpha: 0.04 + i*0.012,
-                }));
-            }
-            _initBubbles() {
-                const { w, h } = this;
-                this.bubbles = Array.from({length:12}, () => {
-                    const r = 3 + Math.random()*8;
-                    return {
-                        x: Math.random()*(w||360), y: Math.random()*(h||480),
-                        r, vx: (Math.random()-.5)*1.1, vy: (Math.random()-.5)*1.1-.3,
-                        opacity: 0.35 + Math.random()*0.5,
-                    };
-                });
-            }
-            start() {
-                if (this.running) return;
-                this.running = true;
-                this.resize();
-                this._loop();
-            }
-            stop() {
-                this.running = false;
-                if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
-            }
-            destroy() {
-                this.stop();
-                this._obs.disconnect();
-            }
-            _loop() {
-                if (!this.running) return;
-                const sp = this.hovering ? 1.55 : 1;
-                this.t += 0.016 * sp;
-                this._drawFluid();
-                this._drawBubbles(sp);
-                this.raf = requestAnimationFrame(() => this._loop());
-            }
-            _drawFluid() {
-                const { fctx:ctx, w, h, dpr, t, waves } = this;
-                ctx.setTransform(1,0,0,1,0,0);
-                ctx.clearRect(0, 0, w*dpr, h*dpr);
-                ctx.scale(dpr, dpr);
-                ctx.globalCompositeOperation = 'lighter';
-                for (const wv of waves) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, h*.5);
-                    for (let x = 0; x <= w; x += 3) {
-                        const y = h*.5 + Math.sin(x*wv.freq + t*wv.speed + wv.phase)*wv.amp
-                                       + Math.sin(x*wv.freq*.7 + t*wv.speed*1.3)*wv.amp*.4;
-                        ctx.lineTo(x, y);
-                    }
-                    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-                    const gr = ctx.createLinearGradient(0, h*.3, 0, h);
-                    gr.addColorStop(0, `rgba(0,180,255,${wv.alpha*1.5})`);
-                    gr.addColorStop(.5,`rgba(0,140,220,${wv.alpha})`);
-                    gr.addColorStop(1, `rgba(0,80,160,0)`);
-                    ctx.fillStyle = gr;
-                    ctx.fill();
-                }
-                // caustic shimmer
-                const sh = ctx.createRadialGradient(w*.45+Math.sin(t*.4)*w*.12, h*.35+Math.cos(t*.28)*h*.08,
-                                                     0, w*.45, h*.35, w*.35);
-                sh.addColorStop(0,   'rgba(140,220,255,0.12)');
-                sh.addColorStop(0.5, 'rgba(80,180,255,0.04)');
-                sh.addColorStop(1,   'rgba(0,100,200,0)');
-                ctx.fillStyle = sh;
-                ctx.fillRect(0, 0, w, h);
-                ctx.globalCompositeOperation = 'source-over';
-            }
-            _drawBubbles(sp) {
-                const { bctx:ctx, w, h, dpr, bubbles } = this;
-                ctx.setTransform(1,0,0,1,0,0);
-                ctx.clearRect(0, 0, w*dpr, h*dpr);
-                ctx.scale(dpr, dpr);
-                for (const b of bubbles) {
-                    b.x += b.vx * sp; b.y += b.vy * sp;
-                    if (b.x - b.r < 0)  { b.x = b.r;   b.vx *= -.92; }
-                    if (b.x + b.r > w)  { b.x = w-b.r; b.vx *= -.92; }
-                    if (b.y - b.r < 0)  { b.y = b.r;   b.vy *= -.92; }
-                    if (b.y + b.r > h)  { b.y = h-b.r; b.vy *= -.92; }
-                    const spd = Math.hypot(b.vx, b.vy);
-                    if (spd < 0.35) { b.vx *= 1.04; b.vy *= 1.04; }
-                    if (spd > 2.2)  { b.vx *= 0.92; b.vy *= 0.92; }
-                    const gr = ctx.createRadialGradient(b.x-b.r*.32, b.y-b.r*.32, 0, b.x, b.y, b.r);
-                    gr.addColorStop(0,   `rgba(255,255,255,${b.opacity*.9})`);
-                    gr.addColorStop(.18, `rgba(180,235,255,${b.opacity*.55})`);
-                    gr.addColorStop(.55, `rgba(60,175,255,${b.opacity*.22})`);
-                    gr.addColorStop(1,   `rgba(0,140,230,0)`);
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r, 0, 6.283);
-                    ctx.fillStyle = gr;
-                    ctx.fill();
-                    ctx.strokeStyle = `rgba(160,225,255,${b.opacity*.42})`;
-                    ctx.lineWidth = 0.8;
-                    ctx.stroke();
-                }
-            }
-        }
-
-        // ════════════════════════════════════════════════════════
-        //  ENGINE 018 — CRYSTAL FROST (canvas: DLA-style dendrites)
-        // ════════════════════════════════════════════════════════
-        let _iceEngines = [];
-
-        class CrystalFrostEngine {
-            constructor(canvas) {
-                this.canvas = canvas;
-                this.ctx    = canvas.getContext('2d', { alpha: true });
-                this.running  = false;
-                this.raf      = null;
-                this.phase    = 'grow';   // grow → hold → melt → gap
-                this.phaseT   = 0;
-                this.GROW_DUR = 3.8;
-                this.HOLD_DUR = 2.2;
-                this.MELT_DUR = 2.8;
-                this.GAP_DUR  = 1.0;
-                this.branches = [];
-                this.alpha    = 0;
-                this.resize();
-                this._seed();
-                this._obs = new IntersectionObserver(([e]) => {
-                    e.isIntersecting ? this.start() : this.stop();
-                }, { threshold: 0.05 });
-                this._obs.observe(canvas.parentElement || canvas);
-            }
-            resize() {
-                const p   = this.canvas.parentElement;
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                const w   = p ? p.clientWidth  : 360;
-                const h   = p ? p.clientHeight : 220;
-                if (w < 1 || h < 1) return;
-                this.w = w; this.h = h; this.dpr = dpr;
-                this.canvas.width  = w * dpr;
-                this.canvas.height = h * dpr;
-                this.canvas.style.width  = w + 'px';
-                this.canvas.style.height = h + 'px';
-            }
-            _seed() {
-                // Crystal dendrites grow from edges inward
-                this.branches = [];
-                const { w, h } = this;
-                const origins = [
-                    // top edge
-                    ...[.08,.18,.3,.42,.54,.65,.78,.9].map(f => ({ x:f*w, y:0,  dx:0,  dy:1  })),
-                    // left edge
-                    ...[.12,.3,.5,.72,.9].map(f => ({ x:0,   y:f*h, dx:1,  dy:0  })),
-                    // right edge
-                    ...[.15,.38,.58,.8].map(f  => ({ x:w,   y:f*h, dx:-1, dy:0  })),
-                    // corners
-                    { x:0,y:0,dx:.7,dy:.7 }, { x:w,y:0,dx:-.7,dy:.7 },
-                ];
-                for (const o of origins) {
-                    const angle = Math.atan2(o.dy, o.dx) + (Math.random()-.5)*.3;
-                    this.branches.push({
-                        x0: o.x, y0: o.y, len: 0,
-                        maxLen: 20 + Math.random() * (w*.35),
-                        angle, speed: 1.2 + Math.random()*1.4,
-                        width: 0.4 + Math.random()*.9,
-                        children: [], childSpawned: false,
-                        opacity: 0.55 + Math.random()*.45,
-                    });
-                }
-            }
-            start() {
-                if (this.running) return;
-                this.running = true;
-                this.resize();
-                this._loop();
-            }
-            stop() {
-                this.running = false;
-                if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
-            }
-            destroy() {
-                this.stop();
-                this._obs.disconnect();
-            }
-            _loop() {
-                if (!this.running) return;
-                const dt = 0.016;
-                this.phaseT += dt;
-                switch (this.phase) {
-                    case 'grow':
-                        this._growBranches(dt);
-                        if (this.phaseT >= this.GROW_DUR) { this.phase = 'hold'; this.phaseT = 0; }
-                        this.alpha = Math.min(1, this.phaseT / this.GROW_DUR * 1.2);
-                        break;
-                    case 'hold':
-                        this.alpha = 1;
-                        if (this.phaseT >= this.HOLD_DUR) { this.phase = 'melt'; this.phaseT = 0; }
-                        break;
-                    case 'melt':
-                        this.alpha = Math.max(0, 1 - this.phaseT / this.MELT_DUR);
-                        if (this.phaseT >= this.MELT_DUR) { this.phase = 'gap'; this.phaseT = 0; }
-                        break;
-                    case 'gap':
-                        this.alpha = 0;
-                        if (this.phaseT >= this.GAP_DUR) { this.phase = 'grow'; this.phaseT = 0; this._seed(); }
-                        break;
-                }
-                this._draw();
-                this.raf = requestAnimationFrame(() => this._loop());
-            }
-            _growBranches(dt) {
-                const newChildren = [];
-                for (const br of this.branches) {
-                    if (br.len < br.maxLen) {
-                        br.len += br.speed;
-                        // Spawn 1-2 child branches at random points
-                        if (!br.childSpawned && br.len > br.maxLen * .35) {
-                            br.childSpawned = true;
-                            const count = 1 + (Math.random() > .55 ? 1 : 0);
-                            for (let c = 0; c < count; c++) {
-                                const t     = .3 + Math.random()*.5;
-                                const ang   = br.angle + (Math.random()>.5?1:-1)*(Math.PI/6 + Math.random()*Math.PI/8);
-                                const cx    = br.x0 + Math.cos(br.angle)*br.maxLen*t;
-                                const cy    = br.y0 + Math.sin(br.angle)*br.maxLen*t;
-                                newChildren.push({
-                                    x0: cx, y0: cy, len: 0,
-                                    maxLen: 8 + Math.random()*br.maxLen*.45,
-                                    angle: ang, speed: br.speed*.8,
-                                    width: br.width*.65,
-                                    children: [], childSpawned: true,
-                                    opacity: br.opacity*.8,
-                                });
-                            }
-                        }
-                    }
-                }
-                this.branches.push(...newChildren);
-            }
-            _draw() {
-                const { ctx, w, h, dpr, branches, alpha } = this;
-                ctx.setTransform(1,0,0,1,0,0);
-                ctx.clearRect(0, 0, w*dpr, h*dpr);
-                if (alpha <= 0) return;
-                ctx.scale(dpr, dpr);
-                for (const br of branches) {
-                    const len = Math.min(br.len, br.maxLen);
-                    if (len < .5) continue;
-                    const ex = br.x0 + Math.cos(br.angle)*len;
-                    const ey = br.y0 + Math.sin(br.angle)*len;
-                    const gr = ctx.createLinearGradient(br.x0, br.y0, ex, ey);
-                    const a  = (alpha * br.opacity).toFixed(3);
-                    gr.addColorStop(0,   `rgba(220,248,255,${a})`);
-                    gr.addColorStop(.5,  `rgba(180,235,255,${(alpha*br.opacity*.7).toFixed(3)})`);
-                    gr.addColorStop(1,   `rgba(140,215,255,0)`);
-                    ctx.strokeStyle = gr;
-                    ctx.lineWidth   = br.width;
-                    ctx.lineCap     = 'round';
-                    ctx.shadowColor = `rgba(180,235,255,${(alpha*.55).toFixed(2)})`;
-                    ctx.shadowBlur  = 4;
-                    ctx.beginPath();
-                    ctx.moveTo(br.x0, br.y0);
-                    ctx.lineTo(ex, ey);
-                    ctx.stroke();
-                }
-                ctx.shadowBlur = 0;
-                // frost veil
-                const fg = ctx.createLinearGradient(0, 0, 0, h);
-                fg.addColorStop(0,   `rgba(210,245,255,${(alpha*.12).toFixed(3)})`);
-                fg.addColorStop(.3,  `rgba(185,235,255,${(alpha*.06).toFixed(3)})`);
-                fg.addColorStop(1,   'rgba(140,215,255,0)');
-                ctx.fillStyle = fg;
-                ctx.fillRect(0, 0, w, h);
-            }
-        }
-
-        function renderPageNumbers(total) {
-            const compact = window.matchMedia('(max-width: 600px)').matches;
-            const visible = compact ? 3 : 5;
-            const count = Math.min(total, visible);
-            const first = Math.max(1, Math.min(currentPage - Math.floor(count / 2), total - count + 1));
-            const pages = Array.from({ length: count }, (_, index) => first + index);
-
-            ['pagination-pages-top', 'pagination-pages-bottom', 'pagination-pages-mobile'].forEach(id => {
-                const container = document.getElementById(id);
-                if (!container) return;
-                container.replaceChildren();
-                pages.forEach(page => {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'pagination-page' + (page === currentPage ? ' is-active' : '');
-                    button.textContent = String(page);
-                    button.setAttribute('aria-label', `Page ${page}`);
-                    if (page === currentPage) button.setAttribute('aria-current', 'page');
-                    button.addEventListener('click', () => {
-                        if (page === currentPage) return;
-                        currentPage = page;
-                        renderPage();
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                    });
-                    container.append(button);
-                });
-            });
-        }
-
-        function renderPage() {
-            // destroy old engines
-            _waterEngines.forEach(e => e.destroy());  _waterEngines = [];
-            _fireEngines.forEach(e  => e.destroy());  _fireEngines  = [];
-            _iceEngines.forEach(e   => e.destroy());  _iceEngines   = [];
-
-            const list  = _activeList();
-            const total = _totalPages();
-            const grid  = document.getElementById("news-grid");
-            const start = (currentPage - 1) * PER_PAGE;
-            const slice = list.slice(start, start + PER_PAGE);
-
-            // ── Barre filtre ─────────────────────────────────────────
-            const filterBar = document.getElementById('searchFilterBar');
-            if (filterBar) {
-                if (_searchActive) {
-                    const n = list.length;
-                    filterBar.style.display = '';
-                    filterBar.className = 'search-filter-bar';
-                    filterBar.innerHTML = `
-                        <span class="material-symbols-outlined search-filter-bar__icon">filter_list</span>
-                        <span class="search-filter-bar__text">
-                            Résultats pour <em>"${_searchQuery}"</em>
-                        </span>
-                        <span class="search-filter-bar__count">${n} bulletin${n !== 1 ? 's' : ''}</span>
-                        <button class="search-filter-bar__clear" onclick="exitSearchMode()">✕ Effacer</button>
-                    `;
-                } else {
-                    filterBar.style.display = 'none';
-                    filterBar.innerHTML = '';
-                }
-            }
-            
-            // ── Grille de cartes ─────────────────────────────────────
-            if (slice.length === 0) {
-                grid.innerHTML = `<div class="search-no-cards"><strong>¯\\_(ツ)_/¯</strong>Aucun bulletin trouvé pour cette recherche.</div>`;
-            } else {
-                grid.innerHTML = slice.map((b, i) => {
-                    const special = specialCards[b.num] || {};
-                    const globalIndex = _searchActive ? i : (start + i);
-                    const isNew = isRecentBulletin(b);
-                    const statusLabel = isNew && !(special.status === "BIENTÔT") ? "Nouveau" : (special.status || "");
-                    
-                    let deco = "";
-                    if (b.num === "017") {
-                        deco = `<div class="hw-deco" aria-hidden="true"><span class="hw-bat" style="--bx:10%;--bd:-0.2s;--bt:-12px"></span><span class="hw-bat" style="--bx:60%;--bd:-2.4s;--bt:-8px"></span><span class="hw-bat" style="--bx:34%;--bd:-1.2s;--bt:-10px"></span><span class="hw-skull"></span></div>`;
-                    } else if (b.num === "019") {
-                        deco = `<div class="val-deco" aria-hidden="true"><span class="val-heart" style="--hx:8%;--hd:-0.1s;--hs:1em"></span><span class="val-heart" style="--hx:28%;--hd:-1.7s;--hs:1.4em"></span><span class="val-heart" style="--hx:52%;--hd:-0.8s;--hs:.85em"></span><span class="val-heart" style="--hx:72%;--hd:-2.3s;--hs:1.2em"></span><span class="val-heart" style="--hx:88%;--hd:-0.5s;--hs:.96em"></span><span class="val-rose"></span></div>`;
-                    }
-
-                    return `<article class="news-card ${special.className || ""}" id="bulletin-${b.num}" onclick="window.location='${b.href}'">
-                        ${deco}
-                        <div class="news-card__image-wrapper">
-                            <img src="${b.img}" class="news-card__image" alt="Bulletin #${b.num}" loading="lazy" onerror="this.style.display='none'" decoding="async">
-                            <div class="news-card__badge">${special.badge || `#${b.num}`}</div>
-                            ${statusLabel ? `<div class="news-card__new">${statusLabel}</div>` : ""}
-                        </div>
-                        <div class="news-card__content">
-                            <div class="news-card__eyebrow">${special.eyebrow || "The Blox Bulletin"}</div>
-                            <div class="news-card__date">${special.dateLabel || relativeTime(b.date)}</div>
-                            <h2 class="news-card__title">${special.title || `Bulletin #${b.num}`}</h2>
-                            <a href="${b.href}" class="news-card__button" onclick="event.stopPropagation()">${special.button || "Lire maintenant →"}</a>
-                        </div>
-                        <div class="news-card__bar"></div>
-                    </article>`;
-                }).join("");
-            }
-
-            // ── Pagination ───────────────────────────────────────────
-            const info = `${currentPage} / ${total}`;
-            document.getElementById("page-info-top").textContent = info;
-            document.getElementById("page-info-bot").textContent = info;
-            document.getElementById("page-info-mobile").textContent = info;
-            renderPageNumbers(total);
-
-            document.getElementById("prev-top").disabled    = currentPage === 1;
-            document.getElementById("next-top").disabled    = currentPage === total;
-            document.getElementById("prev-bot").disabled    = currentPage === 1;
-            document.getElementById("next-bot").disabled    = currentPage === total;
-            document.getElementById("prev-mobile").disabled = currentPage === 1;
-            document.getElementById("next-mobile").disabled = currentPage === total;
-
-            // ── Accessibilité / perf : ne pas lancer les moteurs canvas décoratifs
-            // si l'utilisateur a activé "réduire les animations" sur son appareil.
-            const _prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!_prefersReducedMotion) {
-                // 015 — Fire canvas
-                document.querySelectorAll('.fire-canvas').forEach(cv => {
-                    const eng = new GreenFlameEngine(cv);
-                    _fireEngines.push(eng);
-                    setTimeout(() => eng.start(), 40);
-                });
-                // 016 — Liquid tide dual canvas
-                document.querySelectorAll('.news-card.water-card').forEach(card => {
-                    const fc = card.querySelector('.fluid-canvas');
-                    const bc = card.querySelector('.bubble-canvas');
-                    if (fc && bc) {
-                        const eng = new LiquidTideEngine(fc, bc);
-                        _waterEngines.push(eng);
-                        setTimeout(() => eng.start(), 40);
-                    }
-                });
-                // 018 — Crystal frost canvas
-                document.querySelectorAll('.frost-canvas').forEach(cv => {
-                    const eng = new CrystalFrostEngine(cv);
-                    _iceEngines.push(eng);
-                    setTimeout(() => eng.start(), 40);
-                });
-            }
-            initLiquidIce();
-        }
-
-        function changePage(dir) {
-            const total = _totalPages();
-            currentPage = Math.max(1, Math.min(total, currentPage + dir));
-            renderPage();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-        
-        // ── HASH: aller à la bonne page + scroll ──
-        function getHashBulletinNum() {
-            const h = window.location.hash;
-            return h && h.startsWith('#bulletin-') ? h.replace('#bulletin-', '') : null;
-        }
-        function scrollToBulletin(num) {
-            requestAnimationFrame(() => {
-                const el = document.getElementById('bulletin-' + num);
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            });
-        }
-        function goToHash() {
-            const num = getHashBulletinNum();
-            if (!num) return;
-            // Sortir du mode recherche si actif
-            if (_searchActive) exitSearchMode();
-            const idx = bulletins.findIndex(b => b.num === num);
-            if (idx === -1) return;
-            const page = Math.floor(idx / PER_PAGE) + 1;
-            if (currentPage !== page) {
-                currentPage = page;
-                renderPage();
-            }
-            scrollToBulletin(num);
-        }
-
-        // Initialisation: lire la hash AVANT le premier render
-        const initNum = getHashBulletinNum();
-        if (initNum) {
-            const idx = bulletins.findIndex(b => b.num === initNum);
-            if (idx !== -1) currentPage = Math.floor(idx / PER_PAGE) + 1;
-        }
-        renderPage();
-        if (initNum) scrollToBulletin(initNum);
-
-        let _paginationResizeTimer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(_paginationResizeTimer);
-            _paginationResizeTimer = setTimeout(() => renderPageNumbers(_totalPages()), 120);
-        }, { passive: true });
-
-        window.addEventListener('hashchange', goToHash);
-        // Fallback si la hash arrive après le DOM (cache, bfcache)
-        window.addEventListener('load', () => { if (getHashBulletinNum()) goToHash(); });
-
-        // ── MODE SOMBRE ──
-        const themeToggle = document.getElementById('themeToggle');
-        function _applyThemeIcon() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            if (themeToggle) {
-                themeToggle.textContent = isDark ? 'light_mode' : 'dark_mode';
-                themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-            }
-        }
-        _applyThemeIcon();
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                if (isDark) {
-                    document.documentElement.removeAttribute('data-theme');
-                    try { localStorage.setItem('bloxsite_theme', 'light'); } catch (e) {}
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    try { localStorage.setItem('bloxsite_theme', 'dark'); } catch (e) {}
-                }
-                _applyThemeIcon();
-            });
-            themeToggle.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); themeToggle.click(); }
-            });
-        }
-
-        // ── MENU HAMBURGER MOBILE ──
-        const menuBtn = document.getElementById('menuToggle');
-        const mobileNav = document.getElementById('mobileNav');
-        const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
-        const mobileNavClose = document.getElementById('mobileNavClose');
-
-        function openMobileNav() {
-            mobileNav.classList.add('is-open');
-            mobileNavBackdrop?.classList.add('is-open');
-            mobileNav.setAttribute('aria-hidden', 'false');
-            menuBtn.textContent = 'close';
-            menuBtn.setAttribute('aria-expanded', 'true');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeMobileNav() {
-            mobileNav.classList.remove('is-open');
-            mobileNavBackdrop?.classList.remove('is-open');
-            mobileNav.setAttribute('aria-hidden', 'true');
-            menuBtn.textContent = 'menu';
-            menuBtn.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-        }
-        if (menuBtn && mobileNav) {
-            menuBtn.addEventListener('click', () => {
-                mobileNav.classList.contains('is-open') ? closeMobileNav() : openMobileNav();
-            });
-            menuBtn.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menuBtn.click(); }
-            });
-            mobileNavBackdrop?.addEventListener('click', closeMobileNav);
-            mobileNavClose?.addEventListener('click', closeMobileNav);
-            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileNav(); });
-            mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMobileNav));
-        }
-
-        // ── NAVBAR SCROLL TEXTE BLANC ──
-        window.addEventListener('scroll', () => {
-            const header = document.querySelector('.site-header');
-            const darkZones = document.querySelectorAll('.blue-banner');
-            let isOverDarkZone = false;
-            const headerRect = header.getBoundingClientRect();
-            darkZones.forEach(zone => {
-                const rect = zone.getBoundingClientRect();
-                if (rect.top < headerRect.bottom && rect.bottom > headerRect.top) isOverDarkZone = true;
-            });
-            header.classList.toggle('nav-light-text', isOverDarkZone);
-        });
-
-        // ── COULEUR PILULE FLOTTANTE MOBILE ──
-        function updateMobilePaginationColor() {
-            const pill = document.querySelector('.mobile-pagination-pill');
-            if (!pill || window.innerWidth > 768) return;
-            pill.style.pointerEvents = 'none';
-            const rect = pill.getBoundingClientRect();
-            const elementUnder = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-            pill.style.pointerEvents = 'auto';
-            if (!elementUnder) return;
-            const bgColor = window.getComputedStyle(elementUnder).backgroundColor;
-            const rgb = bgColor.match(/\d+/g);
-            let isLight = false;
-            if (rgb && rgb.length >= 3) {
-                const brightness = (parseInt(rgb[0]) * 299 + parseInt(rgb[1]) * 587 + parseInt(rgb[2]) * 114) / 1000;
-                if (brightness > 180) isLight = true;
-            }
-            pill.classList.toggle('is-light', isLight);
-        }
-        let _pagColorRaf = null;
-        window.addEventListener('scroll', () => {
-            if (_pagColorRaf) return;
-            _pagColorRaf = requestAnimationFrame(() => { _pagColorRaf = null; updateMobilePaginationColor(); });
-        }, { passive: true });
-        window.addEventListener('resize', updateMobilePaginationColor);
-
-        // ── Mobile slider (comme neo_bulletin) ──
-        function slideTo(href, e) {
-            if (window.innerWidth > 768) return true;
-            e.preventDefault();
-            
-            var main = document.querySelector('.main-content');
-            if (!main) { location.href = href; return false; }
-            
-            var track = main.querySelector('.slider-track');
-            if (!track) {
-                track = document.createElement('div');
-                track.className = 'slider-track';
-                var p1 = document.createElement('div');
-                p1.className = 'slider-panel';
-                var p2 = document.createElement('div');
-                p2.className = 'slider-panel';
-                p2.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:60vh;color:#888;font-size:14px;">Chargement…</div>';
-                var pill = main.querySelector('.mobile-pagination-pill');
-                var kids = [];
-                for (var i = 0; i < main.children.length; i++) kids.push(main.children[i]);
-                kids.forEach(function(c) { if (c !== pill) p1.appendChild(c); });
-                track.appendChild(p1);
-                track.appendChild(p2);
-                main.appendChild(track);
-            }
-            
-            var isLeaks = href.indexOf('neo_bulletin') !== -1;
-            void track.offsetHeight;
-            track.classList.toggle('is-leaks', isLeaks);
-            
-            document.querySelectorAll('.pill-switcher a').forEach(function(a) {
-                a.classList.toggle('active', a.getAttribute('href') === href);
-            });
-            
-            setTimeout(function() { location.href = href; }, 380);
-            return false;
-        }
-
-        // ── SEARCH (mode filtre) ─────────────────────────────────────
-        let searchMatches = [];
-        let searchCurrent = -1;
-        function openSearch() {
-            const ov = document.getElementById('searchOverlay');
-            if (!ov) return;
-            ov.classList.add('is-active');
-            const inp = document.getElementById('searchInput');
-            if (!inp) return;
-            inp.value = _searchQuery;
-            const st = document.getElementById('searchStats');
-            if (st) st.textContent = '';
-            searchMatches = []; searchCurrent = -1;
-            if (_searchQuery) _previewSearch(_searchQuery);
-            setTimeout(() => { inp.focus(); inp.select(); }, 200);
-        }
-        function closeSearch() {
-            const ov = document.getElementById('searchOverlay');
-            if (ov) ov.classList.remove('is-active');
-        }
-        // Aperçu live dans l'overlay (sans filtrer la grille)
-        function _previewSearch(q) {
-            if (!q) { document.getElementById('searchStats').textContent = ''; return; }
-            const stats = document.getElementById('searchStats');
-            const results = bulletins.filter(b => {
-                const special = specialCards[b.num] || {};
-                return [
-                    special.title || `Bulletin #${b.num}`,
-                    special.eyebrow || '',
-                    special.status || '',
-                    b.num
-                ].some(s => s.toLowerCase().includes(q));
-            });
-            if (results.length > 0) {
-                stats.innerHTML = results.map(b => {
-                    const special = specialCards[b.num] || {};
-                    const label = special.title || `Bulletin #${b.num}`;
-                    return `<div class="search-result-item" data-num="${b.num}">${label}</div>`;
-                }).join('');
-                searchMatches = results;
-            } else {
-                stats.innerHTML = '<div class="search-no-results">Aucun résultat</div>';
-                searchMatches = [];
-            }
-        }
-        // L'input live déclenche l'aperçu
-        document.addEventListener('DOMContentLoaded', () => {
-            const inp = document.getElementById('searchInput');
-            if (inp) inp.addEventListener('input', e => _previewSearch(e.target.value.trim().toLowerCase()));
-        });
-        function executeSearch() {
-            const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            if (!q) { exitSearchMode(); closeSearch(); return; }
-            _searchQuery  = q;
-            _searchActive = true;
-            _filteredList = bulletins.filter(b => {
-                const special = specialCards[b.num] || {};
-                return [
-                    special.title || `Bulletin #${b.num}`,
-                    special.eyebrow || '',
-                    special.status || '',
-                    b.num
-                ].some(s => s.toLowerCase().includes(q));
-            });
-            currentPage = 1;
-            closeSearch();
-            renderPage();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        function exitSearchMode() {
-            _searchActive = false;
-            _searchQuery  = '';
-            _filteredList = null;
-            currentPage   = 1;
-            renderPage();
-        }
-        // Clic sur un résultat dans l'overlay → filtre + ferme
-        document.addEventListener('DOMContentLoaded', () => {
-            const stats = document.getElementById('searchStats');
-            if (!stats) return;
-            stats.addEventListener('click', e => {
-                const item = e.target.closest('.search-result-item');
-                if (!item || !item.dataset.num) return;
-                document.getElementById('searchInput').value = item.dataset.num;
-                executeSearch();
-            });
-        });
-        // Prev/next naviguent entre les pages filtrées
-        function nextResult() {
-            const total = _totalPages();
-            if (currentPage < total) { currentPage++; renderPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        }
-        function prevResult() {
-            if (currentPage > 1) { currentPage--; renderPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        }
-        document.addEventListener("keydown", e => {
-            if (e.key === "Escape" && document.getElementById('searchOverlay')?.classList.contains('is-active')) closeSearch();
-        });
-
-        // ── WATER SURFACE HOVER (amplification des vagues) ──
-        function initWaterHover() {
-            const map = document.querySelector('#water-surface feDisplacementMap');
-            if (!map) return;
-            document.querySelectorAll('.news-card.water-card').forEach(card => {
-                card.addEventListener('mouseenter', () => smoothScale(map, 8, 16, 600));
-                card.addEventListener('mouseleave', () => smoothScale(map, 16, 8, 800));
-            });
-        }
-        function smoothScale(el, from, to, dur) {
-            const start = performance.now();
-            function tick(now) {
-                const t = Math.min((now - start) / dur, 1);
-                const ease = 1 - Math.pow(1 - t, 3);
-                el.setAttribute('scale', String(Math.round(from + (to - from) * ease)));
-                if (t < 1) requestAnimationFrame(tick);
-            }
-            requestAnimationFrame(tick);
-        }
-
-
-
-
-        // ── LIQUID ICE — highlight dynamique au survol ──
-        function initLiquidIce() {
-            document.querySelectorAll('.ice-card').forEach(card => {
-                if (card.querySelector('.liquid-ice-highlight')) return;
-                const hl = document.createElement('div');
-                hl.className = 'liquid-ice-highlight';
-                card.appendChild(hl);
-                card.addEventListener('mousemove', e => {
-                    const r = card.getBoundingClientRect();
-                    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width).toFixed(3));
-                    card.style.setProperty('--my', ((e.clientY - r.top) / r.height).toFixed(3));
-                }, { passive: true });
-                card.addEventListener('mouseleave', () => {
-                    card.style.setProperty('--mx', '0.5');
-                    card.style.setProperty('--my', '0.5');
-                }, { passive: true });
-            });
-        }
-    </script>
+    <script src="shared/page-scripts/home/bulletin-catalog.js"></script>
 
     <!-- ── SEARCH OVERLAY ── -->
-    <div id="searchOverlay" class="search-overlay" onclick="if(event.target===this)closeSearch()">
+    <div id="searchOverlay" class="search-overlay" data-blox-click-handler="111cbdb51bb4d3a3">
         <div class="search-container">
             <div class="search-bar">
                 <span class="material-symbols-outlined search-icon" style="font-size:22px;color:#999;flex-shrink:0">search</span>
-                <input id="searchInput" type="text" placeholder="Rechercher…" onkeydown="if(event.key==='Escape')closeSearch();if(event.key==='Enter'){event.preventDefault();executeSearch()}">
-                <button class="search-go-btn" onclick="executeSearch()">Chercher</button>
-                <button class="search-nav-btn" onclick="prevResult()" id="searchPrevBtn">▲</button>
-                <button class="search-nav-btn" onclick="nextResult()" id="searchNextBtn">▼</button>
-                <button class="search-close-btn" onclick="closeSearch()">✕</button>
+                <input id="searchInput" type="text" placeholder="Rechercher…" data-blox-keydown-handler="76cf82e83dd3a058">
+                <button class="search-go-btn" data-blox-click-handler="914e986d2a548ff5">Chercher</button>
+                <button class="search-nav-btn" id="searchPrevBtn" data-blox-click-handler="b6ed4fbe32e89e01">▲</button>
+                <button class="search-nav-btn" id="searchNextBtn" data-blox-click-handler="895980578ae65f19">▼</button>
+                <button class="search-close-btn" data-blox-click-handler="48f0c3e1a15e818b">✕</button>
             </div>
             <div id="searchStats" class="search-stats"></div>
         </div>
     </div>
-    <script>
-    /* ── DISCORD OAUTH2 — index.html ── */
-    const DISCORD_CLIENT_ID    = '1517793695573999646';
-    const DISCORD_REDIRECT_URI = 'https://bloxnewsfr.github.io/BloxNews-FR/index.html';
-    const DISCORD_TOKEN_KEY    = 'bloxbulletin_discord_token';
-    const DISCORD_USER_KEY     = 'bloxbulletin_discord_user';
-
-    function _discordLogin() {
-        const params = new URLSearchParams({
-            client_id: DISCORD_CLIENT_ID, redirect_uri: DISCORD_REDIRECT_URI,
-            response_type: 'token', scope: 'identify',
-        });
-        window.location.href = 'https://discord.com/api/oauth2/authorize?' + params.toString();
-    }
-
-    async function _discordFetchUser(token) {
-        const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + token } });
-        if (!res.ok) throw new Error('Token invalide');
-        return res.json();
-    }
-
-    function _discordAvatarUrl(user) {
-        if (user.avatar) return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=80`;
-        const idx = user.discriminator !== '0' ? parseInt(user.discriminator) % 5 : (parseInt(user.id) >> 22) % 6;
-        return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
-    }
-
-    function _discordShowUser(user) {
-        const avatarUrl   = _discordAvatarUrl(user);
-        const displayName = user.global_name || user.username;
-        document.getElementById('discordLoginBtn').style.display = 'none';
-        document.getElementById('discordSkeleton').classList.remove('is-visible');
-        const pill = document.getElementById('discordUserPill');
-        document.getElementById('discordAvatar').src             = avatarUrl;
-        document.getElementById('discordUsername').textContent   = displayName;
-        pill.classList.add('is-visible');
-        document.getElementById('discordDropdownAvatar').src     = avatarUrl;
-        document.getElementById('discordDropdownName').textContent = displayName;
-        document.getElementById('discordDropdownTag').textContent  = '@' + user.username;
-        pill.onclick = (e) => { e.stopPropagation(); pill.classList.toggle('dropdown-open'); };
-        document.addEventListener('click', () => pill.classList.remove('dropdown-open'));
-    }
-
-    function _discordLogout() {
-        localStorage.removeItem(DISCORD_TOKEN_KEY);
-        localStorage.removeItem(DISCORD_USER_KEY);
-        document.getElementById('discordUserPill').classList.remove('is-visible', 'dropdown-open');
-        document.getElementById('discordLoginBtn').style.display = '';
-    }
-
-    (async function _discordInit() {
-        const skeleton = document.getElementById('discordSkeleton');
-        const loginBtn = document.getElementById('discordLoginBtn');
-        const hash = window.location.hash;
-        if (hash.includes('access_token=')) {
-            const params    = new URLSearchParams(hash.slice(1));
-            const token     = params.get('access_token');
-            const expiresAt = Date.now() + parseInt(params.get('expires_in') || '604800') * 1000;
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-            if (token) {
-                skeleton.classList.add('is-visible');
-                try {
-                    const user = await _discordFetchUser(token);
-                    localStorage.setItem(DISCORD_TOKEN_KEY, JSON.stringify({ token, expiresAt }));
-                    try { sessionStorage.setItem('blox_stats_discord_login_event', Date.now() + '_' + Math.random().toString(36).slice(2, 12)); } catch (_) {}
-                    localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(user));
-                    _discordShowUser(user);
-                    window.dispatchEvent(new Event('blox-discord-authenticated'));
-                    setTimeout(() => window.BloxStats?.recordVisit(), 0);
-                } catch(e) { skeleton.classList.remove('is-visible'); loginBtn.style.display = ''; }
-                return;
-            }
-        }
-        try {
-            const stored     = JSON.parse(localStorage.getItem(DISCORD_TOKEN_KEY) || 'null');
-            const cachedUser = JSON.parse(localStorage.getItem(DISCORD_USER_KEY)  || 'null');
-            if (cachedUser) {
-                _discordShowUser(cachedUser);
-                if (stored && stored.expiresAt > Date.now()) {
-                    _discordFetchUser(stored.token).then(u => {
-                        localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(u));
-                        _discordShowUser(u);
-                        window.dispatchEvent(new Event('blox-discord-authenticated'));
-                    }).catch(() => {});
-                }
-                return;
-            }
-        } catch(e) {}
-        loginBtn.style.display = '';
-    })();
-    </script>
+    <script src="shared/page-scripts/home/discord-login.js"></script>
 
     <script src="./shared/site-stats.js"></script>
     <script src="./shared/profile-preferences.js"></script>
     <script src="./shared/discord-stats-ui.js"></script>
-    <script>
-    /* ════════════════════════════════════════════════════════════════
-       PANNEAU PARAMÈTRES — index.html
-    ════════════════════════════════════════════════════════════════ */
-
-    const SETTINGS_MOTION_KEY   = 'bloxnews_reduce_motion';
-    const SETTINGS_PER_PAGE_KEY = 'bloxnews_per_page';
-    const SETTINGS_NEW_DAYS_KEY = 'bloxnews_new_days';
-
-    // IDs Discord des admins autorisés à voir la section Avancé
-    const SETTINGS_ADMIN_IDS = [
-        '1503444854410317984', // fn_n0klip
-        '775096691240992798',  // neolixx
-        '965365062334308412',  // bryanbg
-    ];
-
-    function _getDiscordUser() {
-        try { return JSON.parse(localStorage.getItem('bloxbulletin_discord_user') || 'null'); } catch { return null; }
-    }
-
-    // ── Ouvrir / Fermer ──────────────────────────────────────────
-    function openSettings() {
-        _settingsRefreshProfile();
-        _settingsRefreshToggles();
-        if (window._refreshVisitConsentControl) window._refreshVisitConsentControl();
-        if (window._refreshAnnouncementDmConsentControl) window._refreshAnnouncementDmConsentControl();
-        const ov = document.getElementById('settingsOverlay');
-        ov.setAttribute('aria-hidden', 'false');
-        ov.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeSettings(e) {
-        if (e && e.target !== document.getElementById('settingsOverlay')) return;
-        const ov = document.getElementById('settingsOverlay');
-        ov.setAttribute('aria-hidden', 'true');
-        ov.classList.remove('is-open');
-        document.body.style.overflow = '';
-    }
-
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && document.getElementById('settingsOverlay')?.classList.contains('is-open')) {
-            closeSettings(null);
-        }
-    });
-
-    // ── Profil ───────────────────────────────────────────────────
-    function _settingsRefreshProfile() {
-        const user    = _getDiscordUser();
-        const guestEl = document.getElementById('settingsGuest');
-        const userEl  = document.getElementById('settingsUser');
-        const adminEl = document.getElementById('settingsAdminSection');
-        if (user) {
-            document.getElementById('settingsAvatar').src       = _discordAvatarUrl(user);
-            document.getElementById('settingsName').textContent = user.global_name || user.username;
-            document.getElementById('settingsTag').textContent  = '@' + user.username;
-            guestEl.classList.add('is-hidden');
-            userEl.classList.remove('is-hidden');
-            if (adminEl) adminEl.classList.toggle('is-hidden', !SETTINGS_ADMIN_IDS.includes(user.id));
-        } else {
-            guestEl.classList.remove('is-hidden');
-            userEl.classList.add('is-hidden');
-            if (adminEl) adminEl.classList.add('is-hidden');
-        }
-        window.BloxProfile?.renderSettings();
-    }
-
-    // ── Toggles — état initial ───────────────────────────────────
-    function _settingsRefreshToggles() {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        _settingsSetToggle('settingsThemeToggle', isDark);
-        _settingsSetToggle('settingsMotionToggle', localStorage.getItem(SETTINGS_MOTION_KEY) === '1');
-        _settingsSetToggle('settingsSortToggle', _sortNewest);
-        const ppSel = document.getElementById('settingsPerPage');
-        if (ppSel) ppSel.value = String(PER_PAGE);
-        const ndSel = document.getElementById('settingsNewDays');
-        if (ndSel) ndSel.value = String(NEW_DAYS);
-    }
-
-    function _settingsSetToggle(id, on) {
-        const btn = document.getElementById(id);
-        if (btn) btn.setAttribute('aria-checked', on ? 'true' : 'false');
-    }
-
-    // ── Thème ────────────────────────────────────────────────────
-    function _settingsToggleTheme() {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        if (isDark) {
-            document.documentElement.removeAttribute('data-theme');
-            try { localStorage.setItem('bloxsite_theme', 'light'); } catch(e) {}
-        } else {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            try { localStorage.setItem('bloxsite_theme', 'dark'); } catch(e) {}
-        }
-        _settingsSetToggle('settingsThemeToggle', !isDark);
-        const tt = document.getElementById('themeToggle');
-        if (tt) tt.textContent = isDark ? 'dark_mode' : 'light_mode';
-    }
-
-    // ── Réduction des animations ─────────────────────────────────
-    function _settingsToggleMotion() {
-        const next = !(localStorage.getItem(SETTINGS_MOTION_KEY) === '1');
-        localStorage.setItem(SETTINGS_MOTION_KEY, next ? '1' : '0');
-        document.body.classList.toggle('force-reduce-motion', next);
-        _settingsSetToggle('settingsMotionToggle', next);
-    }
-
-    // ── Ordre d'affichage ────────────────────────────────────────
-    function _settingsToggleSort() {
-        _sortNewest = !_sortNewest;
-        localStorage.setItem('bloxnews_sort_newest', _sortNewest ? '1' : '0');
-        _settingsSetToggle('settingsSortToggle', _sortNewest);
-        currentPage = 1;
-        renderPage();
-    }
-
-    // ── Bulletins par page ───────────────────────────────────────
-    function _settingsChangePerPage(val) {
-        const n = parseInt(val, 10);
-        if (!n) return;
-        localStorage.setItem(SETTINGS_PER_PAGE_KEY, String(n));
-        PER_PAGE = n;
-        currentPage = 1;
-        renderPage();
-    }
-
-    // ── Durée badge "Nouveau" ────────────────────────────────────
-    function _settingsChangeNewDays(val) {
-        const n = parseInt(val, 10);
-        if (!n) return;
-        localStorage.setItem(SETTINGS_NEW_DAYS_KEY, String(n));
-        NEW_DAYS = n;
-        renderPage();
-    }
-
-    // ── Raccourcis admin (réglages locaux, aucune donnée serveur) ─
-    function _settingsFeedback(btn, label) {
-        if (!btn) return;
-        if (!btn._label) btn._label = btn.textContent;
-        btn.textContent = label;
-        btn.disabled = true;
-        clearTimeout(btn._resetTimer);
-        btn._resetTimer = setTimeout(() => {
-            btn.textContent = btn._label;
-            btn.disabled = false;
-        }, 1600);
-    }
-
-    function _settingsStatsRefresh(btn) {
-        if (typeof statsRefreshNow !== 'function') return;
-        statsRefreshNow();
-        _settingsFeedback(btn, '✓ Fait');
-    }
-
-    function _settingsResetLocal(btn) {
-        [SETTINGS_MOTION_KEY, SETTINGS_PER_PAGE_KEY, SETTINGS_NEW_DAYS_KEY, 'bloxnews_sort_newest']
-            .forEach(key => localStorage.removeItem(key));
-        document.body.classList.remove('force-reduce-motion');
-        PER_PAGE = 6;
-        NEW_DAYS = 7;
-        _sortNewest = true;
-        currentPage = 1;
-        _settingsRefreshToggles();
-        renderPage();
-        _settingsFeedback(btn, '✓ Fait');
-    }
-
-    async function _deleteBulletinPrompt(btn) {
-        const num = prompt('Numéro du bulletin à supprimer (ex: 025) :');
-        if (!num) return;
-        const padded = String(num).padStart(3, '0');
-        if (!/^\d{3}$/.test(padded) || padded === '000') { alert('Numéro invalide.'); return; }
-        const password = prompt('Mot de passe de suppression :');
-        if (!password) return;
-        if (!confirm(`Supprimer définitivement le bulletin #${padded} ?\n\nFichiers, carte d'accueil et entrée d'archive seront retirés.`)) return;
-
-        try {
-            if (!window.BulletinCreator || typeof window.BulletinCreator.deleteBulletin !== 'function') {
-                alert('Créateur non chargé. Recharge la page.');
-                return;
-            }
-            _settingsFeedback(btn, 'Suppression…');
-            const res = await window.BulletinCreator.deleteBulletin(padded, password);
-            alert('✅ Bulletin #' + padded + ' supprimé !' + (res && res.deleted ? ` (${res.deleted} fichier(s))` : '') +
-                '\n\nGitHub Pages peut prendre 1–2 min pour refléter la suppression.');
-            _settingsFeedback(btn, '✓ Supprimé');
-            setTimeout(() => location.reload(), 1200);
-        } catch (e) {
-            alert('Erreur : ' + e.message);
-            _settingsFeedback(btn, '✕ Échec');
-        }
-    }
-
-    // ── Appliquer les préférences sauvegardées au chargement ─────
-    (function _settingsApplyOnLoad() {
-        if (localStorage.getItem(SETTINGS_MOTION_KEY) === '1') {
-            document.body.classList.add('force-reduce-motion');
-        }
-    })();
-    </script>
+    <script src="shared/page-scripts/home/settings.js"></script>
 
     <!-- ═══════════════════════════════════════════════
          PANNEAU PARAMÈTRES
     ═══════════════════════════════════════════════ -->
-    <div class="settings-overlay" id="settingsOverlay" onclick="closeSettings(event)" aria-hidden="true">
+    <div class="settings-overlay" id="settingsOverlay" aria-hidden="true" data-blox-click-handler="031134380935d32c">
         <div class="settings-panel" role="dialog" aria-modal="true" aria-label="Paramètres">
 
             <div class="settings-header">
                 <span class="settings-title">⚙️ Paramètres</span>
-                <button class="settings-close" onclick="closeSettings(null)">✕</button>
+                <button class="settings-close" data-blox-click-handler="5a9699ccf05235e7">✕</button>
             </div>
 
             <!-- ── PROFIL & COMPTE ── -->
@@ -3697,7 +2390,7 @@
                         <div class="settings-profile-name">Non connecté</div>
                         <div class="settings-profile-sub">Connecte-toi avec Discord pour accéder à ton profil</div>
                     </div>
-                    <button class="settings-btn settings-btn--primary" onclick="_discordLogin()">
+                    <button class="settings-btn settings-btn--primary" data-blox-click-handler="dda41dafbac3761e">
                         <svg width="14" height="11" viewBox="0 0 71 55" fill="none"><path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.44077 45.4204 0.52529C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.52529C25.5141 0.44359 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="currentColor"/></svg>
                         Connexion Discord
                     </button>
@@ -3709,19 +2402,19 @@
                         <div class="settings-profile-name" id="settingsName">—</div>
                         <div class="settings-profile-sub" id="settingsTag">—</div>
                     </div>
-                    <button class="settings-btn settings-btn--danger" onclick="_discordLogout();_settingsRefreshProfile()">Déconnecter</button>
+                    <button class="settings-btn settings-btn--danger" data-blox-click-handler="01fd59c9e0b15967">Déconnecter</button>
                 </div>
                 <div class="settings-section is-hidden" id="settingsProfileOptions">
                     <div class="settings-section-label">Personnaliser mon profil</div>
                     <div class="profile-preferences-controls">
-                        <div class="profile-preferences-field"><label for="profileDisplayName">Pseudo BloxNews</label><input id="profileDisplayName" type="text" maxlength="24" placeholder="Pseudo Discord" autocomplete="nickname" onchange="window.BloxProfile?.saveAlias(this.value)"></div>
-                        <div class="profile-preferences-field"><label for="profileAvatarChoice">Avatar</label><select id="profileAvatarChoice" onchange="window.BloxProfile?.saveAvatar(this.value)"><option value="discord">Avatar Discord</option><option value="ninja">🥷 Ninja</option><option value="fruit">🍍 Fruit</option><option value="dragon">🐉 Dragon</option><option value="wave">🌊 Vague</option><option value="flame">🔥 Flamme</option><option value="star">⭐ Étoile</option><option value="fox">🦊 Renard</option></select></div>
-                        <div class="profile-preferences-field"><label for="profileCommentSort">Tri des commentaires</label><select id="profileCommentSort" onchange="window.BloxProfile?.saveCommentSort(this.value)"><option value="top">Les plus appréciés</option><option value="recent">Les plus récents</option></select></div>
-                        <div class="profile-preferences-field profile-preferences-field--switch"><label for="profileHideReactionAnimations">Masquer les effets des réactions</label><button class="settings-toggle" id="profileHideReactionAnimations" role="switch" aria-checked="false" onclick="window.BloxProfile?.toggleReactionAnimations()"><span class="settings-toggle-knob"></span></button></div>
+                        <div class="profile-preferences-field"><label for="profileDisplayName">Pseudo BloxNews</label><input id="profileDisplayName" type="text" maxlength="24" placeholder="Pseudo Discord" autocomplete="nickname" data-blox-change-handler="33972f99162ed1e4"></div>
+                        <div class="profile-preferences-field"><label for="profileAvatarChoice">Avatar</label><select id="profileAvatarChoice" data-blox-change-handler="9fc54fdd64361d94"><option value="discord">Avatar Discord</option><option value="ninja">🥷 Ninja</option><option value="fruit">🍍 Fruit</option><option value="dragon">🐉 Dragon</option><option value="wave">🌊 Vague</option><option value="flame">🔥 Flamme</option><option value="star">⭐ Étoile</option><option value="fox">🦊 Renard</option></select></div>
+                        <div class="profile-preferences-field"><label for="profileCommentSort">Tri des commentaires</label><select id="profileCommentSort" data-blox-change-handler="ccac10b1b313c52d"><option value="top">Les plus appréciés</option><option value="recent">Les plus récents</option></select></div>
+                        <div class="profile-preferences-field profile-preferences-field--switch"><label for="profileHideReactionAnimations">Masquer les effets des réactions</label><button class="settings-toggle" id="profileHideReactionAnimations" role="switch" aria-checked="false" data-blox-click-handler="a25ac962fea003b7"><span class="settings-toggle-knob"></span></button></div>
                     </div>
                     <p class="profile-preferences-help">Le pseudo et l’avatar Discord d’origine restent visibles aux admins pour les nouveaux commentaires. Ces personnalisations sont enregistrées dans ce navigateur.</p>
                     <p class="profile-preferences-status" id="profilePreferencesStatus" aria-live="polite"></p>
-                    <div class="profile-preferences-actions"><button class="settings-btn settings-btn--secondary" onclick="window.BloxProfile?.resetPreferences()">Réinitialiser ma personnalisation</button><button class="settings-btn settings-btn--danger" onclick="if(confirm('Supprimer le profil statistique Discord, les visites associées et l’inscription aux annonces MP ? Les compteurs agrégés et les commentaires publics ne seront pas supprimés.')) window.BloxProfile?.deleteMyProfileData().catch(e=>{const s=document.getElementById('profileDataStatus');if(s)s.textContent=e.message})">Supprimer mes données de profil</button></div>
+                    <div class="profile-preferences-actions"><button class="settings-btn settings-btn--secondary" data-blox-click-handler="cdf063c3a4dd7755">Réinitialiser ma personnalisation</button><button class="settings-btn settings-btn--danger" data-blox-click-handler="7480351ebc712a6b">Supprimer mes données de profil</button></div>
                     <p class="profile-preferences-status profile-preferences-danger-note" id="profileDataStatus" aria-live="polite">La suppression efface les statistiques du profil, les visites associées et tes préférences locales, mais garde les compteurs agrégés anonymes et les commentaires publics.</p>
                 </div>
                 <div class="settings-row discord-visit-consent-row">
@@ -3729,7 +2422,7 @@
                         <div class="settings-row-label">Associer mes visites à mon profil Discord</div>
                         <div class="settings-row-sub" id="visitConsentStatus">Profil de connexion conservé 180 jours. Association facultative : 100 visites maximum pendant 30 jours; aucune visite passée ne sera rattachée.</div>
                     </div>
-                    <button class="settings-toggle" id="settingsVisitConsentToggle" role="switch" aria-checked="false" onclick="window.BloxDiscordStats?.toggleVisitConsent()" aria-label="Autoriser l’association des visites au profil Discord">
+                    <button class="settings-toggle" id="settingsVisitConsentToggle" role="switch" aria-checked="false" aria-label="Autoriser l’association des visites au profil Discord" data-blox-click-handler="2b8c493fcefebe99">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3738,7 +2431,7 @@
                         <div class="settings-row-label">Recevoir les annonces BloxNews en MP Discord</div>
                         <div class="settings-row-sub" id="announcementDmConsentStatus">Inscription facultative. Un MP de bienvenue confirme que le bot peut te contacter; désactive cette option à tout moment.</div>
                     </div>
-                    <button class="settings-toggle" id="settingsAnnouncementDmToggle" role="switch" aria-checked="false" onclick="window.BloxDiscordStats?.toggleAnnouncementDmConsent()" aria-label="Recevoir les annonces BloxNews en message privé Discord">
+                    <button class="settings-toggle" id="settingsAnnouncementDmToggle" role="switch" aria-checked="false" aria-label="Recevoir les annonces BloxNews en message privé Discord" data-blox-click-handler="f45e10cac669ac92">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3753,7 +2446,7 @@
                         <div class="settings-row-label">Langue</div>
                         <div class="settings-row-sub">Choisir la langue du site</div>
                     </div>
-                    <select class="settings-select" id="settingsLanguage" aria-label="Langue du site" onchange="window.BloxSitePreferences?.changeLanguage(this.value)">
+                    <select class="settings-select" id="settingsLanguage" aria-label="Langue du site" data-blox-change-handler="1467cfc641768531">
                         <option value="fr">Français</option>
                         <option value="pt-BR">Português (Brasil)</option>
                     </select>
@@ -3764,7 +2457,7 @@
                         <div class="settings-row-label">Mode YouTubeur</div>
                         <div class="settings-row-sub">Masquer les astuces et les commandes de langue à l’écran</div>
                     </div>
-                    <button class="settings-toggle" id="settingsCreatorModeToggle" role="switch" aria-checked="false" aria-label="Mode YouTubeur" onclick="window.BloxSitePreferences?.toggleCreatorMode()">
+                    <button class="settings-toggle" id="settingsCreatorModeToggle" role="switch" aria-checked="false" aria-label="Mode YouTubeur" data-blox-click-handler="b289cc5e077a3db1">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3774,7 +2467,7 @@
                         <div class="settings-row-label">Mode sombre</div>
                         <div class="settings-row-sub">Basculer entre thème clair et sombre</div>
                     </div>
-                    <button class="settings-toggle" id="settingsThemeToggle" role="switch" onclick="_settingsToggleTheme()">
+                    <button class="settings-toggle" id="settingsThemeToggle" role="switch" data-blox-click-handler="d79230497e4789e1">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3784,7 +2477,7 @@
                         <div class="settings-row-label">Réduire les animations</div>
                         <div class="settings-row-sub">Désactive les effets visuels animés des cards</div>
                     </div>
-                    <button class="settings-toggle" id="settingsMotionToggle" role="switch" onclick="_settingsToggleMotion()">
+                    <button class="settings-toggle" id="settingsMotionToggle" role="switch" data-blox-click-handler="5afe4fc8c5b473be">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3799,7 +2492,7 @@
                         <div class="settings-row-label">Bulletins par page</div>
                         <div class="settings-row-sub">Nombre de cards affichées par page</div>
                     </div>
-                    <select class="settings-select" id="settingsPerPage" onchange="_settingsChangePerPage(this.value)">
+                    <select class="settings-select" id="settingsPerPage" data-blox-change-handler="db42eab3b48cf455">
                         <option value="3">3</option>
                         <option value="6" selected>6</option>
                         <option value="9">9</option>
@@ -3812,7 +2505,7 @@
                         <div class="settings-row-label">Badge "Nouveau"</div>
                         <div class="settings-row-sub">Durée d'affichage du badge sur les bulletins récents</div>
                     </div>
-                    <select class="settings-select" id="settingsNewDays" onchange="_settingsChangeNewDays(this.value)">
+                    <select class="settings-select" id="settingsNewDays" data-blox-change-handler="f26a34092fc3c3ba">
                         <option value="3">3 jours</option>
                         <option value="7" selected>7 jours</option>
                         <option value="14">14 jours</option>
@@ -3825,7 +2518,7 @@
                         <div class="settings-row-label">Plus récents en premier</div>
                         <div class="settings-row-sub">Afficher les bulletins les plus récents en haut</div>
                     </div>
-                    <button class="settings-toggle" id="settingsSortToggle" role="switch" onclick="_settingsToggleSort()">
+                    <button class="settings-toggle" id="settingsSortToggle" role="switch" data-blox-click-handler="cad40c58dec45324">
                         <span class="settings-toggle-knob"></span>
                     </button>
                 </div>
@@ -3840,7 +2533,7 @@
                         <div class="settings-row-label">Statistiques du site</div>
                         <div class="settings-row-sub">Nombre de visiteurs en temps réel, classement des bulletins…</div>
                     </div>
-                    <button class="settings-btn settings-btn--secondary" onclick="closeSettings(null);setTimeout(openStats,250)">
+                    <button class="settings-btn settings-btn--secondary" data-blox-click-handler="7db2b1d2cbb53801">
                         Ouvrir
                     </button>
                 </div>
@@ -3850,7 +2543,7 @@
                         <div class="settings-row-label">Actualiser les statistiques</div>
                         <div class="settings-row-sub">Recharge les compteurs, la présence et le classement</div>
                     </div>
-                    <button class="settings-btn settings-btn--secondary" onclick="_settingsStatsRefresh(this)">
+                    <button class="settings-btn settings-btn--secondary" data-blox-click-handler="a096bc00c735b20b">
                         Rafraîchir
                     </button>
                 </div>
@@ -3860,7 +2553,7 @@
                         <div class="settings-row-label">Réinitialiser les réglages locaux</div>
                         <div class="settings-row-sub">Efface vos préférences d'affichage sur cet appareil</div>
                     </div>
-                    <button class="settings-btn settings-btn--secondary" onclick="_settingsResetLocal(this)">
+                    <button class="settings-btn settings-btn--secondary" data-blox-click-handler="7dc83cfa543d8a42">
                         Réinitialiser
                     </button>
                 </div>
@@ -3870,7 +2563,7 @@
                         <div class="settings-row-label">Créer un bulletin</div>
                         <div class="settings-row-sub">Génère un bulletin au design standard, avec carte spéciale Halloween / Saint-Valentin optionnelle</div>
                     </div>
-                    <button class="settings-btn settings-btn--secondary" onclick="closeSettings(null);setTimeout(function(){window.BulletinCreator&&window.BulletinCreator.open()},200)">
+                    <button class="settings-btn settings-btn--secondary" data-blox-click-handler="918aa3454e575c1e">
                         Ouvrir le créateur
                     </button>
                 </div>
@@ -3880,7 +2573,7 @@
                         <div class="settings-row-label">Supprimer un bulletin</div>
                         <div class="settings-row-sub">Supprime définitivement un bulletin du dépôt (mot de passe requis)</div>
                     </div>
-                    <button class="settings-btn settings-btn--secondary" onclick="_deleteBulletinPrompt(this)">
+                    <button class="settings-btn settings-btn--secondary" data-blox-click-handler="219b9245649adf65">
                         Supprimer…
                     </button>
                 </div>
@@ -3893,7 +2586,7 @@
     <!-- ═══════════════════════════════════════════════
          STATS POPUP (admin uniquement)
     ═══════════════════════════════════════════════ -->
-    <div class="stats-overlay" id="statsOverlay" onclick="closeStats(event)" aria-hidden="true">
+    <div class="stats-overlay" id="statsOverlay" aria-hidden="true" data-blox-click-handler="3fb9c69a6ec1cba8">
         <div class="stats-panel" role="dialog" aria-modal="true" aria-label="Statistiques du site">
 
             <div class="stats-header">
@@ -3901,20 +2594,20 @@
                     📊 Statistiques du site
                     <span class="stats-live">En temps réel</span>
                 </span>
-                <button class="stats-close" onclick="closeStats(null)">✕</button>
+                <button class="stats-close" data-blox-click-handler="66e309f161cc61ab">✕</button>
             </div>
 
             <nav class="stats-nav" aria-label="Sections des statistiques" role="tablist">
-                <button role="tab" aria-selected="true" aria-controls="statsAudience" onclick="showStatsSection('audience',this)">Audience</button>
-                <button role="tab" aria-selected="false" aria-controls="statsPresence" onclick="showStatsSection('presence',this)">Présence</button>
-                <button role="tab" aria-selected="false" aria-controls="statsPublications" onclick="showStatsSection('publications',this)">Publications</button>
-                <button role="tab" aria-selected="false" aria-controls="statsDiscord" onclick="showStatsSection('discord',this)">Discord</button>
+                <button role="tab" aria-selected="true" aria-controls="statsAudience" data-blox-click-handler="081779e5eabf0121">Audience</button>
+                <button role="tab" aria-selected="false" aria-controls="statsPresence" data-blox-click-handler="7a08003dcee53586">Présence</button>
+                <button role="tab" aria-selected="false" aria-controls="statsPublications" data-blox-click-handler="d47c9122e4dfcf63">Publications</button>
+                <button role="tab" aria-selected="false" aria-controls="statsDiscord" data-blox-click-handler="bad25fcdbf86e222">Discord</button>
             </nav>
             <div class="stats-body">
               <section class="stats-section" id="statsAudience" role="tabpanel">
                 <h2 class="stats-section-title">Audience</h2>
                 <div class="stats-grid">
-                    <div class="stats-tile stats-tile--accent stats-tile--clickable" onclick="toggleStatsVisitors(event)" title="Afficher la liste des visiteurs du jour"><div class="stats-tile-value" id="statsVisitorsToday">—</div><div class="stats-tile-label">Visiteurs aujourd'hui · détails</div></div>
+                    <div class="stats-tile stats-tile--accent stats-tile--clickable" title="Afficher la liste des visiteurs du jour" data-blox-click-handler="580cd80aade62ad0"><div class="stats-tile-value" id="statsVisitorsToday">—</div><div class="stats-tile-label">Visiteurs aujourd'hui · détails</div></div>
                     <div class="stats-tile"><div class="stats-tile-value" id="statsPageviews">—</div><div class="stats-tile-label">Vues du site</div></div>
                 </div>
                 <div class="stats-daily"><div class="stats-daily-title">Visiteurs par jour · 7 derniers jours</div><div class="stats-daily-bars" id="statsDaily"></div></div>
@@ -3975,377 +2668,12 @@
         </div>
     </div>
 
-    <script>
-    /* ════════════════════════════════════════════════════════════════
-       STATISTIQUES DU SITE — index.html
-       - Présence et événements transmis au Worker Cloudflare
-       - Audience journalière calculée depuis les visiteurs uniques
-         enregistrés dans site_stats/visitors_log
-       - Ouvertures de bulletins enregistrées sur leur page de lecture
-       - Total commentaires & likes agrégés depuis les refs partagées
-       - Popup admin (bouton dans Paramètres → Avancé)
-    ════════════════════════════════════════════════════════════════ */
-    (function _statsInit() {
-        if (typeof firebase === 'undefined') return;
-        if (!window.FB_DB) {
-            firebase.initializeApp({
-                apiKey: "AIzaSyBkJsHWyoiEeqmEktUlgcED-8mBPnar_0w",
-                authDomain: "blox-bulletin-comments.firebaseapp.com",
-                databaseURL: "https://blox-bulletin-comments-default-rtdb.europe-west1.firebasedatabase.app",
-                projectId: "blox-bulletin-comments",
-                storageBucket: "blox-bulletin-comments.firebasestorage.app",
-                messagingSenderId: "774633429491",
-                appId: "1:774633429491:web:d1f534a0df346fbea79a86",
-                measurementId: "G-DKKQK7N4DQ"
-            });
-            window.FB_DB = firebase.database();
-        }
-        const FB_DB = window.FB_DB;
-
-        const STORE = { online: [], popupOpen: false, counters: {}, daily: {}, aggComments: 0, aggLikes: 0, timers: [] };
-        const REF_PRESENCE  = FB_DB.ref('site_stats/presence');
-        const STALE_MS      = 180000;
-
-        function _statsEsc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function _statsDateKey(offsetDays = 0) {
-            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-            const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-            return new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) - offsetDays)).toISOString().slice(0, 10);
-        }
-        function _statsNowKey() { return _statsDateKey(); }
-
-        function _statsSessionId() {
-            let id = null;
-            try { id = sessionStorage.getItem('blox_stats_sid'); } catch(e) {}
-            if (!id) {
-                id = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
-                try { sessionStorage.setItem('blox_stats_sid', id); } catch(e) {}
-            }
-            return id;
-        }
-
-        function _statsUser() {
-            let u = null;
-            try { u = window.currentUser || JSON.parse(localStorage.getItem('bloxbulletin_discord_user') || 'null'); } catch(e) {}
-            return u;
-        }
-        function _statsUserName() {
-            const u = _statsUser();
-            return u && u.username ? u.username : 'invité';
-        }
-        function _statsAvatar() {
-            const u = _statsUser();
-            if (!u || !u.avatar) return '';
-            return (u.avatar.indexOf('http') === 0) ? u.avatar
-                : 'https://cdn.discordapp.com/avatars/' + (u.id || '') + '/' + u.avatar + '.webp?size=80';
-        }
-
-        /* ─── Présence temps réel ─────────────────────────────── */
-        const PRESENCE_SESSION_ID = _statsSessionId();
-        const PRESENCE_RELAY = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
-        function _statsSendPresence() {
-            const payload = {
-                action: 'statsPresence', sessionId: PRESENCE_SESSION_ID,
-                presence: {
-                    u: _statsUserName(), a: _statsAvatar(),
-                    p: window.location.pathname + window.location.search, t: Date.now()
-                }
-            };
-            return fetch(PRESENCE_RELAY, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(response => {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-            }).catch(error => console.warn('[Stats] Présence non enregistrée :', error));
-        }
-
-        FB_DB.ref('.info/connected').on('value', snap => {
-            if (snap.val() === true) _statsSendPresence();
-        });
-        window.addEventListener('pageshow', () => { _statsSendPresence(); });
-        setInterval(_statsSendPresence, 30000);
-
-        /* ─── Compteurs persistés ─────────────────────────────── */
-        /* Les visites et les lectures sont envoyées par shared/site-stats.js. */
-        function _statsTrackBulletinView(num) {
-            if (typeof num !== 'undefined' && num !== null && window.BloxStats) window.BloxStats.recordBulletinView(String(num));
-        }
-        window._statsTrackBulletinView = _statsTrackBulletinView;
-
-        /* ─── Écoute en direct de la présence ────────────────── */
-        REF_PRESENCE.on('value', snap => {
-            const list = [];
-            const cutoff = Date.now() - STALE_MS;
-            snap.forEach(child => {
-                const v = child.val();
-                if (v && (v.t || 0) > cutoff) list.push(v);
-            });
-            STORE.online = list;
-            if (STORE.popupOpen) _statsRenderOnline();
-        });
-
-        /* ─── Administration ──────────────────────────────────── */
-        function _statsIsAdmin() {
-            try {
-                const u = JSON.parse(localStorage.getItem('bloxbulletin_discord_user') || 'null');
-                return !!u && SETTINGS_ADMIN_IDS.includes(u.id);
-            } catch(e) { return false; }
-        }
-
-        function openStats() {
-            if (!_statsIsAdmin()) return;
-            const ov = document.getElementById('statsOverlay');
-            if (!ov || STORE.popupOpen) return;
-            STORE.popupOpen = true;
-            ov.setAttribute('aria-hidden', 'false');
-            ov.classList.add('is-open');
-            document.body.style.overflow = 'hidden';
-            _statsRefreshAll();
-            STORE.timers.push(setInterval(_statsRefreshCounters, 5000));
-            STORE.timers.push(setInterval(_statsRefreshAggregates, 5000));
-            STORE.timers.push(setInterval(_statsRefreshDaily, 15000));
-            STORE.timers.push(setInterval(_statsRefreshRanking, 15000));
-            STORE.timers.push(setInterval(_statsRefreshDiscordProfiles, 60000));
-            STORE.timers.push(setInterval(() => { if (STORE.popupOpen && _statsVisitorsOpen()) _statsRefreshVisitors(); }, 10000));
-            STORE.timers.push(setInterval(_statsRenderOnline, 30000));
-        }
-        window.openStats = openStats;
-
-        function _statsRefreshAll() {
-            _statsRefreshCounters();
-            _statsRefreshAggregates();
-            _statsRefreshDaily();
-            _statsRefreshRanking();
-            _statsRefreshVisitors();
-            _statsRefreshDiscordProfiles();
-            _statsRenderOnline();
-        }
-        window.statsRefreshNow = _statsRefreshAll;
-
-        window.showStatsSection = function(name, button) {
-            document.querySelectorAll('#statsOverlay .stats-section').forEach(section => { section.hidden = section.id !== 'stats' + name[0].toUpperCase() + name.slice(1); });
-            document.querySelectorAll('#statsOverlay .stats-nav [role="tab"]').forEach(tab => tab.setAttribute('aria-selected', tab === button ? 'true' : 'false'));
-        };
-
-        function closeStats(e) {
-            const ov = document.getElementById('statsOverlay');
-            if (!ov) return;
-            if (e && e.target !== ov) return;
-            STORE.popupOpen = false;
-            ov.setAttribute('aria-hidden', 'true');
-            ov.classList.remove('is-open');
-            document.body.style.overflow = '';
-            STORE.timers.forEach(t => clearInterval(t));
-            STORE.timers = [];
-        }
-        window.closeStats = closeStats;
-
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(null); });
-
-        /* ─── Compteurs ───────────────────────────────────────── */
-        function _statsRefreshCounters() {
-            Promise.all([
-                FB_DB.ref('site_stats/pageviews').once('value'),
-                FB_DB.ref('site_stats/bulletin_views').once('value')
-            ]).then(([pageviewsSnap, bulletinViewsSnap]) => {
-                const bv = bulletinViewsSnap.val() || {};
-                const bulletins = Object.keys(bv).reduce((s, k) => s + (bv[k] || 0), 0);
-                STORE.counters = {
-                    visitors_today: STORE.counters.visitors_today || 0,
-                    pageviews:      pageviewsSnap.val() || 0,
-                    bulletins:      bulletins        || 0
-                };
-                if (STORE.popupOpen) _statsRenderCounters();
-            }).catch(() => {});
-        }
-
-        /* ─── Agrégation commentaires / likes ────────────────── */
-        function _statsRefreshAggregates() {
-            const refs = [FB_DB.ref('comments'), FB_DB.ref('card_comments'), FB_DB.ref('update_comments')];
-            let pending = refs.length, comments = 0, likes = 0, done = false;
-            const finish = () => {
-                if (done) return;
-                done = true;
-                STORE.aggComments = comments;
-                STORE.aggLikes = likes;
-                if (STORE.popupOpen) _statsRenderAggregates();
-            };
-            const walkComment = c => {
-                if (!c || typeof c !== 'object') return;
-                comments += 1;
-                if (c.likes) likes += c.likes;
-                const reps = Array.isArray(c.replies) ? c.replies : (c.replies ? Object.values(c.replies) : []);
-                reps.forEach(r => { if (r && r.likes) likes += r.likes; });
-            };
-            const onVal = snap => {
-                const val = snap.val();
-                if (val) {
-                    if (Array.isArray(val)) { val.forEach(walkComment); }
-                    else if (typeof val === 'object') {
-                        Object.keys(val).forEach(k => {
-                            const v = val[k];
-                            if (Array.isArray(v)) v.forEach(walkComment);
-                            else walkComment(v);
-                        });
-                    }
-                }
-                if (--pending <= 0) finish();
-            };
-            refs.forEach(r => r.once('value', onVal, onVal));
-            setTimeout(finish, 4000);
-        }
-
-        /* ─── Journal quotidien ───────────────────────────────── */
-        function _statsRefreshDaily() {
-            const keys = Array.from({ length: 7 }, (_, i) => _statsDateKey(6 - i));
-            Promise.all([
-                Promise.all(keys.map(key => FB_DB.ref('site_stats/visitors_log/' + key).once('value'))),
-                FB_DB.ref('site_stats/visitors_daily').once('value')
-            ]).then(([snaps, legacySnap]) => {
-                const legacy = legacySnap.val() || {};
-                STORE.daily = {};
-                snaps.forEach((snap, i) => { STORE.daily[keys[i]] = snap.numChildren() || legacy[keys[i]] || 0; });
-                STORE.counters.visitors_today = STORE.daily[_statsNowKey()] || 0;
-                if (STORE.popupOpen) _statsRenderDaily();
-                if (STORE.popupOpen) _statsRenderCounters();
-            }).catch(() => {});
-        }
-
-        /* ─── Liste des visiteurs du jour ──────────────────────── */
-        function _statsVisitorsOpen() {
-            const box = document.getElementById('statsVisitors');
-            return !!box && box.style.display !== 'none';
-        }
-        function _statsTime(t) {
-            if (!t) return '';
-            return new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        }
-        function toggleStatsVisitors(e) {
-            if (e) e.stopPropagation();
-            const box = document.getElementById('statsVisitors');
-            if (!box) return;
-            const open = box.style.display === 'none';
-            box.style.display = open ? 'block' : 'none';
-            if (open) _statsRefreshVisitors();
-        }
-        window.toggleStatsVisitors = toggleStatsVisitors;
-
-        function _statsRefreshVisitors() {
-            const listEl = document.getElementById('statsVisitorsList');
-            if (!listEl) return;
-            FB_DB.ref('site_stats/visitors_log/' + _statsNowKey()).once('value', snap => {
-                const raw = snap.val() || {};
-                const list = Object.values(raw);
-                const countEl = document.getElementById('statsVisitorsCount');
-                if (countEl) countEl.textContent = list.length;
-                list.sort((a, b) => (b.t || 0) - (a.t || 0));
-                listEl.innerHTML = list.length
-                    ? list.map(v => {
-                        const av = v.a
-                            ? `<img class="stats-visitor-avatar" src="${_statsEsc(v.a)}" alt="" onerror="this.remove()">`
-                            : `<span class="stats-visitor-avatar stats-visitor-avatar--empty">${_statsEsc((v.u || '?').charAt(0).toUpperCase())}</span>`;
-                        return `<div class="stats-visitor-item">${av}<span class="stats-visitor-name">${_statsEsc(v.u || 'invité')}</span><span class="stats-visitor-time">${_statsEsc(_statsTime(v.t))}</span></div>`;
-                    }).join('')
-                    : '<div class="stats-visitors-empty">Aucun visiteur enregistré aujourd&#39;hui</div>';
-            });
-        }
-
-        function _statsRefreshDiscordProfiles() {
-            if (window.BloxDiscordStats) window.BloxDiscordStats.load().catch(() => {});
-        }
-
-        /* ─── Classement des bulletins ─────────────────────────── */
-        function _statsRefreshRanking() {
-            const listEl = document.getElementById('statsRanking');
-            if (!listEl) return;
-            FB_DB.ref('site_stats/bulletin_views').once('value', snap => {
-                const raw = snap.val() || {};
-                const items = Object.keys(raw)
-                    .map(k => ({ num: k, n: raw[k] || 0 }))
-                    .filter(x => x.n > 0)
-                    .sort((a, b) => b.n - a.n)
-                    .slice(0, 10);
-                listEl.innerHTML = items.length
-                    ? items.map((x, i) => `
-                        <div class="stats-ranking-item">
-                            <span class="stats-ranking-pos ${i < 3 ? 'stats-ranking-pos--top' : ''}">${i + 1}</span>
-                            <span class="stats-ranking-name">Bulletin #${_statsEsc(x.num)}</span>
-                            <span class="stats-ranking-count">${x.n.toLocaleString('fr-FR')} vue${x.n > 1 ? 's' : ''}</span>
-                        </div>`).join('')
-                    : '<div class="stats-ranking-empty">Aucune visite de bulletin enregistrée</div>';
-            });
-        }
-
-        /* ─── Rendu ───────────────────────────────────────────── */
-        function _statsRenderOnline() {
-            const countEl = document.getElementById('statsOnlineCount');
-            const labelEl = document.getElementById('statsOnlineLabel');
-            const usersEl = document.getElementById('statsOnlineUsers');
-            if (!countEl || !usersEl) return;
-            const cutoff = Date.now() - STALE_MS;
-            STORE.online = STORE.online.filter(p => p && (p.t || 0) > cutoff);
-            const n = STORE.online.length;
-            countEl.textContent = n;
-            if (labelEl) labelEl.textContent = n <= 1 ? 'personne sur le site' : 'personnes sur le site';
-            const chips = STORE.online.slice(0, 24).map(p => {
-                const av = p.a
-                    ? `<img class="stats-user-avatar" src="${_statsEsc(p.a)}" alt="" onerror="this.remove()">`
-                    : `<span class="stats-user-avatar stats-user-avatar--empty">${_statsEsc((p.u || '?').charAt(0).toUpperCase())}</span>`;
-                return `<span class="stats-user-chip" title="${_statsEsc(p.p || '')}">${av}<span class="stats-user-name">${_statsEsc(p.u || 'invité')}</span></span>`;
-            });
-            usersEl.innerHTML = chips.length ? chips.join('') : '<span class="stats-online-empty">Aucun visiteur connecté…</span>';
-        }
-
-        function _statsRenderCounters() {
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v == null ? '—' : v.toLocaleString('fr-FR'); };
-            set('statsVisitorsToday', STORE.counters.visitors_today);
-            set('statsPageviews', STORE.counters.pageviews);
-            set('statsBulletins', STORE.counters.bulletins);
-        }
-
-        function _statsRenderAggregates() {
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v == null ? '—' : v.toLocaleString('fr-FR'); };
-            set('statsComments', STORE.aggComments);
-            set('statsLikes', STORE.aggLikes);
-        }
-
-        function _statsRenderDaily() {
-            const wrap = document.getElementById('statsDaily');
-            if (!wrap) return;
-            const days = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const key = d.toISOString().slice(0,10);
-                days.push({ key, v: STORE.daily[key] || 0, label: i === 0 ? "auj." : key.slice(5) });
-            }
-            const max = Math.max(1, ...days.map(x => x.v));
-            wrap.innerHTML = days.map(x => `
-                <div class="stats-daily-bar" title="${x.key}">
-                    <div class="stats-daily-bar-val">${x.v}</div>
-                    <div class="stats-daily-bar-fill" style="height:${Math.round((x.v / max) * 100)}%"></div>
-                    <div class="stats-daily-bar-day">${x.label}</div>
-                </div>`).join('');
-        }
-    })();
-    </script>
+    <script src="shared/page-scripts/home/site-tools.js"></script>
 
     <script src="./shared/site-experience.js?v=20261202-push2"></script>
-    <script>
-        window.BLOX_LAST_BULLETIN = (function () {
-            try {
-                let max = 25;
-                if (typeof bulletins !== 'undefined' && Array.isArray(bulletins)) {
-                    bulletins.forEach(function (b) {
-                        const n = parseInt(b.num, 10);
-                        if (n > max) max = n;
-                    });
-                }
-                return max;
-            } catch (e) { return 25; }
-        })();
-    </script>
+    <script src="shared/page-scripts/home/latest-bulletin.js"></script>
     <script src="./shared/bulletin-creator.js?v=20261202-delete-push"></script>
     <script src="shared/language-switcher.js" defer></script>
+    <script src="shared/page-scripts/inline-actions.js"></script>
 </body>
 </html>
