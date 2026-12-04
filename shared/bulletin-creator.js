@@ -865,6 +865,7 @@ ${body}
     <script src="../shared/bulletin-engagement.js"></script>
     <script src="../shared/bulletin-editor.js?v=20261025-resize-4"></script>
     <script src="../shared/site-stats.js"></script>
+    <script src="../shared/language-switcher.js" defer></script>
 </body>
 </html>`;
     }

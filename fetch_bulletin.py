@@ -184,6 +184,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <script src="../astuces/astuces.js"></script>
     <script src="../shared/bulletin-engagement.js"></script>
     <script src="../shared/bulletin-editor.js"></script>
+    <script src="../shared/language-switcher.js" defer></script>
 </body>
 </html>"""
 

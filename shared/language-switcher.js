@@ -1,0 +1,106 @@
+(function () {
+    'use strict';
+
+    var path = window.location.pathname;
+    var isPt = /\.pt-br\.html$/i.test(path);
+    var isHtml = /\.html?$/i.test(path);
+    if (!isHtml) return;
+
+    var frPath = isPt ? path.replace(/\.pt-br\.html$/i, '.html') : path;
+    var ptPath = isPt ? path : path.replace(/\.html?$/i, '.pt-br.html');
+    var suffix = window.location.search + window.location.hash;
+
+    var CSS = [
+        '#ptbr-lang-switch{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(10,10,18,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);font:600 12px/1 Inter,system-ui,-apple-system,sans-serif}',
+        '#ptbr-lang-switch a{display:block;padding:7px 10px;border-radius:999px;color:#c9cbe0;text-decoration:none;transition:background .15s,color .15s}',
+        '#ptbr-lang-switch a:hover{color:#fff}',
+        '#ptbr-lang-switch a.is-active{background:#fff;color:#111}',
+        '#ptbr-lang-switch a.is-active:hover{color:#111}',
+        '#ptbr-translation-notice{position:fixed;left:14px;bottom:14px;z-index:2147483000;max-width:min(360px,calc(100vw - 28px));padding:10px 34px 10px 12px;border-radius:12px;background:rgba(10,10,18,.94);border:1px solid rgba(255,255,255,.18);color:#fff;font:500 12px/1.45 Inter,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px)}',
+        '#ptbr-translation-notice a{color:#9bbcff}',
+        '#ptbr-translation-notice button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:16px;line-height:1;cursor:pointer}',
+        '#ptbr-translation-notice button:hover{background:rgba(255,255,255,.12)}',
+        '@media(max-width:560px){#ptbr-translation-notice{bottom:64px}}'
+    ].join('');
+
+    function makeLink(label, href, active) {
+        var a = document.createElement('a');
+        a.href = href + suffix;
+        a.textContent = label;
+        if (active) {
+            a.className = 'is-active';
+            a.setAttribute('aria-current', 'true');
+        }
+        a.setAttribute('hreflang', label === 'FR' ? 'fr' : 'pt-BR');
+        a.title = label === 'FR' ? 'Lire en français' : 'Ler em português';
+        return a;
+    }
+
+    function addNotice() {
+        try {
+            if (window.localStorage.getItem('ptbr-auto-notice-dismissed-v1') === '1') return;
+        } catch (_) {}
+        if (document.getElementById('ptbr-translation-notice')) return;
+
+        var box = document.createElement('div');
+        box.id = 'ptbr-translation-notice';
+        box.setAttribute('role', 'status');
+
+        var text = document.createElement('span');
+        text.innerHTML = '<strong>Tradução automática</strong> — pode conter erros. ';
+
+        var link = document.createElement('a');
+        link.href = 'https://discord.gg/a6S6eugPn';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Sinalizar erro';
+
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Fechar aviso');
+        close.textContent = '\u00d7';
+        close.addEventListener('click', function () {
+            box.remove();
+            try { window.localStorage.setItem('ptbr-auto-notice-dismissed-v1', '1'); } catch (_) {}
+        });
+
+        box.appendChild(text);
+        box.appendChild(link);
+        box.appendChild(close);
+        document.body.appendChild(box);
+    }
+
+    function mount(ptExists) {
+        if (!document.body || document.getElementById('ptbr-lang-switch')) return;
+
+        var style = document.createElement('style');
+        style.id = 'ptbr-lang-switch-style';
+        style.textContent = CSS;
+        document.head.appendChild(style);
+
+        var nav = document.createElement('nav');
+        nav.id = 'ptbr-lang-switch';
+        nav.setAttribute('aria-label', 'Idioma / Langue');
+        nav.appendChild(makeLink('FR', frPath, !isPt));
+        if (isPt || ptExists) nav.appendChild(makeLink('PT-BR', ptPath, isPt));
+        document.body.appendChild(nav);
+
+        if (isPt) addNotice();
+    }
+
+    function start() {
+        if (isPt) {
+            mount(true);
+            return;
+        }
+        fetch(ptPath, { method: 'HEAD', cache: 'no-store' })
+            .then(function (response) { if (response.ok) mount(true); })
+            .catch(function () {});
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, { once: true });
+    } else {
+        start();
+    }
+})();

@@ -1,0 +1,12 @@
+{
+  "site_base": "https://bloxnewsfr.github.io/BloxNews-FR/",
+  "source_lang": "FR",
+  "target_lang": "PT-BR",
+  "suffix": ".pt-br",
+  "glossary_name": "blox-fruits-fr-ptbr",
+  "report_url": "https://discord.gg/a6S6eugPn",
+  "exclude": [
+    "404.html",
+    "neo_bulletin copy.html"
+  ]
+}
