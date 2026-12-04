@@ -1243,12 +1243,12 @@ ${body}
 
     function mdBar(targetId) {
         return `<div class="bcx-mdbar">
-            <button type="button" data-blox-click-handler="7dad24ddb6ca50fa">Gras</button>
-            <button type="button" data-blox-click-handler="d71754f281de92aa">Ital</button>
-            <button type="button" data-blox-click-handler="d1d6c8d6bbab3552">Soul</button>
-            <button type="button" data-blox-click-handler="bf271a86bc777656">Barré</button>
-            <button type="button" data-blox-click-handler="d7c3f78f2dacbfa1">Surligner</button>
-            <button type="button" data-blox-click-handler="b991c4c53e60c6c6">Couleur</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="**">Gras</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="*">Ital</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="__">Soul</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="~~">Barré</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="hl">Surligner</button>
+            <button type="button" data-blox-click-handler="bc-format" data-blox-target-id="${targetId}" data-blox-format="color">Couleur</button>
         </div>`;
     }
 
@@ -1438,7 +1438,7 @@ ${body}
 <div class="bcx-section bcx-article" data-i="${i}" style="background:rgba(120,140,255,0.04)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h3 style="margin:0">Article ${i + 1}</h3>
-        <button type="button" class="bcx-btn bcx-btn--danger" style="padding:6px 12px;font-size:12px" data-blox-click-handler="4908bbedba33b47e">Retirer</button>
+        <button type="button" class="bcx-btn bcx-btn--danger" style="padding:6px 12px;font-size:12px" data-blox-click-handler="bc-remove-article" data-blox-article-index="${i}">Retirer</button>
     </div>
     <div class="bcx-grid">
         <div class="bcx-field">
