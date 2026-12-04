@@ -221,10 +221,6 @@ actions["click:48f0c3e1a15e818b"]=function(event){
 var result=(function(event){
   closeSearch()
 }).call(this,event);if(result===false)event.preventDefault();};
-actions["click:4908bbedba33b47e"]=function(event){
-var result=(function(event){
-  "BulletinCreator.removeArticle(${i})"
-}).call(this,event);if(result===false)event.preventDefault();};
 actions["click:49d722c16c223b64"]=function(event){
 var result=(function(event){
   "openSearch()"
@@ -344,10 +340,6 @@ var result=(function(event){
 actions["click:7b7023445aa57686"]=function(event){
 var result=(function(event){
   _settingsOpenEditMode()
-}).call(this,event);if(result===false)event.preventDefault();};
-actions["click:7dad24ddb6ca50fa"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','**')"
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:7db2b1d2cbb53801"]=function(event){
 var result=(function(event){
@@ -509,10 +501,6 @@ actions["click:b8db97c425be8fb5"]=function(event){
 var result=(function(event){
   closeDeleteModal()
 }).call(this,event);if(result===false)event.preventDefault();};
-actions["click:b991c4c53e60c6c6"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','color')"
-}).call(this,event);if(result===false)event.preventDefault();};
 actions["click:ba625cdc08cf0c71"]=function(event){
 var result=(function(event){
   return slideTo('./index.html',event)
@@ -540,10 +528,6 @@ var result=(function(event){
 actions["click:bd3ae162612b3941"]=function(event){
 var result=(function(event){
   _dcmSetFilter('msg')
-}).call(this,event);if(result===false)event.preventDefault();};
-actions["click:bf271a86bc777656"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','~~')"
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:c4c8b82002d77651"]=function(event){
 var result=(function(event){
@@ -597,10 +581,6 @@ actions["click:d165130ddbd130ba"]=function(event){
 var result=(function(event){
   closeUpdateModal(null)
 }).call(this,event);if(result===false)event.preventDefault();};
-actions["click:d1d6c8d6bbab3552"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','__')"
-}).call(this,event);if(result===false)event.preventDefault();};
 actions["click:d40eebe6d6f067a3"]=function(event){
 var result=(function(event){
   _dcmSetFilter('groupe')
@@ -617,17 +597,9 @@ actions["click:d56d93a1eb968cf1"]=function(event){
 var result=(function(event){
   loadMoreCardComments()
 }).call(this,event);if(result===false)event.preventDefault();};
-actions["click:d71754f281de92aa"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','*')"
-}).call(this,event);if(result===false)event.preventDefault();};
 actions["click:d79230497e4789e1"]=function(event){
 var result=(function(event){
   _settingsToggleTheme()
-}).call(this,event);if(result===false)event.preventDefault();};
-actions["click:d7c3f78f2dacbfa1"]=function(event){
-var result=(function(event){
-  "_bcMd('${targetId}','hl')"
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:d7f8508c0d16647a"]=function(event){
 var result=(function(event){
