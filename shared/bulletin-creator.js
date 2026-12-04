@@ -492,7 +492,7 @@
     <meta property="og:url" content="https://bloxnewsfr.github.io/BloxNews-FR/${n}/bulletin-${n}.html">
     <meta property="og:locale" content="fr_FR">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="../shared/bf_logo.png" type="image/png">
+    <link rel="icon" type="image/png" sizes="512x512" href="../shared/bf_logo.png?v=2">
     <link href="https://fonts.googleapis.com/css2?family=${fonts}&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
     <link rel="stylesheet" href="./bulletin-${n}.css">
