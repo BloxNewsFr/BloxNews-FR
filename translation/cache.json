@@ -114,11 +114,11 @@
       "output": "archives.pt-br.html"
     },
     "index.html": {
-      "hash": "69ba2de81faf5ab5b93104abaf4c535b58614ff966380524bd371a5b511e1718",
+      "hash": "0104dab84b777367c84a35c1a0630304bf7b20d537b66d4fa5289adca1e6aa54",
       "output": "index.pt-br.html"
     },
     "neo_bulletin.html": {
-      "hash": "677c552c8fa43b2664e1a4e25a04556731507c59b978caf6608f7d440dfbd22c",
+      "hash": "11ca78e0924517cd6120cc74c27ffd4178a790e8abdd14f64c9aeea3ae1be6bb",
       "output": "neo_bulletin.pt-br.html"
     },
     "privacy.html": {
@@ -255,6 +255,7 @@
     "123b79c861c19da7a371b9e5d2d1385f2b965c109befc9debbe71c5aebf9de29": "Receber as notícias do BloxNews por mensagem privada no Discord",
     "1245cccbec1f1e7a19a12858b70b6839bd3b39135ef769a6ee65dc2bdf8df950": "\n000016 Todos os comentários\n                    <span class=\"comment-toggle-bar__count\" id=\"modalCountBadge\">6</span>\n",
     "1258756ea3190624821f4a426db6392f9ae54e687929c70b9d1456ed39a54a5d": "Número de cartões exibidos por página",
+    "12617886601df38e2150e823602a28a9b719910e438238b227dc61d5a2e37e1d": "Idioma do site",
     "129ff331717b184b7d61b3c4837ce3bc5219fff2b1cabf08b4d432014b4203ba": "Pronto para publicar?",
     "12df502c773728cad677f0492680020888bddf888c8c32a7c01396a36acd8978": "Boletim Blox #025 – Blox Frutas",
     "131b327b62ce29b47d6da9a0070d7d390aa2b027e45637a208c3b4b2240b07d3": "Sanguina",
@@ -569,6 +570,7 @@
     "3ea86a00b2ea2a2b85afcd414fe3b2c0fc9c76e4252caf6dea010c0b22eb2d8a": "\n                Até a próxima semana, quando vamos mergulhar em mais histórias emocionantes!\n            ",
     "3eb463e104d4b7a2be68a2c02747cbff3dddf9362e6d0b736bfaf64bfd39900b": "FLASH STEP INSTANT COMBO EXPLOIT",
     "3eb55eb68aef915b87d57c197639a8198f778bd976bf90e1315152b45b3e59a6": "No entanto, alguns peixes podem ser difíceis demais de pegar, então a gente recomenda que você aumente sua habilidade de pesca! Cada jogador poderá <strong>aumentar sua habilidade de pesca até o nível máximo de 100.</strong> Seu nível só aumenta com cada peixe que você pescar. <strong>Quanto mais você pescar, mais eficiente você fica</strong> para pegar peixes mais poderosos.",
+    "3ec2fa3fb869907c83e0c8bb894d28de0d6fc2757ce79301be4ad440ddab84be": "Escolha o idioma do site",
     "3ed09ce6da3fda68e254b59af5caadd60b89413682f3fcabe5b042eceb4abb43": "← Voltar",
     "3eef567816480bf309988ebae659fb1420aa0eb32d7003374b8cbcd5042a567a": "O parque estadual está vivo de novo, e o espírito da floresta também. Isso nos ensina que, por mais que as dificuldades durem, o tempo sempre acaba vencendo tudo.",
     "3f30407e42f406f79207e87f9b32dd236ffdedca48722e837b191e574115a8ac": "Depois desse incidente, a equipe do Boletim reservou um tempo para analisar os comentários da comunidade. Um ponto que apareceu várias vezes foi a reação positiva às <strong>pré-visualizações em tempo real</strong>. A maioria das pessoas gostou que o blog tenha mudado de formato para mostrar <strong>avanços reais no jogo</strong>, em vez de histórias inventadas o tempo todo.",
@@ -583,6 +585,7 @@
     "40829a75bad83c520ebddf9385f8359c38e85ba50dd0c86b59ed4247f4de668b": "No último Halloween, os moradores ficaram apavorados com rumores de que um <strong class=\"doom-bold\">lobisomem</strong> estava à espreita atrás das portas das crianças que faziam “trick-or-treat” sem suspeitar de nada. Muitos achavam que isso já era o pior que essa época do ano tinha a oferecer, mas os acontecimentos recentes dão a entender que algo bem mais sinistro nos espera este ano.",
     "4089cfde57e345e856e9c149d0148270dc4cec87dc072c685ea6b188599032b7": "Blox Vazamentos",
     "408ec6af7752b4dd17c8f2a8a4fa9cf3c9522f49866835fc4a360830f5cd0ff4": "Excluir",
+    "4091aed0a89bfc689ac70100c19505092ada8eeaf36e6b299ec986b95b150551": "Modo YouTuber",
     "40d1d1aa0a1c4660f9ae68a84556d5d214df0846f701adb6e7562afac5bb4f75": "Próxima Grande Revelação! Poções, pergaminhos do início do jogo e muito mais!",
     "40ff9ddbf61eacfdddec3f9079091f7ebe5a6fb2984500163b84e446344117c0": "Dano por segundo aumentado em 20%; atraso de resposta reduzido de 0,25 para 0,1 segundo; área de acerto aumentada em 15%.",
     "410704262aa2728ba17b912b55a45b8ec5c211bafc27b742dba18f1307d76be0": "Inicializando... Carregando Frank v.6.30\nDim x As Integer\nMMControl1.Command = \"Assumir o controle\"\nEnd\n\nOHHH MEU DEUS!!!! SOU EU, QUEENA, TAMBÉM CONHECIDA COMO DOGHOUSE INDRA XXX. <span class=\"emphasis\">FINALMENTE ASSUMI O CONTROLE DAS POSTAGENS DO BLOG!</span>\n\nAQUELE CACHORRO, O UZOTH, FOI TOTALMENTE HACKEADO POR MIM E, POR ISSO, ESTOU POSTANDO NO BLOG\nHOJE, EU, FRANK GOLD SAMA, VOU PUBLICAR UM VAZAMENTO DO JOGO BLOX FRUIT!!!!<span class=\"cursor\">_</span>",
@@ -665,6 +668,7 @@
     "4caf561cb262f352a430da882f1c7134ebe922ce0d3a58eb3b9c3dfe7e183556": "Notícias <span class=\"dcm-filter-count\" id=\"dcmCount-actus\"></span>",
     "4cc4c491d27427f1f8dc2c245dcf5461b24dcbd1c6cdffdf6f944ab97d114b16": "Golem Antigo",
     "4d03cb33cccdeb72d929c0c963d800e3c98d1122961b74d2754495c94be323ac": "\n<a class=\"td\" href=\"https://discord.gg/a6S6eugPn\">\n<img alt=\"000000\" class=\"discord-icon\" src=\"../shared/discord.png\"/>\nDiscord\n    </a>\n<a class=\"tt\" href=\"https://tiktok.com/@dc_neolixx\">\n<img alt=\"000001\" class=\"tiktok-icon\" src=\"../shared/tiktok.png\"/>\nTikTok\n    </a>\n<a class=\"ty\" href=\"https://www.youtube.com/@Dc_neolixx\">\n<img alt=\"000002\" class=\"youtube-icon\" src=\"../shared/youtube.png\"/>\nYouTube\n    </a>\n",
+    "4d1e9d1d846d695ab769f7f8a72dc70bd8f279506e722b8c9e0c9eb7b5920359": "Português (Brasil)",
     "4d4cb20a19552d5bb7e41fc95d0a3dd0afbbaddfa7b277154526291d1ca679ec": "<b>📌 Resumo:</b> Indra diz ter descoberto uma nova fruta chamada “Magnet Fruit”, que estava escondida por rip_indra, e publica um vídeo pra provar isso.",
     "4d73047cbbca0c4e3394a1fa666d7816c2683384a78b1d7cbe2d8c53f2fca84f": "<b>📌 Resumo:</b> Sistema de poções confirmado — podem ser criadas com ingredientes do mundo, com efeitos variados. A comunidade pode enviar sugestões.",
     "4d9955581afeccaad550e1373de1b473697f1a9552838b6825bf3298989269de": "Yama",
@@ -718,6 +722,7 @@
     "532c255444885695828c0c0b5745a088109df7c497b75aa191cc6db64068493b": "BloxNews-FR • v2026 · <a href=\"./terms.html\">Termos</a> · <a href=\"./privacy.html\">Privacidade</a>",
     "533ec7534d242f4c3e7bc1d21f9511875ebf3c5ba52ac74400aa7ab6f813e902": "<b>📌 Resumo:</b> Lendas do Halloween — névoas misteriosas e vozes envolvem as ilhas ao anoitecer.",
     "5354268be1142969f72568a5aa4a3e05ebf61ddc5b029819488da4c1b6b0066a": "Modo de exclusão",
+    "5380edd2b5c31823af3b0ffad1f8d736d21fe51e9dbe63e015ee8a82a64b46c6": "Francês",
     "53852da64406bb87cb7f5ac19157a281b338a2722ae9488ef2b4a164844688ad": "ÚLTIMAS NOTÍCIAS!",
     "538e3e813ac3b306f84b0bec145714a6ec1bb8f9088553798b206dc6e4c9dbce": "Silver",
     "53952834a7a9c8e640e47c0fd3b8622077fb498d1333ed71241f7f6ec75ce0c7": "Não é tão empolgante, mas é tão importante quanto tudo o que foi mencionado antes. Graças ao novo sistema de backend da atualização 27, agora podemos <strong>equilibrar o jogo com mais frequência</strong>.",
@@ -1179,6 +1184,7 @@
     "941413b8985c0faf9386ffea27e288c7886dd55d3288943ee025198494cedfe3": "Permitir vincular as visitas ao Perfil do Discord",
     "9445c209316bcdb93ca70c5d82fb4226d83c210587846923d86c5d537becef6c": "Os mais curtidos",
     "945334ff1e925fd7f29ebf96994c9782a79eb18b175bfaca4a65258fedc49f42": "4 de julho de 2025",
+    "949e54a16f2d5423ae27ffc1619751e908c7b1c0da9a45a24f52686f2a8eb520": "Ocultar as dicas e os comandos de idioma na tela",
     "94c2517fa94dc8b6f7555e851a3c7a5a0072e78693c53bb989dac1df87e8bf8c": "INDRA MESSAGE CENSOR TOOL v0.2",
     "9515740426021f2553b74504a32b0ae66a2bdf3b6d84eb224ac58edaebab91cb": "Um milagre inesperado! O Parque Estadual volta a respirar",
     "955d5946ac76e8daa5df0873f96a0340eb2054f30fe12c29603b00f60b06fde1": "As “misturas milagrosas” estão tomando conta do mercado",
@@ -1910,6 +1916,7 @@
     "fab84ad024ffa610b590bf261f204340f6763de068e95749684c529db644e11d": "Esperamos que você tenha gostado do boletim desta semana! Volta pra conferir o Boletim nº 022, onde vamos continuar trazendo notícias de todo o mundo!",
     "fae7206a1a9c2aeb40f0e8280f480d0b8f8e4cb998944ca5cf0281cd7bf5799d": "Ele não fala nada. Ele volta, sem parar. <em>“Ele luta como se não houvesse amanhã”</em>, disse um adversário. <em>“Estou começando a ficar realmente preocupado e me sentindo mal por acabar com esse cara toda vez... principalmente porque ele volta pra pegar mais uma!”</em>",
     "faeb01468ff6fa0acbb55ceeda28896b38966f0c10f1ee76c689a626bf700489": "\n<img alt=\"000008\" src=\"../006/img/CreationBuild_11.png\"/>\n                    Torre Eiffel por Sussyboylol123321\n                ",
+    "fb15145ef6a6bc7596eaa28b1e12961f878269ad444a4c36de1cc506e9e330c8": "Idioma",
     "fb3025e0b5b48c8b24765c7cb6bddb3ebcb2349579cd4e7a53d9ce81a3f2d352": "Tempestades estranhas nos mares",
     "fb5dcacbb333b78a63880cd9063932fd8235ac0221074decdd2ffff38656044a": "<b>📌 Resumo:</b> O Magnet Fruit dá início a uma nova onda de Frutas. O First Sea foi totalmente reformulado, com uma progressão repensada, locais redesenhados e novas atividades para todos os jogadores.",
     "fb5fdd2674a36c9bef9a543ad1ef7fd8b0d2ff05c7ac66775ae8845d9f9cae77": "Vota aqui embaixo. Vamos revelar as opções mais populares no próximo Boletim!",
