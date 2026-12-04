@@ -1154,6 +1154,7 @@ export default {
       const allowedOrigins = new Set([
         'https://bloxnewsfr.github.io',
         'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
       ]);
       if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
@@ -1239,6 +1240,7 @@ export default {
       const allowedOrigins = new Set([
         'https://bloxnewsfr.github.io',
         'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
       ]);
       if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
@@ -1304,6 +1306,7 @@ export default {
       const allowedOrigins = new Set([
         'https://bloxnewsfr.github.io',
         'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
       ]);
       if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       const token = input.token;
@@ -1542,6 +1545,7 @@ export default {
       const allowedOrigins = new Set([
         'https://bloxnewsfr.github.io',
         'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
       ]);
       const isLocalDev = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
       if (!allowedOrigins.has(origin) && !isLocalDev) {
