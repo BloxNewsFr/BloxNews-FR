@@ -115,6 +115,9 @@ body.dark-mode .site-header .site-header__icons {
 .global-search-filters input:focus-visible,.global-search-filters select:focus-visible,.global-search-share button:focus-visible { outline:2px solid #aebaff; outline-offset:2px; }
 .global-search-share { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:8px 4px 0; color:#d5dcf2; font:500 11px/1.4 Inter,system-ui,sans-serif; }
 .global-search-share button { min-height:44px; padding:8px 13px; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(255,255,255,.08); color:inherit; font:700 12px/1.3 Inter,system-ui,sans-serif; cursor:pointer; }
+.global-search-share [role="status"] { overflow-wrap:anywhere; }
+.search-stats .search-result-item { display:block; width:100%; min-height:44px; background:transparent; font-family:inherit; cursor:pointer; }
+.search-stats .search-result-item:focus-visible { outline:2px solid #aebaff; outline-offset:2px; }
 
 /* ── Cloche notification ── */
 .site-notification { position:relative; display:inline-flex; align-items:center; }
