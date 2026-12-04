@@ -4,6 +4,8 @@
     let profiles = [];
     let selectedId = '';
     let loading = false;
+    let latestMetrics = {};
+    let profileSort = 'recent';
     let announcementConsent = false;
     let announcementConsentLoaded = false;
 
@@ -103,6 +105,7 @@
     }
 
     function renderMetrics(metrics) {
+        latestMetrics = metrics || {};
         const values = {
             discordStatTodayConnections: metrics.todayConnections,
             discordStatTodayAccounts: metrics.todayAccounts,
@@ -115,13 +118,56 @@
         });
     }
 
+    function showMetricDetail(key, button) {
+        const detail = document.getElementById('discordStatDetail');
+        if (!detail) return;
+        const definitions = {
+            todayConnections: {
+                title: 'Connexions aujourd’hui',
+                text: 'Nombre d’authentifications Discord réussies aujourd’hui. Les événements sont comptés sans afficher le nom associé à chaque connexion.'
+            },
+            todayAccounts: {
+                title: 'Comptes du jour',
+                text: 'Nombre de comptes Discord distincts aujourd’hui. Les identifiants utilisés pour ce total sont protégés; la liste des comptes du jour n’est pas affichée.'
+            },
+            totalConnections: {
+                title: 'Connexions au total',
+                text: 'Total des authentifications réussies depuis le début du comptage. Les profils conservés ci-dessous sont triés selon leur nombre de connexions; ce total peut aussi inclure des profils expirés.'
+            },
+            retainedProfiles: {
+                title: 'Profils conservés',
+                text: 'Profils gardés jusqu’à 180 jours après leur dernière connexion. La liste présente au maximum les 100 profils les plus récents.'
+            }
+        };
+        const metric = definitions[key];
+        if (!metric) return;
+        profileSort = key === 'totalConnections' ? 'connections' : 'recent';
+        renderList();
+        const values = { todayConnections:latestMetrics.todayConnections, todayAccounts:latestMetrics.todayAccounts, totalConnections:latestMetrics.totalConnections, retainedProfiles:latestMetrics.retainedProfiles };
+        const value = Number(values[key] || 0).toLocaleString('fr-FR');
+        detail.innerHTML = `<div><strong>${esc(metric.title)} : ${esc(value)}</strong><p>${esc(metric.text)}</p>${key === 'totalConnections' || key === 'retainedProfiles' ? '<button type="button" class="discord-stats-detail-link" id="discordStatsDetailProfiles">Voir les profils conservés</button>' : ''}</div>`;
+        detail.hidden = false;
+        document.querySelectorAll('[data-discord-stat]').forEach(card => {
+            const active = card === button;
+            card.setAttribute('aria-expanded', String(active));
+            card.classList.toggle('is-selected', active);
+        });
+        document.getElementById('discordStatsDetailProfiles')?.addEventListener('click', () => {
+            document.getElementById('discordStatsProfileList')?.scrollIntoView({ behavior:'smooth', block:'center' });
+            document.getElementById('discordStatsSearch')?.focus({ preventScroll:true });
+        });
+    }
+
     function renderList() {
         const list = document.getElementById('discordStatsProfileList');
         const count = document.getElementById('discordStatsListCount');
         const search = document.getElementById('discordStatsSearch');
         if (!list) return;
         const query = String(search && search.value || '').trim().toLocaleLowerCase('fr-FR');
-        const visible = profiles.filter(profile => `${profile.username} ${profile.id}`.toLocaleLowerCase('fr-FR').includes(query));
+        const ordered = [...profiles].sort((a, b) => profileSort === 'connections'
+            ? Number(b.connections || 0) - Number(a.connections || 0) || Number(b.lastConnection || 0) - Number(a.lastConnection || 0)
+            : Number(b.lastConnection || 0) - Number(a.lastConnection || 0));
+        const visible = ordered.filter(profile => `${profile.username} ${profile.id}`.toLocaleLowerCase('fr-FR').includes(query));
         if (count) count.textContent = `${profiles.length.toLocaleString('fr-FR')} profil${profiles.length === 1 ? ' récent' : 's récents'}${profiles.length >= 100 ? ' · 100 max.' : ''}`;
         if (!visible.length) {
             list.innerHTML = `<div class="discord-stats-empty">${profiles.length ? 'Aucun profil correspondant.' : 'Aucun profil Discord conservé pour le moment.'}</div>`;
@@ -132,7 +178,7 @@
                 ? `<img src="${esc(profile.avatar)}" alt="" loading="lazy" onerror="this.remove()">`
                 : `<span class="discord-stats-avatar-empty">${initials(profile.username)}</span>`;
             return `<button type="button" class="discord-stats-profile-option${profile.id === selectedId ? ' is-selected' : ''}" data-profile-id="${esc(profile.id)}">
-                ${avatar}<span class="discord-stats-profile-option-text"><strong>${esc(profile.username)}</strong><small>Dernière connexion : ${esc(dateTime(profile.lastConnection))}</small></span>
+                ${avatar}<span class="discord-stats-profile-option-text"><strong>${esc(profile.username)}</strong><small>Dernière connexion : ${esc(dateTime(profile.lastConnection))} · ${Number(profile.connections || 0).toLocaleString('fr-FR')} connexion${Number(profile.connections || 0) === 1 ? '' : 's'}</small></span>
             </button>`;
         }).join('');
         list.querySelectorAll('[data-profile-id]').forEach(button => button.addEventListener('click', () => {
@@ -195,6 +241,11 @@
     }
 
     function bind() {
+        document.querySelectorAll('[data-discord-stat]').forEach(button => {
+            if (button.dataset.bound) return;
+            button.dataset.bound = 'true';
+            button.addEventListener('click', () => showMetricDetail(button.dataset.discordStat, button));
+        });
         const search = document.getElementById('discordStatsSearch');
         if (search && !search.dataset.bound) {
             search.dataset.bound = 'true';

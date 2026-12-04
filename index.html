@@ -2656,11 +2656,12 @@
                 <h2 class="stats-section-title">Communauté Discord</h2>
                 <div class="discord-stats-dashboard">
                     <div class="discord-stats-metrics">
-                        <article class="discord-stats-metric discord-stats-metric--primary"><span>Connexions aujourd’hui</span><strong id="discordStatTodayConnections">—</strong><small>Authentifications Discord réussies</small></article>
-                        <article class="discord-stats-metric discord-stats-metric--blue"><span>Comptes du jour</span><strong id="discordStatTodayAccounts">—</strong><small>Comptes Discord distincts</small></article>
-                        <article class="discord-stats-metric discord-stats-metric--green"><span>Connexions au total</span><strong id="discordStatTotalConnections">—</strong></article>
-                        <article class="discord-stats-metric discord-stats-metric--orange"><span>Profils conservés</span><strong id="discordStatRetainedProfiles">—</strong><small>180 jours après la dernière connexion</small></article>
+                        <button type="button" class="discord-stats-metric discord-stats-metric--primary" data-discord-stat="todayConnections" aria-controls="discordStatDetail" aria-expanded="false"><span>Connexions aujourd’hui</span><strong id="discordStatTodayConnections">—</strong><small>Authentifications Discord réussies</small></button>
+                        <button type="button" class="discord-stats-metric discord-stats-metric--blue" data-discord-stat="todayAccounts" aria-controls="discordStatDetail" aria-expanded="false"><span>Comptes du jour</span><strong id="discordStatTodayAccounts">—</strong><small>Comptes Discord distincts</small></button>
+                        <button type="button" class="discord-stats-metric discord-stats-metric--green" data-discord-stat="totalConnections" aria-controls="discordStatDetail" aria-expanded="false"><span>Connexions au total</span><strong id="discordStatTotalConnections">—</strong></button>
+                        <button type="button" class="discord-stats-metric discord-stats-metric--orange" data-discord-stat="retainedProfiles" aria-controls="discordStatDetail" aria-expanded="false"><span>Profils conservés</span><strong id="discordStatRetainedProfiles">—</strong><small>180 jours après la dernière connexion</small></button>
                     </div>
+                    <div class="discord-stats-metric-detail" id="discordStatDetail" role="region" aria-live="polite" aria-label="Détail de la statistique" hidden></div>
                     <p class="discord-stats-note">Une connexion correspond à une authentification Discord réussie. Ces chiffres sont indépendants des visites du site. Les visites ne sont associées à un profil qu’après un accord distinct.</p>
                     <div class="discord-stats-profiles">
                         <div class="discord-stats-profiles-list">
