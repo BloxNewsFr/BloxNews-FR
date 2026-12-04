@@ -186,7 +186,7 @@
             const coverImg = isVideoCover
                 ? (videoThumb
                     ? `<img src="${videoThumb}" class="group-card__image" alt="${displayBadge}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover">`
-                    : `<video src="${coverCard.src}" class="group-card__image" preload="metadata" muted playsinline></video>`)
+                    : `<video src="${coverCard.src}" class="group-card__image" preload="none" muted playsinline></video>`)
                 : coverCard.src
                     ? `<img src="${coverCard.src}" class="group-card__image" alt="${displayBadge}" loading="lazy">`
                     : `<div class="group-card__image" style="display:flex;align-items:center;justify-content:center;background:#0d0d18;color:rgba(255,255,255,0.15);font-size:28px">📰</div>`;
@@ -355,7 +355,7 @@
             const thumb = item.type === 'video'
                 ? (videoThumb
                     ? `<img src="${videoThumb}" class="group-drawer__item-img" alt="${item.label}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover">`
-                    : `<video src="${isExternal ? item.src : videoSrc}" preload="metadata" muted playsinline class="group-drawer__item-img"${isExternal ? ' crossorigin="anonymous"' : ''}></video>`)
+                    : `<video src="${isExternal ? item.src : videoSrc}" preload="none" muted playsinline class="group-drawer__item-img"${isExternal ? ' crossorigin="anonymous"' : ''}></video>`)
                 : `<img src="${item.src}" class="group-drawer__item-img" alt="${item.label}" loading="lazy">`;
             const likeId = _drawerLikeId(groupId, item, i);
             const local  = _plLoadLocal();

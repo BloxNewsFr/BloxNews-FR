@@ -769,7 +769,7 @@
         } else {
             // ── Carte STANDARD (leak / image / vidéo) ─────────────────
             const mediaTag  = card.mediaType === 'video'
-                ? `<video src="${e(card.src)}" class="news-card__image" preload="metadata" muted playsinline></video>`
+                ? `<video src="${e(card.src)}" class="news-card__image" preload="none" muted playsinline></video>`
                 : `<img src="${e(card.src)}" class="news-card__image" alt="${e(card.title)}" loading="lazy" decoding="async">`;
             const btnLabel = e(card.btnLabel || "Voir l'image →");
             const btnHtml  = card.mediaType === 'video'
