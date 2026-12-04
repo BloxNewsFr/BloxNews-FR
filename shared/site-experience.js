@@ -114,6 +114,48 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) close(); });
   }
 
+  function initCommentTranslation() {
+    const targetLanguage = /^pt-br$/i.test(document.documentElement.lang || '') ? 'pt-BR' : 'fr';
+    const vocabulary = {
+      fr: new Set(['le','la','les','des','une','un','est','pas','je','tu','vous','pour','avec','dans','mais','cette','ça','merci','beaucoup','comment']),
+      'pt-BR': new Set(['não','você','vocês','uma','um','para','com','muito','também','está','estão','são','isso','essa','esse','obrigado','obrigada','legal']),
+      en: new Set(['the','and','is','are','for','with','this','that','you','not','what','how','but','have','will','hello','thanks','very']),
+    };
+    const detectLanguage = text => {
+      const tokens = text.toLocaleLowerCase().match(/[\p{L}']+/gu) || [];
+      const scores = Object.fromEntries(Object.entries(vocabulary).map(([lang, words]) => [lang, tokens.reduce((score, token) => score + (words.has(token) ? 1 : 0), 0)]));
+      const ranked = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+      return ranked[0][1] >= 2 && ranked[0][1] > ranked[1][1] ? ranked[0][0] : null;
+    };
+    const selector = '.comment-item__text,.comment-reply__text,.bulletin-comment__text';
+    const addTranslationButton = textNode => {
+      const text = textNode.textContent.trim();
+      const detectedLanguage = detectLanguage(text);
+      if (!text || !detectedLanguage || detectedLanguage === targetLanguage || textNode.dataset.translationButtonAdded) return;
+      textNode.dataset.translationButtonAdded = 'true';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'comment-translate-button';
+      button.textContent = targetLanguage === 'pt-BR' ? 'Traduzir' : 'Traduire';
+      button.setAttribute('aria-label', targetLanguage === 'pt-BR' ? 'Traduzir comentário para português' : 'Traduire le commentaire en français');
+      button.addEventListener('click', () => {
+        const currentText = textNode.textContent.trim();
+        if (!currentText) return;
+        const url = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(targetLanguage)}&text=${encodeURIComponent(currentText)}&op=translate`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      textNode.after(button);
+    };
+    const scan = root => {
+      if (root.nodeType === Node.ELEMENT_NODE && root.matches(selector)) addTranslationButton(root);
+      root.querySelectorAll?.(selector).forEach(addTranslationButton);
+    };
+    scan(document.body);
+    new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.ELEMENT_NODE) scan(node);
+    }))).observe(document.body, { childList:true, subtree:true });
+  }
+
   const STORAGE = 'bloxsite_notifications_v1';
   function getState() { try { return JSON.parse(localStorage.getItem(STORAGE) || '{"knownByPage":{},"items":[],"seen":0}'); } catch { return {knownByPage:{},items:[],seen:0}; } }
   function saveState(s) { try { localStorage.setItem(STORAGE, JSON.stringify(s)); } catch {} }
@@ -487,6 +529,7 @@
     initPWA();
     initSearch();
     initBulletinReadingSettings();
+    initCommentTranslation();
     initNotifications();
     setTimeout(() => {
       const widget = document.querySelector('.site-notification');
