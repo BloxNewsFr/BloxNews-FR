@@ -166,6 +166,10 @@
 
   function initCommentTranslation() {
     const targetLanguage = /^pt-br$/i.test(document.documentElement.lang || '') ? 'pt-BR' : 'fr';
+    const relayUrl = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
+    const labels = targetLanguage === 'pt-BR'
+      ? { translate:'Traduzir', hide:'Ocultar tradução', translated:'Tradução DeepL', loading:'Traduzindo…', login:'Entre com o Discord para traduzir.', error:'Não foi possível traduzir agora. Tente novamente.' }
+      : { translate:'Traduire', hide:'Masquer la traduction', translated:'Traduction DeepL', loading:'Traduction…', login:'Connecte-toi avec Discord pour traduire.', error:'Impossible de traduire pour le moment. Réessaie.' };
     const vocabulary = {
       fr: new Set(['le','la','les','des','une','un','est','pas','je','tu','vous','pour','avec','dans','mais','cette','ça','merci','beaucoup','comment']),
       'pt-BR': new Set(['não','você','vocês','uma','um','para','com','muito','também','está','estão','são','isso','essa','esse','obrigado','obrigada','legal']),
@@ -188,11 +192,67 @@
       button.className = 'comment-translate-button';
       button.textContent = targetLanguage === 'pt-BR' ? 'Traduzir' : 'Traduire';
       button.setAttribute('aria-label', targetLanguage === 'pt-BR' ? 'Traduzir comentário para português' : 'Traduire le commentaire en français');
-      button.addEventListener('click', () => {
+      let output = null;
+      let translatedText = '';
+      const ensureOutput = () => {
+        if (output) return output;
+        output = document.createElement('div');
+        output.className = 'comment-translation-output';
+        output.setAttribute('role', 'status');
+        output.setAttribute('aria-live', 'polite');
+        button.after(output);
+        return output;
+      };
+      button.addEventListener('click', async () => {
+        if (translatedText) {
+          output.hidden = !output.hidden;
+          button.textContent = output.hidden ? labels.translate : labels.hide;
+          return;
+        }
         const currentText = textNode.textContent.trim();
         if (!currentText) return;
-        const url = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(targetLanguage)}&text=${encodeURIComponent(currentText)}&op=translate`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+        let session = null;
+        try { session = JSON.parse(localStorage.getItem('bloxbulletin_discord_token') || 'null'); } catch {}
+        const token = typeof session === 'string' ? session : session?.token;
+        if (!token) {
+          const result = ensureOutput();
+          result.textContent = labels.login;
+          result.classList.add('is-error');
+          return;
+        }
+        const result = ensureOutput();
+        result.classList.remove('is-error');
+        result.textContent = labels.loading;
+        button.disabled = true;
+        button.textContent = labels.loading;
+        try {
+          const response = await fetch(relayUrl, {
+            method:'POST', headers:{ 'Content-Type':'application/json' },
+            body:JSON.stringify({ action:'translateComment', text:currentText, targetLanguage, discordAccessToken:token }),
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || typeof payload.translatedText !== 'string' || !payload.translatedText.trim()) {
+            throw new Error(payload.error || labels.error);
+          }
+          translatedText = payload.translatedText;
+          result.classList.remove('is-error');
+          result.textContent = '';
+          const caption = document.createElement('span');
+          caption.className = 'comment-translation-label';
+          caption.textContent = labels.translated;
+          const translated = document.createElement('span');
+          translated.className = 'comment-translation-text';
+          translated.textContent = translatedText;
+          result.append(caption, translated);
+          button.textContent = labels.hide;
+        } catch (error) {
+          result.textContent = error.message || labels.error;
+          result.classList.add('is-error');
+          button.textContent = targetLanguage === 'pt-BR' ? 'Tentar novamente' : 'Réessayer';
+          window.setTimeout(() => { if (button.isConnected && !translatedText) button.textContent = labels.translate; }, 4000);
+        } finally {
+          button.disabled = false;
+        }
       });
       textNode.after(button);
     };
