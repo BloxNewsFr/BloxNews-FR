@@ -46,8 +46,8 @@ jobs:
           SITE_BASE: ${{ vars.SITE_BASE }}
         run: |
           if [ -z "$DEEPL_API_KEY" ]; then
-            echo "::warning title=DeepL::DEEPL_API_KEY absent : traduction PT-BR ignorée. Ajoute le secret dans Settings → Secrets and variables → Actions."
-            exit 0
+            echo "::error title=DeepL::DEEPL_API_KEY absent : traduction PT-BR impossible. Ajoute le secret dans Settings → Secrets and variables → Actions, puis relance ce workflow."
+            exit 1
           fi
           python translation/translate_site.py
 
