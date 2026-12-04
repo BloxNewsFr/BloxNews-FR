@@ -30,6 +30,19 @@ def normalise_base(base: str) -> str:
     return base.rstrip("/") + "/"
 
 
+def site_base_from_env(cfg: dict) -> str:
+    explicit = (os.environ.get("SITE_BASE") or "").strip()
+    if explicit:
+        return normalise_base(explicit)
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    if "/" in repo:
+        owner, name = repo.split("/", 1)
+        if name.lower() == owner.lower() + ".github.io":
+            return "https://%s.github.io/" % owner.lower()
+        return "https://%s.github.io/%s/" % (owner.lower(), name)
+    return normalise_base(cfg["site_base"])
+
+
 def rel_posix(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
@@ -84,7 +97,7 @@ def lastmod_for(rel: str, path: Path) -> str:
 
 
 def build_sitemap(cfg: dict) -> str:
-    base = normalise_base(os.environ.get("SITE_BASE") or cfg["site_base"])
+    base = site_base_from_env(cfg)
     suffix = cfg["suffix"]
 
     entries: List[Tuple[str, str, str, str]] = []  # fr_url, pt_url, lastmod, alternates
@@ -134,7 +147,7 @@ def build_sitemap(cfg: dict) -> str:
 
 
 def build_robots(cfg: dict) -> str:
-    base = normalise_base(os.environ.get("SITE_BASE") or cfg["site_base"])
+    base = site_base_from_env(cfg)
     return "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % base
 
 

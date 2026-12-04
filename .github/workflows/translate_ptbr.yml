@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '**/*.html'
+      - 'translation/**'
+      - 'shared/language-switcher.js'
       - '!**/*.pt-br.html'
   schedule:
     # Filet de sécurité hebdomadaire (lundi 04:00 UTC).
@@ -42,12 +44,31 @@ jobs:
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
           SITE_BASE: ${{ vars.SITE_BASE }}
-        run: python translation/translate_site.py
+        run: |
+          if [ -z "$DEEPL_API_KEY" ]; then
+            echo "::warning title=DeepL::DEEPL_API_KEY absent : traduction PT-BR ignorée. Ajoute le secret dans Settings → Secrets and variables → Actions."
+            exit 0
+          fi
+          python translation/translate_site.py
 
       - name: Générer le sitemap bilingue
         env:
           SITE_BASE: ${{ vars.SITE_BASE }}
         run: python translation/build_sitemap.py
+
+      - name: Sauvegarder le cache après une erreur
+        if: failure()
+        run: |
+          git config user.name  "bulletin-bot"
+          git config user.email "bulletin-bot@users.noreply.github.com"
+          if [ -f translation/cache.json ]; then
+            git add translation/cache.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Cache traduction PT-BR [skip ci]"
+              git pull --rebase --autostash origin main
+              git push
+            fi
+          fi
 
       - name: Publier les traductions
         run: |

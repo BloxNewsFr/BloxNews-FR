@@ -190,8 +190,14 @@
   let messagingScriptsPromise = null;
   let foregroundMessageBound = false;
 
+  const SITE_BASE_PATH = (() => {
+    const src = document.currentScript && document.currentScript.src;
+    if (!src) return '/';
+    try { return new URL('../', src).pathname; } catch (_) { return '/'; }
+  })();
+
   function appBasePath() {
-    return location.pathname.startsWith('/BloxNews-FR/') ? '/BloxNews-FR/' : '/';
+    return SITE_BASE_PATH;
   }
 
   function isIOSDevice() {

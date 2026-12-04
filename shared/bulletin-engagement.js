@@ -4,10 +4,17 @@
     const match = window.location.pathname.match(/\/(\d{3})\//);
     if (!match) return;
     const bulletin = match[1];
+    const IS_PT = document.documentElement.lang === 'pt-BR' || /\.pt-br\.html$/i.test(window.location.pathname);
+    const tr = (fr, pt) => IS_PT ? pt : fr;
+    const pageSuffix = IS_PT ? '.pt-br' : '';
     const root = document.getElementById('bulletinEngagement');
     if (!root) return;
     const discordRedirectUri = 'https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html';
     const pendingPageKey = 'bloxbulletin_oauth_pending_page';
+    const sitePrefix = window.location.pathname.replace(
+        new RegExp(`\\/${bulletin}\\/bulletin-${bulletin}(?:\\.pt-br)?\\.html$`, 'i'),
+        '/'
+    );
 
     // Les pages de bulletin réutilisent l'URL OAuth déjà enregistrée du site,
     // puis neo_bulletin renvoie l'utilisateur à la page d'origine.
@@ -18,7 +25,7 @@
             redirect_uri: discordRedirectUri,
             response_type: 'token',
             scope: 'identify',
-            state: `/BloxNews-FR/${bulletin}/bulletin-${bulletin}.html`
+            state: `${sitePrefix}${bulletin}/bulletin-${bulletin}${pageSuffix}.html`
         });
         window.location.href = 'https://discord.com/api/oauth2/authorize?' + params.toString();
     };
@@ -38,10 +45,10 @@
             link.tabIndex = -1;
         } else {
             const n = String(number).padStart(3, '0');
-            link.href = `../${n}/bulletin-${n}.html`;
+            link.href = `../${n}/bulletin-${n}${pageSuffix}.html`;
         }
         const text = document.createElement('span');
-        text.innerHTML = `<span class="bulletin-pagination__direction">${direction === 'previous' ? 'Bulletin précédent' : 'Bulletin suivant'}</span><span class="bulletin-pagination__title">${number >= 1 && number <= maxBulletin ? `Bulletin #${String(number).padStart(3, '0')}` : 'À venir'}</span>`;
+        text.innerHTML = `<span class="bulletin-pagination__direction">${direction === 'previous' ? tr('Bulletin précédent', 'Boletim anterior') : tr('Bulletin suivant', 'Próximo boletim')}</span><span class="bulletin-pagination__title">${number >= 1 && number <= maxBulletin ? `${tr('Bulletin', 'Boletim')} #${String(number).padStart(3, '0')}` : tr('À venir', 'Em breve')}</span>`;
         const icon = document.createElement('span');
         icon.className = 'bulletin-pagination__arrow';
         icon.textContent = arrow;
@@ -100,13 +107,13 @@
             const box = document.createElement('div');
             box.className = 'bulletin-comments__login';
             const message = document.createElement('p');
-            message.textContent = 'Connecte-toi avec Discord pour participer à la discussion.';
+            message.textContent = tr('Connecte-toi avec Discord pour participer à la discussion.', 'Entre com o Discord para participar da discussão.');
             const button = document.createElement('button');
             button.type = 'button';
-            button.textContent = 'Se connecter avec Discord';
+            button.textContent = tr('Se connecter avec Discord', 'Entrar com o Discord');
             button.addEventListener('click', () => {
                 if (typeof window._discordLogin === 'function') window._discordLogin();
-                else message.textContent = 'La connexion Discord est indisponible sur cette page.';
+                else message.textContent = tr('La connexion Discord est indisponible sur cette page.', 'A conexão com o Discord não está disponível nesta página.');
             });
             box.append(message, button);
             compose.append(box);
@@ -120,33 +127,33 @@
         avatar.src = avatarUrl(user);
         avatar.alt = '';
         const label = document.createElement('span');
-        label.textContent = `Commenter en tant que ${window.BloxProfile?.aliasFor(user) || user.global_name || user.username}`;
+        label.textContent = `${tr('Commenter en tant que', 'Comentar como')} ${window.BloxProfile?.aliasFor(user) || user.global_name || user.username}`;
         userLine.append(avatar, label);
         const textarea = document.createElement('textarea');
         textarea.className = 'bulletin-comments__textarea';
         textarea.maxLength = 600;
-        textarea.placeholder = 'Partage ton avis sur ce bulletin…';
-        textarea.setAttribute('aria-label', 'Votre commentaire');
+        textarea.placeholder = tr('Partage ton avis sur ce bulletin…', 'Compartilhe sua opinião sobre este boletim…');
+        textarea.setAttribute('aria-label', tr('Votre commentaire', 'Seu comentário'));
         const actions = document.createElement('div');
         actions.className = 'bulletin-comments__actions';
         const hint = document.createElement('span');
         hint.className = 'bulletin-comments__hint';
-        hint.textContent = '600 caractères maximum';
+        hint.textContent = tr('600 caractères maximum', 'Máximo de 600 caracteres');
         const submit = document.createElement('button');
         submit.type = 'button';
         submit.className = 'bulletin-comments__button';
-        submit.textContent = 'Publier le commentaire';
+        submit.textContent = tr('Publier le commentaire', 'Publicar comentário');
         submit.addEventListener('click', async () => {
             const text = textarea.value.trim();
             if (!text) return;
             if (!database) {
-                hint.textContent = 'La connexion aux commentaires n’est pas prête. Recharge la page puis réessaie.';
+                hint.textContent = tr('La connexion aux commentaires n’est pas prête. Recharge la page puis réessaie.', 'A conexão com os comentários não está pronta. Recarregue a página e tente novamente.');
                 return;
             }
             submit.disabled = true;
-            submit.textContent = 'Publication…';
+            submit.textContent = tr('Publication…', 'Publicando…');
             const latestUser = currentUser();
-            if (!latestUser) { submit.disabled = false; submit.textContent = 'Publier le commentaire'; renderComposeAgain(); return; }
+            if (!latestUser) { submit.disabled = false; submit.textContent = tr('Publier le commentaire', 'Publicar comentário'); renderComposeAgain(); return; }
             try {
                 const comment = {
                     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
@@ -170,15 +177,15 @@
                 comments.unshift(comment);
                 await ref.set(comments);
                 textarea.value = '';
-                submit.textContent = 'Publié ✓';
-                setTimeout(() => { submit.disabled = false; submit.textContent = 'Publier le commentaire'; }, 1200);
+                submit.textContent = tr('Publié ✓', 'Publicado ✓');
+                setTimeout(() => { submit.disabled = false; submit.textContent = tr('Publier le commentaire', 'Publicar comentário'); }, 1200);
             } catch (error) {
                 console.error('[bulletin comments] Firebase write failed', error);
                 hint.textContent = error && error.code === 'PERMISSION_DENIED'
-                    ? 'Firebase refuse l’écriture des commentaires. Vérifie les règles de la base.'
-                    : 'Échec de connexion à Firebase. Vérifie ta connexion puis réessaie.';
+                    ? tr('Firebase refuse l’écriture des commentaires. Vérifie les règles de la base.', 'O Firebase recusou a gravação dos comentários. Verifique as regras do banco.')
+                    : tr('Échec de connexion à Firebase. Vérifie ta connexion puis réessaie.', 'Falha na conexão com o Firebase. Verifique sua conexão e tente novamente.');
                 submit.disabled = false;
-                submit.textContent = 'Réessayer';
+                submit.textContent = tr('Réessayer', 'Tentar novamente');
             }
         });
         actions.append(hint, submit);
@@ -190,7 +197,7 @@
     }
 
     function dateLabel(timestamp) {
-        return new Date(timestamp || Date.now()).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+        return new Date(timestamp || Date.now()).toLocaleString(IS_PT ? 'pt-BR' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
     }
 
     function userIsModerator(user = currentUser()) {
@@ -264,8 +271,8 @@
         catch (error) {
             console.error('[bulletin comments] Firebase update failed', error);
             setStatus(error && error.code === 'PERMISSION_DENIED'
-                ? 'Firebase refuse cette action. Vérifie les règles de la base.'
-                : 'Impossible d’enregistrer cette action. Réessaie.');
+                ? tr('Firebase refuse cette action. Vérifie les règles de la base.', 'O Firebase recusou esta ação. Verifique as regras do banco.')
+                : tr('Impossible d’enregistrer cette action. Réessaie.', 'Não foi possível salvar esta ação. Tente novamente.'));
         }
     }
 
@@ -275,7 +282,7 @@
         avatar.src = reply.avatar || ''; avatar.alt = ''; avatar.onerror = () => avatar.classList.add('bulletin-comments__avatar--empty');
         const body = document.createElement('div'); body.className = 'bulletin-comment__reply-content';
         const meta = document.createElement('div'); meta.className = 'bulletin-comment__meta';
-        const name = document.createElement('span'); name.className = 'bulletin-comment__name'; name.textContent = window.BloxProfile?.commentName(reply) || reply.username || 'Membre';
+        const name = document.createElement('span'); name.className = 'bulletin-comment__name'; name.textContent = window.BloxProfile?.commentName(reply) || reply.username || tr('Membre', 'Membro');
         const date = document.createElement('time'); date.className = 'bulletin-comment__date';
         date.dateTime = new Date(timestamp(reply) || Date.now()).toISOString(); date.textContent = dateLabel(timestamp(reply));
         meta.append(name, date);
@@ -289,8 +296,8 @@
             reply.likes = Math.max(0, (Number(reply.likes) || 0) + (liked ? -1 : 1)); reply.likedByMe = !liked;
             renderComments({ val: () => commentItems }); await saveAfterChange();
         }, !currentUser()));
-        if (userOwns(reply) || userIsModerator()) actions.append(button('Supprimer', 'bulletin-comment__action bulletin-comment__action--delete', async () => {
-            if (!askDelete('Supprimer cette réponse ?')) return;
+        if (userOwns(reply) || userIsModerator()) actions.append(button(tr('Supprimer', 'Excluir'), 'bulletin-comment__action bulletin-comment__action--delete', async () => {
+            if (!askDelete(tr('Supprimer cette réponse ?', 'Excluir esta resposta?'))) return;
             comment.replies = (comment.replies || []).filter(item => String(item.id) !== String(reply.id));
             await saveAfterChange();
         }));
@@ -304,13 +311,13 @@
         avatar.src = item.avatar || ''; avatar.alt = ''; avatar.onerror = () => avatar.classList.add('bulletin-comments__avatar--empty');
         const content = document.createElement('div'); content.className = 'bulletin-comment__content';
         const meta = document.createElement('div'); meta.className = 'bulletin-comment__meta';
-        const username = document.createElement('span'); username.className = 'bulletin-comment__name'; username.textContent = window.BloxProfile?.commentName(item) || item.username || 'Membre';
+        const username = document.createElement('span'); username.className = 'bulletin-comment__name'; username.textContent = window.BloxProfile?.commentName(item) || item.username || tr('Membre', 'Membro');
         const date = document.createElement('time'); date.className = 'bulletin-comment__date';
         date.dateTime = new Date(timestamp(item) || Date.now()).toISOString(); date.textContent = dateLabel(timestamp(item));
         meta.append(username);
         if (userIsModerator({ username: item.username, discordUsername: item.discordUsername })) { const tag = document.createElement('span'); tag.className = 'bulletin-comment__badge'; tag.textContent = 'ADMIN'; meta.append(tag); }
-        if (item.pinned) { const tag = document.createElement('span'); tag.className = 'bulletin-comment__badge bulletin-comment__badge--pinned'; tag.textContent = 'ÉPINGLÉ'; meta.append(tag); }
-        if (index === 0 && !item.pinned) { const tag = document.createElement('span'); tag.className = 'bulletin-comment__badge bulletin-comment__badge--first'; tag.textContent = 'À LA UNE'; meta.append(tag); }
+        if (item.pinned) { const tag = document.createElement('span'); tag.className = 'bulletin-comment__badge bulletin-comment__badge--pinned'; tag.textContent = tr('ÉPINGLÉ', 'FIXADO'); meta.append(tag); }
+        if (index === 0 && !item.pinned) { const tag = document.createElement('span'); tag.className = 'bulletin-comment__badge bulletin-comment__badge--first'; tag.textContent = tr('À LA UNE', 'EM DESTAQUE'); meta.append(tag); }
         meta.append(date);
         const text = document.createElement('div'); text.className = 'bulletin-comment__text'; text.textContent = item.text;
         content.append(meta, text);
@@ -321,17 +328,17 @@
             localState[id] = !liked; persistLocalState(); item.likes = Math.max(0, (Number(item.likes) || 0) + (liked ? -1 : 1)); item.likedByMe = !liked;
             renderComments({ val: () => commentItems }); await saveAfterChange();
         }, !currentUser()));
-        const replyButton = button('Répondre', 'bulletin-comment__action', () => {
+        const replyButton = button(tr('Répondre', 'Responder'), 'bulletin-comment__action', () => {
             const form = content.querySelector('.bulletin-comment__reply-form');
             if (form) { form.hidden = !form.hidden; form.querySelector('textarea').focus(); }
         }, !currentUser());
-        if (!currentUser()) replyButton.title = 'Connecte-toi pour répondre';
+        if (!currentUser()) replyButton.title = tr('Connecte-toi pour répondre', 'Entre para responder');
         actions.append(replyButton);
-        if (userOwns(item) || userIsModerator()) actions.append(button('Supprimer', 'bulletin-comment__action bulletin-comment__action--delete', async () => {
-            if (!askDelete('Supprimer ce commentaire ?')) return;
+        if (userOwns(item) || userIsModerator()) actions.append(button(tr('Supprimer', 'Excluir'), 'bulletin-comment__action bulletin-comment__action--delete', async () => {
+            if (!askDelete(tr('Supprimer ce commentaire ?', 'Excluir este comentário?'))) return;
             commentItems = commentItems.filter(comment => String(comment.id || comment.key) !== id); await saveAfterChange(); renderComments({ val: () => commentItems });
         }));
-        if (userIsModerator()) actions.append(button(item.pinned ? 'Désépingler' : 'Épingler', 'bulletin-comment__action bulletin-comment__action--admin', async () => {
+        if (userIsModerator()) actions.append(button(item.pinned ? tr('Désépingler', 'Desafixar') : tr('Épingler', 'Fixar'), 'bulletin-comment__action bulletin-comment__action--admin', async () => {
             item.pinned = !item.pinned; await saveAfterChange(); renderComments({ val: () => commentItems });
         }));
 
@@ -343,15 +350,15 @@
             picker.append(button(`${emoji} ${count}`, `bulletin-comment__reaction${selected ? ' is-selected' : ''}`, async () => toggleReaction(item, emoji)));
         });
         const reactionMenu = document.createElement('details'); reactionMenu.className = 'bulletin-comment__reaction-menu';
-        const summary = document.createElement('summary'); summary.textContent = '＋ Réaction'; reactionMenu.append(summary);
+        const summary = document.createElement('summary'); summary.textContent = tr('＋ Réaction', '＋ Reação'); reactionMenu.append(summary);
         const options = document.createElement('div'); options.className = 'bulletin-comment__reaction-options';
         reactionEmojis.forEach(emoji => options.append(button(emoji, 'bulletin-comment__emoji', async () => { await toggleReaction(item, emoji); })));
         reactionMenu.append(options); picker.append(reactionMenu);
         content.append(actions, picker);
 
         const form = document.createElement('form'); form.className = 'bulletin-comment__reply-form'; form.hidden = true;
-        const textarea = document.createElement('textarea'); textarea.maxLength = 600; textarea.rows = 2; textarea.placeholder = 'Écris une réponse…'; textarea.setAttribute('aria-label', 'Votre réponse');
-        const submit = button('Répondre', 'bulletin-comments__button', async () => {
+        const textarea = document.createElement('textarea'); textarea.maxLength = 600; textarea.rows = 2; textarea.placeholder = tr('Écris une réponse…', 'Escreva uma resposta…'); textarea.setAttribute('aria-label', tr('Votre réponse', 'Sua resposta'));
+        const submit = button(tr('Répondre', 'Responder'), 'bulletin-comments__button', async () => {
             const textValue = textarea.value.trim(); const user = currentUser(); if (!textValue || !user) return;
             submit.disabled = true;
             item.replies = item.replies || [];
@@ -398,14 +405,14 @@
         });
         const items = [...commentItems].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) ||
             (sortMode === 'top' ? (Number(b.likes) || 0) - (Number(a.likes) || 0) || timestamp(b) - timestamp(a) : timestamp(b) - timestamp(a)));
-        countNode.textContent = items.length.toLocaleString('fr-FR');
+        countNode.textContent = items.length.toLocaleString(IS_PT ? 'pt-BR' : 'fr-FR');
         const countLabel = countNode.parentElement.lastChild;
-        if (countLabel && countLabel.nodeType === Node.TEXT_NODE) countLabel.data = ` commentaire${items.length > 1 ? 's' : ''}`;
-        if (!items.length) { setStatus('Aucun commentaire pour le moment. Lance la conversation !', 'bulletin-comments__empty'); return; }
+        if (countLabel && countLabel.nodeType === Node.TEXT_NODE) countLabel.data = IS_PT ? ` comentário${items.length > 1 ? 's' : ''}` : ` commentaire${items.length > 1 ? 's' : ''}`;
+        if (!items.length) { setStatus(tr('Aucun commentaire pour le moment. Lance la conversation !', 'Nenhum comentário ainda. Comece a conversa!'), 'bulletin-comments__empty'); return; }
         list.replaceChildren();
         const toolbar = document.createElement('div'); toolbar.className = 'bulletin-comments__toolbar';
-        const sortLabel = document.createElement('span'); sortLabel.textContent = 'Trier par'; toolbar.append(sortLabel);
-        [['top', 'Top'], ['recent', 'Récents']].forEach(([mode, label]) => toolbar.append(button(label, `bulletin-comments__sort${sortMode === mode ? ' is-active' : ''}`, () => { sortMode = mode; window.BloxProfile?.saveCommentSort(mode); renderComments({ val: () => commentItems }); })));
+        const sortLabel = document.createElement('span'); sortLabel.textContent = tr('Trier par', 'Ordenar por'); toolbar.append(sortLabel);
+        [['top', 'Top'], ['recent', tr('Récents', 'Recentes')]].forEach(([mode, label]) => toolbar.append(button(label, `bulletin-comments__sort${sortMode === mode ? ' is-active' : ''}`, () => { sortMode = mode; window.BloxProfile?.saveCommentSort(mode); renderComments({ val: () => commentItems }); })));
         list.append(toolbar);
         items.forEach((item, index) => list.append(renderComment(item, index, items)));
     }
@@ -429,7 +436,7 @@
         });
     }
 
-    setStatus('Chargement des commentaires…');
+    setStatus(tr('Chargement des commentaires…', 'Carregando comentários…'));
     renderCompose();
     window.addEventListener('blox-profile-preferences-changed', event => {
         sortMode = event.detail?.commentSort === 'recent' ? 'recent' : 'top';
@@ -453,10 +460,10 @@
         database = window.firebase.database();
         database.ref(commentsPath).on('value', renderComments, error => {
             console.error('[bulletin comments] Firebase read failed', error);
-            setStatus('Les commentaires ne sont pas disponibles pour le moment.');
+            setStatus(tr('Les commentaires ne sont pas disponibles pour le moment.', 'Os comentários não estão disponíveis no momento.'));
         });
     }).catch(error => {
         console.error('[bulletin comments] Firebase init failed', error);
-        setStatus('Connexion aux commentaires indisponible. Recharge la page pour réessayer.');
+        setStatus(tr('Connexion aux commentaires indisponible. Recharge la page pour réessayer.', 'Conexão com os comentários indisponível. Recarregue a página e tente novamente.'));
     });
 })();

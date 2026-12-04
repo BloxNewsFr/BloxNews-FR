@@ -4,7 +4,13 @@
     var path = window.location.pathname;
     var isPt = /\.pt-br\.html$/i.test(path);
     var isHtml = /\.html?$/i.test(path);
-    if (!isHtml) return;
+
+    // GitHub Pages sert /index.html aussi via /. On rattache alors le
+    // sélecteur à index.html pour que l'accueil depuis la racine fonctionne.
+    if (!isHtml) {
+        if (!/\/$/.test(path)) return;
+        path += 'index.html';
+    }
 
     var frPath = isPt ? path.replace(/\.pt-br\.html$/i, '.html') : path;
     var ptPath = isPt ? path : path.replace(/\.html?$/i, '.pt-br.html');

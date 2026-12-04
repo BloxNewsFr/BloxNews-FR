@@ -13250,7 +13250,7 @@
             const oauthParams = new URLSearchParams(hash.slice(1));
             const statePage = oauthParams.get('state');
             const isOwnCallback = !pendingPage || pendingPage === window.location.pathname;
-            const isValidBulletinPath = path => path && /^\/BloxNews-FR\/(\d{3})\/bulletin-\1\.html$/.test(path);
+            const isValidBulletinPath = path => typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') && /^\/(?:[^/]+\/)*(\d{3})\/bulletin-\1(?:\.pt-br)?\.html$/.test(path);
             const bulletinReturn = isValidBulletinPath(pendingPage) ? pendingPage
                 : isValidBulletinPath(statePage) ? statePage : null;
 

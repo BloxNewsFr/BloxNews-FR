@@ -80,6 +80,10 @@ META_KEYS = {
 PLACEHOLDER_RE = re.compile(r"\ue000\d{6}\ue001")
 PROTECTED_PLACEHOLDER_RE = re.compile(r"\ue100\d{6}\ue101")
 
+# À incrémenter dès que le rendu change, pour forcer la régénération des pages
+# déjà en cache (sans reconsommer le quota DeepL grâce au cache de textes).
+RENDER_VERSION = 1
+
 
 # ---------------------------------------------------------------------------
 # Utilitaires
@@ -111,6 +115,20 @@ def normalise_base(base: str) -> str:
     return base.rstrip("/") + "/"
 
 
+def site_base_from_env(cfg: dict) -> str:
+    """Déduit l'URL Pages du dépôt GitHub quand SITE_BASE n'est pas fourni."""
+    explicit = (os.environ.get("SITE_BASE") or "").strip()
+    if explicit:
+        return normalise_base(explicit)
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    if "/" in repo:
+        owner, name = repo.split("/", 1)
+        if name.lower() == owner.lower() + ".github.io":
+            return "https://%s.github.io/" % owner.lower()
+        return "https://%s.github.io/%s/" % (owner.lower(), name)
+    return normalise_base(cfg["site_base"])
+
+
 def rel_posix(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
@@ -137,6 +155,18 @@ def strip_extras(html_text: str) -> str:
         text,
         flags=re.I,
     )
+    text = re.sub(
+        r"[ \t]*<link\b(?=[^>]*\brel=[\"']canonical[\"'])[^>]*>\s*",
+        "",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(
+        r"[ \t]*<link\b(?=[^>]*\bhreflang=)[^>]*>\s*",
+        "",
+        text,
+        flags=re.I,
+    )
     return text
 
 
@@ -157,7 +187,7 @@ def is_protected(element: Tag) -> bool:
 
 
 def mark_protected(soup: BeautifulSoup) -> None:
-    # DeepL ignore déjà script/style/template ; on ne les annotent pas pour
+    # DeepL ignore déjà script/style/template ; on ne les annote pas pour
     # éviter de modifier inutilement le HTML. On marque en revanche les
     # éléments dont le texte doit rester strictement identique.
     for element in soup.find_all(True):
@@ -169,6 +199,26 @@ def mark_protected(soup: BeautifulSoup) -> None:
             classes = [classes]
         if any(c in PROTECTED_CLASSES for c in classes):
             element["translate"] = "no"
+
+
+def protect_inline_elements(units: Sequence[Tag]) -> Dict[str, str]:
+    """Remplace les éléments non traduisibles par des jetons opaques.
+
+    DeepL respecte ``translate="no"``, mais peut déplacer les balises
+    imbriquées. Le jeton garantit que l'icône, le SVG ou le code reste à sa
+    place et strictement identique.
+    """
+    protected: Dict[str, str] = {}
+    for unit in units:
+        for element in list(unit.find_all(True)):
+            if not is_protected(element):
+                continue
+            if not any(parent is unit for parent in element.parents):
+                continue
+            token = "\ue100%06d\ue101" % len(protected)
+            protected[token] = str(element)
+            element.replace_with(token)
+    return protected
 
 
 def collect_units(soup: BeautifulSoup) -> List[Tag]:
@@ -190,7 +240,7 @@ def collect_units(soup: BeautifulSoup) -> List[Tag]:
 
     # Filet de sécurité : texte directement dans un conteneur inline (hors bloc).
     for element in soup.find_all(True):
-        if element.name in ("html", "body", "head", "title"):
+        if element.name in ("html", "body", "head", "title") or element.name in BLOCK_TAGS:
             continue
         if id(element) in unit_ids or is_protected(element):
             continue
@@ -240,8 +290,10 @@ class DeepLTranslator:
         self.billed_characters = 0
         self.requests_made = 0
         self.api_calls = 0
-        base = "https://api-free.deepl.com" if api_key.endswith(":fx") else "https://api.deepl.com"
-        self.endpoint = base + "/v2/translate"
+        base = os.environ.get("DEEPL_API_URL") or (
+            "https://api-free.deepl.com" if api_key.endswith(":fx") else "https://api.deepl.com"
+        )
+        self.endpoint = base.rstrip("/") + "/v2/translate"
 
     def _key(self, text: str) -> str:
         return sha256(
@@ -389,7 +441,10 @@ def ensure_glossary(api_key: str, cfg: dict) -> Tuple[Optional[str], str]:
     if not entries:
         return None, glossary_hash
 
-    base = "https://api-free.deepl.com" if api_key.endswith(":fx") else "https://api.deepl.com"
+    base = os.environ.get("DEEPL_API_URL") or (
+        "https://api-free.deepl.com" if api_key.endswith(":fx") else "https://api.deepl.com"
+    )
+    base = base.rstrip("/")
     headers = {"Authorization": "DeepL-Auth-Key " + api_key}
     name = cfg.get("glossary_name") or "blox-fruits-fr-ptbr"
 
@@ -493,6 +548,9 @@ def translate_page(
 
     mark_protected(soup)
     units = collect_units(soup)
+    protected_elements = protect_inline_elements(units)
+    # Un bloc qui ne contenait qu'une icône n'a plus rien à traduire.
+    units = [unit for unit in units if has_letters(unit.get_text(" ", strip=False))]
     placeholders, direct_attrs, placeholder_values = collect_attribute_jobs(soup, units)
 
     title_tag = soup.find("title")
@@ -513,6 +571,11 @@ def translate_page(
     # Remplace le contenu des unités.
     for unit, source in unit_sources:
         translated = translations.get(source, source)
+        # Filet de sécurité : si DeepL a perdu un jeton (icône, attribut), on
+        # conserve la version française plutôt que de casser la page.
+        tokens = PLACEHOLDER_RE.findall(source) + PROTECTED_PLACEHOLDER_RE.findall(source)
+        if not translated.strip() or any(token not in translated for token in tokens):
+            translated = source
         fragment = BeautifulSoup(translated, "html.parser")
         unit.clear()
         for child in list(fragment.contents):
@@ -520,14 +583,14 @@ def translate_page(
 
     # Attributs directs (hors unité).
     for element, attr, source in direct_attrs:
-        element[attr] = translations.get(source, source)
+        element[attr] = translations.get(source) or source
 
     if title_tag is not None and has_letters(title_text):
-        title_tag.string = translations.get(title_text, title_text)
+        title_tag.string = translations.get(title_text) or title_text
 
     # Restaure les placeholders d'attributs après traduction.
     placeholder_translations = {
-        placeholder: translations.get(source, source)
+        placeholder: translations.get(source) or source
         for placeholder, source in placeholders
     }
 
@@ -547,9 +610,22 @@ def translate_page(
             if isinstance(value, str) and "\ue000" in value:
                 element[attr] = restore_value(value)
 
-    for node in soup.find_all(string=True):
-        if isinstance(node, NavigableString) and "\ue000" in str(node):
-            node.replace_with(restore_value(str(node)))
+    for node in list(soup.find_all(string=True)):
+        text = str(node)
+        if "\ue100" not in text:
+            if "\ue000" in text:
+                node.replace_with(restore_value(text))
+            continue
+        # Réinsère les éléments protégés sous forme de vrais nœuds HTML.
+        parts = re.split(r"(\ue100\d{6}\ue101)", text)
+        inserted = []
+        for index, part in enumerate(parts):
+            if index % 2:
+                fragment = BeautifulSoup(protected_elements.get(part, ""), "html.parser")
+                inserted.extend(child.extract() for child in list(fragment.contents))
+            elif part:
+                inserted.append(NavigableString(restore_value(part)))
+        node.replace_with(*inserted)
 
     # og:locale
     for meta in soup.find_all("meta"):
@@ -673,6 +749,19 @@ def inject_head_block(html_text: str, block: Optional[str]) -> str:
         html_text,
         flags=re.S,
     )
+    # Supprime les canonical/hreflang déjà présents pour éviter les doublons.
+    cleaned = re.sub(
+        r"[ \t]*<link\b(?=[^>]*\brel=[\"']canonical[\"'])[^>]*>\s*",
+        "",
+        cleaned,
+        flags=re.I,
+    )
+    cleaned = re.sub(
+        r"[ \t]*<link\b(?=[^>]*\bhreflang=)[^>]*>\s*",
+        "",
+        cleaned,
+        flags=re.I,
+    )
     if not block:
         return cleaned
     match = re.search(r"</head\s*>", cleaned, flags=re.I)
@@ -779,7 +868,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     cfg = load_config()
-    base = normalise_base(os.environ.get("SITE_BASE") or cfg["site_base"])
+    base = site_base_from_env(cfg)
     cfg["site_base"] = base
 
     api_key = os.environ.get("DEEPL_API_KEY", "").strip()
@@ -814,6 +903,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if cache.get("site_base") != base:
         force_render = True
     if cache.get("glossary_hash") != glossary_hash:
+        force_render = True
+    if cache.get("render_version") != RENDER_VERSION:
         force_render = True
 
     translator = DeepLTranslator(
@@ -877,6 +968,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not args.dry_run and output_dir is None:
                 cache["site_base"] = base
                 cache["glossary_hash"] = glossary_hash
+                cache["render_version"] = RENDER_VERSION
                 save_cache(cache)
             return 3
         except Exception as exc:
@@ -884,12 +976,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not args.dry_run and output_dir is None:
                 cache["site_base"] = base
                 cache["glossary_hash"] = glossary_hash
+                cache["render_version"] = RENDER_VERSION
                 save_cache(cache)
             return 1
 
     if not args.dry_run and not args.no_cache and output_dir is None and not args.mock:
         cache["site_base"] = base
         cache["glossary_hash"] = glossary_hash
+        cache["render_version"] = RENDER_VERSION
         save_cache(cache)
 
     print(

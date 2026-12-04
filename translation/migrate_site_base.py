@@ -33,17 +33,10 @@ TEXT_EXTENSIONS = {
     ".yml", ".yaml", ".txt", ".css", ".webmanifest", ".svg", ".toml",
 }
 
-SKIP_NAMES = {"cache.json", "sitemap.xml", "robots.txt"}
+SKIP_NAMES = {"cache.json", "sitemap.xml", "robots.txt", "migrate_site_base.py"}
 SKIP_DIRS = {".git", "node_modules", ".wrangler", ".firebase", "functions/node_modules"}
 
-REPLACEMENTS: List[Tuple[str, str]] = [
-    (OLD_BASE + "/", NEW_BASE + "/"),
-    (OLD_BASE, NEW_BASE),
-    ("'/BloxNews-FR/", "'/"),
-    ('"/BloxNews-FR/', '"/'),
-    ("`/BloxNews-FR/", "`/"),
-    ("BloxNewsFr/BloxNews-FR", "BloxNewsFr/BloxNewsFr.github.io"),
-]
+REPLACEMENTS: List[Tuple[str, str]] = []  # construit dans main()
 
 
 def should_skip(path: Path) -> bool:
@@ -73,6 +66,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     replacements = [
         (args.old + "/", args.new.rstrip("/") + "/"),
         (args.old, args.new.rstrip("/")),
+        ("\\/BloxNews-FR\\/", "\\/"),
         ("'/BloxNews-FR/", "'/"),
         ('"/BloxNews-FR/', '"/'),
         ("`/BloxNews-FR/", "`/"),

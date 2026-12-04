@@ -7,6 +7,7 @@
   "report_url": "https://discord.gg/a6S6eugPn",
   "exclude": [
     "404.html",
+    "astuces/astuces.html",
     "neo_bulletin copy.html"
   ]
 }
