@@ -1,13 +1,27 @@
 /* Search shortcuts, notification center and cross-site search scopes */
 .site-header {
-    background:linear-gradient(115deg,rgba(255,255,255,.48),rgba(255,255,255,.24) 52%,rgba(255,255,255,.34)) !important;
-    -webkit-backdrop-filter:blur(32px) saturate(1.8) !important;
-    backdrop-filter:blur(32px) saturate(1.8) !important;
-    border-top:1px solid rgba(255,255,255,.62) !important;
-    border-bottom:1px solid rgba(30,34,48,.12) !important;
-    box-shadow:0 1px 0 rgba(255,255,255,.42) inset,0 8px 30px rgba(18,22,36,.12),0 1px 2px rgba(18,22,36,.08) !important;
+    background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 50%,rgba(255,255,255,.10)) !important;
+    -webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.08) !important;
+    backdrop-filter:blur(20px) saturate(1.9) brightness(1.08) !important;
+    border-top:1px solid rgba(255,255,255,.35) !important;
+    border-bottom:1px solid rgba(255,255,255,.16) !important;
+    box-shadow:0 2px 1px rgba(255,255,255,.22) inset,0 -1px 1px rgba(0,0,0,.12) inset,0 16px 36px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.12) !important;
+    isolation:isolate;
     transition:background .3s ease,box-shadow .3s ease,border-color .3s ease !important;
 }
+.site-header::before {
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:58%;
+    z-index:0;
+    border-radius:inherit;
+    background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,0) 48%);
+    pointer-events:none;
+}
+.site-header > nav,
+.site-header > .site-header__logo,
+.site-header > .site-header__icons { z-index:1; }
 .site-header .site-nav a,
 .site-header .site-header__icons {
     color:#171923;
@@ -20,12 +34,23 @@
     padding:5px 8px;
     border:1px solid rgba(255,255,255,.72);
     border-radius:12px;
+    overflow:hidden;
+    isolation:isolate;
     background:rgba(255,255,255,.38);
     -webkit-backdrop-filter:blur(18px) saturate(1.6);
     backdrop-filter:blur(18px) saturate(1.6);
     box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 3px 12px rgba(10,14,28,.16);
 }
-.site-header__logo img { filter:none !important; }
+.site-header__logo::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    border-radius:inherit;
+    background:linear-gradient(160deg,rgba(255,255,255,.48),rgba(255,255,255,0) 55%);
+    pointer-events:none;
+}
+.site-header__logo img { position:relative; z-index:1; filter:none !important; }
 .site-header.nav-light-text {
     background:linear-gradient(115deg,rgba(14,17,28,.56),rgba(14,17,28,.38) 52%,rgba(14,17,28,.48)) !important;
     border-top-color:rgba(255,255,255,.24) !important;
