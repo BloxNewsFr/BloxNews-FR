@@ -28,7 +28,9 @@ l'API DeepL. Les pages françaises restent la source de vérité.
 1. **Secret DeepL** : dépôt → Settings → Secrets and variables → Actions →
    New repository secret.
    - Nom : `DEEPL_API_KEY`
-   - Valeur : la clé API DeepL Free (elle finit souvent par `:fx`).
+   - Valeur : la clé API du plan DeepL utilisé. Les clés terminées par `:fx` utilisent l’endpoint Free; les autres utilisent l’endpoint Pro/Growth.
+   - Cette clé est distincte du secret du même nom dans Cloudflare : GitHub
+     Actions ne peut pas lire les secrets du Worker.
 
 2. **Variable d'URL** (facultatif) : même écran, onglet
    **Variables** → New repository variable.
@@ -133,6 +135,7 @@ Puis :
   injectés) ne sont pas traduits ; seuls le HTML statique et ses attributs le
   sont.
 - Les commentaires des visiteurs ne sont pas traduits.
-- DeepL Free offre 1 000 000 de caractères. Le site complet fait environ
+- DeepL API Developer offre jusqu’à 1 000 000 de caractères au total; l’ancien
+  forfait API Free offre jusqu’à 500 000 caractères par mois. Le site complet fait environ
   150 000 caractères, donc plusieurs traductions complètes restent possibles.
   Surveille l'onglet Usage du compte DeepL.

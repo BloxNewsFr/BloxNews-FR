@@ -18,7 +18,8 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
    - `GEMINI_API_KEY` : clé API Google Gemini utilisée pour traduire le bulletin en français.
    - `GEMINI_MODEL` (optionnel) : modèle à utiliser en priorité (défaut : `gemini-2.5-flash`, avec repli automatique sur d’autres modèles Flash).
    Les actions `fetchBulletinPage` (téléchargement de la page gamerrobot.com) et `translateBulletin` (traduction Gemini) sont réservées aux admins Discord. Aucune clé n’est exposée au navigateur.
-8. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Remplace les branches `updates`, `content_edits`, `custom_cards` et `deleted_static_ids` par celles-ci, en remplaçant la valeur par cet UID :
+8. Pour traduire les commentaires directement dans la page avec DeepL, ajoute aussi le secret `DEEPL_API_KEY`. La clé reste côté Worker; chaque requête exige une connexion Discord vérifiée et passe par la limite `DEEPL_RATE_LIMITER` déclarée dans `wrangler.toml`. Le workflow qui retraduit les pages portugaises utilise le même nom de secret dans GitHub Actions, mais les secrets Cloudflare et GitHub doivent être renseignés séparément.
+9. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Remplace les branches `updates`, `content_edits`, `custom_cards` et `deleted_static_ids` par celles-ci, en remplaçant la valeur par cet UID :
 
 ```json
 "updates": {
@@ -102,4 +103,4 @@ Si le site est servi depuis un autre domaine (domaine personnalisé, autre aper�
 
 ## Déploiement automatique du Worker
 
-Dans Cloudflare, relie le Worker `blox-update-relay` au dépôt `BloxNewsFr/BloxNews-FR`, branche `main`, avec la racine `/`. Utilise la commande de déploiement `npx wrangler deploy cloudflare-worker/update-relay.js --name blox-update-relay --compatibility-date 2026-12-03`. Chaque nouveau commit sur `main` déclenche ensuite la publication du Worker. Les secrets restent configurés dans les paramètres du Worker Cloudflare.
+Dans Cloudflare, relie le Worker `blox-update-relay` au dépôt `BloxNewsFr/BloxNews-FR`, branche `main`, avec la racine `/`. Utilise `npx wrangler deploy --config wrangler.toml` comme commande de déploiement afin d’installer aussi la limite DeepL et le déclencheur cron existant. Chaque nouveau commit sur `main` déclenche ensuite la publication du Worker. Les secrets restent configurés dans les paramètres du Worker Cloudflare.
