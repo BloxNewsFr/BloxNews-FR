@@ -617,3 +617,52 @@ html[data-theme="dark"] .bulletin-settings-overlay .settings-select,body.dark-mo
 }
 .comment-translate-button:hover { background:rgba(88,101,242,.16); border-color:rgba(88,101,242,.46); }
 html[data-theme="dark"] .comment-translate-button,body.dark-mode .comment-translate-button { color:#b5bcff; }
+
+/* Option d’accessibilité : surfaces d’interface opaques, sans flou d’arrière-plan. */
+html.blox-reduced-translucency .site-header {
+    background:#f4f6fb !important; background-image:none !important;
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html.blox-reduced-translucency[data-theme="dark"] .site-header,
+html.blox-reduced-translucency body.dark-mode .site-header,
+html.blox-reduced-translucency .site-header.nav-light-text { background:#171923 !important; }
+html.blox-reduced-translucency .site-header::before { display:none !important; }
+html.blox-reduced-translucency .site-header__logo,
+html.blox-reduced-translucency .site-header__icons .discord-user-pill,
+html.blox-reduced-translucency .site-header__icons .discord-login-btn,
+html.blox-reduced-translucency .site-header__icons .site-notification__trigger,
+html.blox-reduced-translucency .site-header__icons .mobile-menu-btn,
+html.blox-reduced-translucency #settingsToggle,
+html.blox-reduced-translucency .bulletin-settings-trigger {
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html.blox-reduced-translucency .mobile-nav-backdrop,
+html.blox-reduced-translucency .mobile-nav-dropdown,
+html.blox-reduced-translucency .site-notification__panel,
+html.blox-reduced-translucency .settings-overlay .settings-panel,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-panel {
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html.blox-reduced-translucency .mobile-nav-dropdown,
+html.blox-reduced-translucency .site-notification__panel,
+html.blox-reduced-translucency .settings-overlay .settings-panel,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-panel {
+    background:#fff !important; background-image:none !important;
+}
+html.blox-reduced-translucency[data-theme="dark"] .mobile-nav-dropdown,
+html.blox-reduced-translucency[data-theme="dark"] .site-notification__panel,
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-panel,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-panel,
+html.blox-reduced-translucency body.dark-mode .mobile-nav-dropdown,
+html.blox-reduced-translucency body.dark-mode .site-notification__panel,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-panel,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-panel { background:#171923 !important; }
+html.blox-reduced-translucency .mobile-pagination-pill,
+html.blox-reduced-translucency #ptbr-lang-switch {
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+    background-color:#f4f6fb !important;
+}
+html.blox-reduced-translucency[data-theme="dark"] .mobile-pagination-pill,
+html.blox-reduced-translucency[data-theme="dark"] #ptbr-lang-switch,
+html.blox-reduced-translucency body.dark-mode .mobile-pagination-pill,
+html.blox-reduced-translucency body.dark-mode #ptbr-lang-switch { background-color:#202232 !important; }
