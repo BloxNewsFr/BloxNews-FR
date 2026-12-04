@@ -64,14 +64,31 @@
     if (settings && discordAccount) discordAccount.after(settings);
   }
 
+  const TRANSLUCENCY_STORAGE_KEY = 'bloxsite_reduce_translucency_v1';
+  function applyReducedTranslucency(enabled) {
+    document.documentElement.classList.toggle('blox-reduced-translucency', enabled);
+    try { localStorage.setItem(TRANSLUCENCY_STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+    document.querySelectorAll('[data-setting-translucency],#settingsTranslucencyToggle').forEach(toggle => {
+      toggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
+    });
+  }
+  function initTranslucencyPreference() {
+    let enabled = false;
+    try { enabled = localStorage.getItem(TRANSLUCENCY_STORAGE_KEY) === '1'; } catch {}
+    applyReducedTranslucency(enabled);
+    document.querySelectorAll('#settingsTranslucencyToggle,[data-setting-translucency]').forEach(toggle => {
+      toggle.addEventListener('click', () => applyReducedTranslucency(!document.documentElement.classList.contains('blox-reduced-translucency')));
+    });
+  }
+
   function initBulletinReadingSettings() {
     if (!/\/(?:\d{3}|pvp1)\/bulletin-[^/]+\.html$/i.test(location.pathname)) return;
     const headerIcons = document.querySelector('.site-header__icons');
     if (!headerIcons || document.getElementById('bulletinReadingSettings')) return;
     const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
     const labels = isPt
-      ? { title:'Configurações', appearance:'Aparência', language:'Idioma', languageSub:'Escolha o idioma do site', theme:'Modo escuro', themeSub:'Alternar entre tema claro e escuro', creator:'Modo YouTuber', creatorSub:'Ocultar dicas e controles de idioma', close:'Fechar configurações' }
-      : { title:'Paramètres', appearance:'Apparence', language:'Langue', languageSub:'Choisir la langue du site', theme:'Mode sombre', themeSub:'Basculer entre thème clair et sombre', creator:'Mode YouTubeur', creatorSub:'Masquer les astuces et les commandes de langue', close:'Fermer les paramètres' };
+      ? { title:'Configurações', appearance:'Aparência', language:'Idioma', languageSub:'Escolha o idioma do site', theme:'Modo escuro', themeSub:'Alternar entre tema claro e escuro', translucency:'Reduzir efeitos translúcidos', translucencySub:'Deixar menus e botões mais opacos', creator:'Modo YouTuber', creatorSub:'Ocultar dicas e controles de idioma', close:'Fechar configurações' }
+      : { title:'Paramètres', appearance:'Apparence', language:'Langue', languageSub:'Choisir la langue du site', theme:'Mode sombre', themeSub:'Basculer entre thème clair et sombre', translucency:'Réduire les effets translucides', translucencySub:'Rendre les menus et boutons plus opaques', creator:'Mode YouTubeur', creatorSub:'Masquer les astuces et les commandes de langue', close:'Fermer les paramètres' };
 
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -93,6 +110,7 @@
       <div class="settings-section"><div class="settings-section-label">${labels.appearance}</div>
         <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.language}</div><div class="settings-row-sub">${labels.languageSub}</div></div><select class="settings-select" data-setting-language aria-label="${labels.language}"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select></div>
         <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.theme}</div><div class="settings-row-sub">${labels.themeSub}</div></div><button type="button" class="settings-toggle" data-setting-theme role="switch" aria-checked="false" aria-label="${labels.theme}"><span class="settings-toggle-knob"></span></button></div>
+        <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.translucency}</div><div class="settings-row-sub">${labels.translucencySub}</div></div><button type="button" class="settings-toggle" data-setting-translucency role="switch" aria-checked="false" aria-label="${labels.translucency}"><span class="settings-toggle-knob"></span></button></div>
         <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.creator}</div><div class="settings-row-sub">${labels.creatorSub}</div></div><button type="button" class="settings-toggle" data-setting-creator role="switch" aria-checked="false" aria-label="${labels.creator}"><span class="settings-toggle-knob"></span></button></div>
       </div>
     </div>`;
@@ -557,6 +575,7 @@
 
   ready(() => {
     initPWA();
+    initTranslucencyPreference();
     initSearch();
     positionPrimarySettingsBesideDiscord();
     initBulletinReadingSettings();
