@@ -57,6 +57,13 @@
     }
   }
 
+  function positionPrimarySettingsBesideDiscord() {
+    if (!/^(?:index|index\.pt-br|neo_bulletin|neo_bulletin\.pt-br)\.html$/i.test(page)) return;
+    const settings = document.getElementById('settingsToggle');
+    const discordAccount = document.getElementById('discordUserPill');
+    if (settings && discordAccount) discordAccount.after(settings);
+  }
+
   function initBulletinReadingSettings() {
     if (!/\/(?:\d{3}|pvp1)\/bulletin-[^/]+\.html$/i.test(location.pathname)) return;
     const headerIcons = document.querySelector('.site-header__icons');
@@ -110,10 +117,23 @@
       syncCreator();
     });
 
-    const close = () => { overlay.hidden = true; overlay.setAttribute('aria-hidden', 'true'); overlay.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); };
+    let closeTimer = 0;
+    const close = () => {
+      if (overlay.hidden) return;
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      trigger.setAttribute('aria-expanded', 'false');
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        overlay.hidden = true;
+        trigger.focus();
+      }, 260);
+    };
     trigger.addEventListener('click', () => {
+      window.clearTimeout(closeTimer);
       overlay.hidden = false;
       overlay.setAttribute('aria-hidden', 'false');
+      void overlay.offsetWidth;
       overlay.classList.add('is-open');
       trigger.setAttribute('aria-expanded', 'true');
       syncTheme();
@@ -538,6 +558,7 @@
   ready(() => {
     initPWA();
     initSearch();
+    positionPrimarySettingsBesideDiscord();
     initBulletinReadingSettings();
     initCommentTranslation();
     initNotifications();
