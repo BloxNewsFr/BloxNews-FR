@@ -63,8 +63,8 @@
     if (!headerIcons || document.getElementById('bulletinReadingSettings')) return;
     const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
     const labels = isPt
-      ? { title:'Configurações de leitura', language:'Idioma', theme:'Alternar tema', creator:'Modo YouTuber', close:'Fechar configurações' }
-      : { title:'Réglages de lecture', language:'Langue', theme:'Changer le thème', creator:'Mode YouTubeur', close:'Fermer les réglages' };
+      ? { title:'Configurações', appearance:'Aparência', language:'Idioma', languageSub:'Escolha o idioma do site', theme:'Modo escuro', themeSub:'Alternar entre tema claro e escuro', creator:'Modo YouTuber', creatorSub:'Ocultar dicas e controles de idioma', close:'Fechar configurações' }
+      : { title:'Paramètres', appearance:'Apparence', language:'Langue', languageSub:'Choisir la langue du site', theme:'Mode sombre', themeSub:'Basculer entre thème clair et sombre', creator:'Mode YouTubeur', creatorSub:'Masquer les astuces et les commandes de langue', close:'Fermer les paramètres' };
 
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -76,24 +76,33 @@
     trigger.setAttribute('aria-controls', 'bulletinReadingSettings');
     headerIcons.appendChild(trigger);
 
-    const panel = document.createElement('section');
-    panel.id = 'bulletinReadingSettings';
-    panel.className = 'bulletin-reading-settings';
-    panel.hidden = true;
-    panel.setAttribute('aria-label', labels.title);
-    panel.innerHTML = `<div class="bulletin-reading-settings__head"><strong>${labels.title}</strong><button type="button" class="bulletin-reading-settings__close" aria-label="${labels.close}">×</button></div>
-      <label class="bulletin-reading-settings__row"><span>${labels.language}</span><select data-setting-language aria-label="${labels.language}"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select></label>
-      <button type="button" class="bulletin-reading-settings__row bulletin-reading-settings__action" data-setting-theme><span>${labels.theme}</span><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
-      <button type="button" class="bulletin-reading-settings__row bulletin-reading-settings__action" data-setting-creator role="switch" aria-checked="false"><span>${labels.creator}</span><span class="bulletin-reading-settings__switch" aria-hidden="true"></span></button>`;
-    document.body.appendChild(panel);
+    const overlay = document.createElement('div');
+    overlay.id = 'bulletinReadingSettings';
+    overlay.className = 'settings-overlay bulletin-settings-overlay';
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `<div class="settings-panel" role="dialog" aria-modal="true" aria-label="${labels.title}">
+      <div class="settings-header"><span class="settings-title">⚙️ ${labels.title}</span><button type="button" class="settings-close" aria-label="${labels.close}">×</button></div>
+      <div class="settings-section"><div class="settings-section-label">${labels.appearance}</div>
+        <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.language}</div><div class="settings-row-sub">${labels.languageSub}</div></div><select class="settings-select" data-setting-language aria-label="${labels.language}"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select></div>
+        <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.theme}</div><div class="settings-row-sub">${labels.themeSub}</div></div><button type="button" class="settings-toggle" data-setting-theme role="switch" aria-checked="false" aria-label="${labels.theme}"><span class="settings-toggle-knob"></span></button></div>
+        <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">${labels.creator}</div><div class="settings-row-sub">${labels.creatorSub}</div></div><button type="button" class="settings-toggle" data-setting-creator role="switch" aria-checked="false" aria-label="${labels.creator}"><span class="settings-toggle-knob"></span></button></div>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
 
-    const language = panel.querySelector('[data-setting-language]');
+    const panel = overlay.querySelector('.settings-panel');
+    const language = overlay.querySelector('[data-setting-language]');
     language.value = isPt ? 'pt-BR' : 'fr';
     language.addEventListener('change', () => window.BloxSitePreferences?.changeLanguage?.(language.value));
-    panel.querySelector('[data-setting-theme]').addEventListener('click', () => {
+    const theme = overlay.querySelector('[data-setting-theme]');
+    const syncTheme = () => theme.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark-mode') ? 'true' : 'false');
+    syncTheme();
+    theme.addEventListener('click', () => {
       document.getElementById('darkModeToggle')?.click();
+      setTimeout(syncTheme, 0);
     });
-    const creator = panel.querySelector('[data-setting-creator]');
+    const creator = overlay.querySelector('[data-setting-creator]');
     const syncCreator = () => creator.setAttribute('aria-checked', document.documentElement.classList.contains('blox-youtuber-mode') ? 'true' : 'false');
     syncCreator();
     creator.addEventListener('click', () => {
@@ -101,17 +110,18 @@
       syncCreator();
     });
 
-    const close = () => { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const close = () => { overlay.hidden = true; overlay.setAttribute('aria-hidden', 'true'); overlay.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); };
     trigger.addEventListener('click', () => {
-      panel.hidden = !panel.hidden;
-      trigger.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      overlay.hidden = false;
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      syncTheme();
       syncCreator();
     });
-    panel.querySelector('.bulletin-reading-settings__close').addEventListener('click', close);
-    document.addEventListener('click', event => {
-      if (!panel.hidden && !panel.contains(event.target) && !trigger.contains(event.target)) close();
-    });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) close(); });
+    overlay.querySelector('.settings-close').addEventListener('click', close);
+    overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !overlay.hidden) close(); });
   }
 
   function initCommentTranslation() {
