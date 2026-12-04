@@ -678,6 +678,48 @@ html.blox-reduced-translucency body.dark-mode .mobile-nav-dropdown,
 html.blox-reduced-translucency body.dark-mode .site-notification__panel,
 html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-panel,
 html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-panel { background:#171923 !important; }
+html.blox-reduced-translucency .settings-overlay .settings-panel,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-panel { color:#1a1a2e !important; }
+html.blox-reduced-translucency .settings-overlay .settings-title,
+html.blox-reduced-translucency .settings-overlay .settings-row-label,
+html.blox-reduced-translucency .settings-overlay .settings-profile-name,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-title,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-row-label,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-profile-name { color:#1a1a2e !important; }
+html.blox-reduced-translucency .settings-overlay .settings-row-sub,
+html.blox-reduced-translucency .settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency .settings-overlay .settings-section-label,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-row-sub,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency .bulletin-settings-overlay .settings-section-label { color:#5f6472 !important; }
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-panel,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-panel,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-panel,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-panel { color:#f2f4ff !important; }
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-title,
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-row-label,
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-profile-name,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-title,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-row-label,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-profile-name,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-title,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-row-label,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-profile-name,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-title,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-row-label,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-profile-name { color:#f2f4ff !important; }
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-row-sub,
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency[data-theme="dark"] .settings-overlay .settings-section-label,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-row-sub,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency[data-theme="dark"] .bulletin-settings-overlay .settings-section-label,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-row-sub,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency body.dark-mode .settings-overlay .settings-section-label,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-row-sub,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-profile-sub,
+html.blox-reduced-translucency body.dark-mode .bulletin-settings-overlay .settings-section-label { color:#b7bdcf !important; }
 html.blox-reduced-translucency .mobile-pagination-pill,
 html.blox-reduced-translucency #ptbr-lang-switch {
     -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
