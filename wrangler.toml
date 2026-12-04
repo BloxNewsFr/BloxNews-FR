@@ -1,0 +1,16 @@
+name = "blox-update-relay"
+main = "cloudflare-worker/update-relay.js"
+compatibility_date = "2026-12-03"
+
+# Le Worker traite toujours la file d’annonces Discord chaque minute.
+[triggers]
+crons = ["* * * * *"]
+
+# Limite pondérée par compte Discord pour les appels à DeepL.
+[[ratelimits]]
+name = "DEEPL_RATE_LIMITER"
+namespace_id = "2026120401"
+
+[ratelimits.simple]
+limit = 10
+period = 60

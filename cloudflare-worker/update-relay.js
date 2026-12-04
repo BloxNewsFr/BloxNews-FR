@@ -1112,6 +1112,60 @@ export default {
       if (raw.length > MAX_REQUEST_BYTES) return json({ error: 'Requête trop volumineuse.' }, 413);
     } catch { /* ignore */ }
 
+    if (input?.action === 'translateComment') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
+      ]);
+      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096) {
+        return json({ error: 'Connecte-toi avec Discord pour traduire ce commentaire.' }, 401);
+      }
+      const text = typeof input.text === 'string' ? input.text.trim() : '';
+      if (!text || text.length > 2000 || !['fr', 'pt-BR'].includes(input.targetLanguage)) {
+        return json({ error: 'Commentaire ou langue de traduction invalide.' }, 400);
+      }
+      if (!env.DEEPL_API_KEY) return json({ error: 'La traduction DeepL n’est pas encore configurée.' }, 503);
+      if (!env.DEEPL_RATE_LIMITER || typeof env.DEEPL_RATE_LIMITER.limit !== 'function') {
+        return json({ error: 'La protection anti-abus DeepL n’est pas configurée.' }, 503);
+      }
+      try {
+        const user = await discordUserFromToken(input.discordAccessToken);
+        if (!user) return json({ error: 'La connexion Discord a expiré. Reconnecte-toi.' }, 401);
+        const rate = await env.DEEPL_RATE_LIMITER.limit({
+          key: `comment-translation:${user.id}`,
+          delta: Math.max(1, Math.ceil(text.length / 500)),
+        });
+        if (!rate.success) return json({ error: 'Tu as atteint la limite de traductions temporaire. Réessaie dans une minute.' }, 429);
+
+        const endpoint = env.DEEPL_API_KEY.endsWith(':fx')
+          ? 'https://api-free.deepl.com/v2/translate'
+          : 'https://api.deepl.com/v2/translate';
+        const translated = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Authorization': `DeepL-Auth-Key ${env.DEEPL_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ text: [text], target_lang: input.targetLanguage === 'pt-BR' ? 'PT-BR' : 'FR' }),
+        });
+        const result = await translated.json().catch(() => null);
+        const translatedText = result?.translations?.[0]?.text;
+        if (!translated.ok || typeof translatedText !== 'string' || !translatedText) {
+          console.error('DeepL comment translation failed:', translated.status);
+          return json({ error: translated.status === 456
+            ? 'Le quota DeepL est épuisé pour le moment.'
+            : 'DeepL ne peut pas traduire ce commentaire pour le moment.' }, translated.status === 456 ? 429 : 502);
+        }
+        return json({ ok: true, translatedText });
+      } catch (error) {
+        console.error('DeepL comment translation relay failure:', error?.message || error);
+        return json({ error: 'Impossible de joindre DeepL pour le moment.' }, 502);
+      }
+    }
+
     if (input?.action === 'notifyAutoBulletin') {
       if (!env.DISCORD_BOT_SECRET || request.headers.get('Authorization') !== `Bearer ${env.DISCORD_BOT_SECRET}`) {
         return json({ error: 'Accès refusé.' }, 401);
