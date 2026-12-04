@@ -2612,11 +2612,12 @@
 <h2 class="stats-section-title">Comunidade do Discord</h2>
 <div class="discord-stats-dashboard">
 <div class="discord-stats-metrics">
-<article class="discord-stats-metric discord-stats-metric--primary"><span>Acessos de hoje —</span> <strong id="discordStatTodayConnections">Autenticações</strong> <small>bem-sucedidas no Discord</small></article>
-<article class="discord-stats-metric discord-stats-metric--blue"><span>Contas do dia —</span> <strong id="discordStatTodayAccounts">Contas</strong> <small>separadas no Discord</small></article>
-<article class="discord-stats-metric discord-stats-metric--green"><span>Total de conexões</span><strong id="discordStatTotalConnections">—</strong></article>
-<article class="discord-stats-metric discord-stats-metric--orange"><span>Perfis armazenados</span> <strong id="discordStatRetainedProfiles">—</strong> <small>180 dias após o último acesso</small></article>
+<button aria-controls="discordStatDetail" aria-expanded="false" class="discord-stats-metric discord-stats-metric--primary" data-discord-stat="todayConnections" type="button"><span>Acessos de hoje —</span> <strong id="discordStatTodayConnections">Autenticações</strong> <small>bem-sucedidas no Discord</small></button>
+<button aria-controls="discordStatDetail" aria-expanded="false" class="discord-stats-metric discord-stats-metric--blue" data-discord-stat="todayAccounts" type="button"><span>Contas do dia —</span> <strong id="discordStatTodayAccounts">Contas</strong> <small>separadas no Discord</small></button>
+<button aria-controls="discordStatDetail" aria-expanded="false" class="discord-stats-metric discord-stats-metric--green" data-discord-stat="totalConnections" type="button"><span>Total de conexões</span><strong id="discordStatTotalConnections">—</strong></button>
+<button aria-controls="discordStatDetail" aria-expanded="false" class="discord-stats-metric discord-stats-metric--orange" data-discord-stat="retainedProfiles" type="button"><span>Perfis armazenados</span> <strong id="discordStatRetainedProfiles">—</strong> <small>180 dias após o último acesso</small></button>
 </div>
+<div aria-label="Detalhes da estatística" aria-live="polite" class="discord-stats-metric-detail" hidden="" id="discordStatDetail" role="region"></div>
 <p class="discord-stats-note">Uma conexão significa que a autenticação no Discord deu certo. Esses números não têm nada a ver com as visitas ao site. As visitas só são associadas a um Perfil depois de um consentimento específico.</p>
 <div class="discord-stats-profiles">
 <div class="discord-stats-profiles-list">

@@ -114,11 +114,11 @@
       "output": "archives.pt-br.html"
     },
     "index.html": {
-      "hash": "ff7ac3b1da616ce14aacf07b753ef85107596c160def04de9489fdbdcbe2eb53",
+      "hash": "6d1b885a786fa40a572e2054631bb163938ecec1f0e53f749af319500a2f413d",
       "output": "index.pt-br.html"
     },
     "neo_bulletin.html": {
-      "hash": "e0c368639d4927e23c5bbf344a8e252c07ea2cb46e04356698a5b1e6a3aa264a",
+      "hash": "90375ade5abcbc1f9758c648d3abf6f9ae81a24468fc78a187126ff84e9ba05d",
       "output": "neo_bulletin.pt-br.html"
     },
     "privacy.html": {
@@ -828,6 +828,7 @@
     "61173727cf3d9e651b973b210a9788b33ebe8d535be1a5df6dae94672bc3f005": "Se você permitir as notificações do navegador, um token técnico do aparelho fica armazenado no Firebase de forma criptografada para enviar as notificações solicitadas. Você pode desativar as notificações nas configurações do seu navegador ou do seu aparelho. As mensagens privadas do Discord ao responder são enviadas pelo bot do site; o Discord pode bloqueá-las de acordo com suas configurações de privacidade.",
     "611e499dc1997ecb8b3d704566ac301465b40c76c1d206320bf00ed3b1a03b2a": "Curtidas",
     "61213022ce0e50b849de5bba37b4bc4d74f105b1f27840084e4485eeea279a71": "https://… ou imagem compactada",
+    "612df2f3e4e427c9b1a40d8ad564ed16d116f03778cedf43f4b24e249849aad2": "Detalhes da estatística",
     "615751c56fbf972863d7cc96b948df0442a6fa76d32470a4d43393c535eb3d6f": "✏️ Editar",
     "6178314c199daa5ad5eabfd4537c28fe44c2b0adc7782ffab540e4ebab50f379": "Esse diário logo vai ser compartilhado com o público, funcionando como uma <strong>espécie de enciclopédia</strong>. Que legado estranho que foi deixado para trás... mas é um legado que vai ajudar inúmeros aventureiros a seguirem uns aos outros, construírem reputações e acompanharem seu próprio progresso pessoal.",
     "61d08d3a0ea7f762dab37fec06312462cd7a4858007047c47edfc92b7c6858b1": "Ouro, pedaços de ouro, pérolas, o de sempre... era isso que a tripulação esperava encontrar ao desenterrar um baú numa ilha não marcada essa semana. Mas o que eles encontraram, em vez disso, está dando um quebra-cabeça pra todo mundo.",
