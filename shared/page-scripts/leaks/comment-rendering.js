@@ -1356,10 +1356,15 @@
     function _previewNeoSearch(q) {
         const stats = document.getElementById('searchStats');
         if (!stats) return;
-        if (!q) { stats.innerHTML = ''; return; }
-        const results = _buildNeoIndex().filter(c =>
-            c.title.includes(q) || c.eyebrow.includes(q) || c.section.includes(q) || c.bodyText.includes(q)
-        );
+        const filters = window.BloxSearchFilters?.get?.() || {};
+        const fruit = String(filters.fruit || '').toLowerCase();
+        if (!q && !filters.category && !fruit) { stats.innerHTML = ''; return; }
+        const results = _buildNeoIndex().filter(c => {
+            const queryMatch = !q || c.title.includes(q) || c.eyebrow.includes(q) || c.section.includes(q) || c.bodyText.includes(q);
+            const categoryMatch = !filters.category || c.section === String(filters.category).toLowerCase();
+            const fruitMatch = !fruit || [c.title, c.eyebrow, c.bodyText].some(text => text.includes(fruit));
+            return queryMatch && categoryMatch && fruitMatch;
+        });
         if (results.length) {
             stats.innerHTML = results.map(c =>
                 `<div class="search-result-item" data-id="${c.id}">
@@ -1384,13 +1389,13 @@
         document.querySelectorAll('.category-section').forEach(section => {
             const sectionId    = section.id;
             const sectionLabel = (document.querySelector(`[data-target="${sectionId}"]`)?.textContent || sectionId).trim();
-            section.querySelectorAll('.news-card').forEach(card => {
-                const titleEl   = card.querySelector('.news-card__title, h2');
-                const eyeEl     = card.querySelector('.news-card__eyebrow');
-                const contentEl = card.querySelector('.news-card__content');
+            section.querySelectorAll('.news-card,.group-card,.msg-card,.secret-bulletin--firebase').forEach(card => {
+                const titleEl   = card.querySelector('.news-card__title,.group-card__title,.msg-card__title,.bulletin-header h2,h2');
+                const eyeEl     = card.querySelector('.news-card__eyebrow,.group-card__eyebrow,.msg-card__eyebrow');
+                const contentEl = card.querySelector('.news-card__content,.group-card__content,.msg-card__body,.bulletin-inner');
                 const titleRaw  = titleEl?.textContent.trim() || '';
                 cards.push({
-                    id:           card.id || '',
+                    id:           card.id || card.dataset.ccId || card.dataset.msgCardId || '',
                     section:      sectionId.toLowerCase(),
                     sectionLabel,
                     titleRaw,
@@ -1407,14 +1412,19 @@
 
     function executeSearch() {
         const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        if (!q) { exitNeoSearch(); closeSearch(); return; }
+        const filters = window.BloxSearchFilters?.get?.() || {};
+        const fruit = String(filters.fruit || '').toLowerCase();
+        if (!q && !filters.category && !fruit) { exitNeoSearch(); closeSearch(); return; }
         _neoSearchQuery  = q;
         _neoSearchActive = true;
 
         const all     = _buildNeoIndex();
-        const results = all.filter(c =>
-            c.title.includes(q) || c.eyebrow.includes(q) || c.section.includes(q) || c.bodyText.includes(q)
-        );
+        const results = all.filter(c => {
+            const queryMatch = !q || c.title.includes(q) || c.eyebrow.includes(q) || c.section.includes(q) || c.bodyText.includes(q);
+            const categoryMatch = !filters.category || c.section === String(filters.category).toLowerCase();
+            const fruitMatch = !fruit || [c.title, c.eyebrow, c.bodyText].some(text => text.includes(fruit));
+            return queryMatch && categoryMatch && fruitMatch;
+        });
 
         // Masquer tabs + sections
         document.getElementById('neoTabsAndSections').style.display = 'none';
@@ -1422,7 +1432,7 @@
         // Afficher filter bar
         const bar = document.getElementById('neoSearchFilterBar');
         bar.classList.add('is-active');
-        document.getElementById('nsbQuery').textContent = `"${q}"`;
+        document.getElementById('nsbQuery').textContent = [q ? `"${q}"` : '', filters.category ? document.querySelector(`[data-target="${CSS.escape(filters.category)}"]`)?.textContent.trim() : '', fruit].filter(Boolean).join(' · ') || 'Tous les contenus';
         document.getElementById('nsbCount').textContent =
             `${results.length} résultat${results.length !== 1 ? 's' : ''}`;
 
@@ -1460,7 +1470,7 @@
         const id = item.dataset.id;
         if (id) {
             // Filtrer sur le titre exact
-            const card = document.getElementById(id);
+            const card = document.getElementById(id) || document.querySelector(`[data-cc-id="${CSS.escape(id)}"],[data-msg-card-id="${CSS.escape(id)}"]`);
             const titleEl = card?.querySelector('.news-card__title, h2');
             if (titleEl) {
                 document.getElementById('searchInput').value = titleEl.textContent.trim();

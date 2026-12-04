@@ -892,16 +892,19 @@
         }
         // Aperçu live dans l'overlay (sans filtrer la grille)
         function _previewSearch(q) {
-            if (!q) { document.getElementById('searchStats').textContent = ''; return; }
+            const bulletinFilter = String(window.BloxSearchFilters?.get?.().bulletin || '').replace(/\D/g, '');
+            if (!q && !bulletinFilter) { document.getElementById('searchStats').textContent = ''; return; }
             const stats = document.getElementById('searchStats');
             const results = bulletins.filter(b => {
                 const special = specialCards[b.num] || {};
-                return [
+                const textMatch = !q || [
                     special.title || `Bulletin #${b.num}`,
                     special.eyebrow || '',
                     special.status || '',
                     b.num
                 ].some(s => s.toLowerCase().includes(q));
+                const numberMatch = !bulletinFilter || String(b.num).replace(/^0+/, '') === bulletinFilter.replace(/^0+/, '');
+                return textMatch && numberMatch;
             });
             if (results.length > 0) {
                 stats.innerHTML = results.map(b => {
@@ -922,17 +925,20 @@
         });
         function executeSearch() {
             const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            if (!q) { exitSearchMode(); closeSearch(); return; }
+            const bulletinFilter = String(window.BloxSearchFilters?.get?.().bulletin || '').replace(/\D/g, '');
+            if (!q && !bulletinFilter) { exitSearchMode(); closeSearch(); return; }
             _searchQuery  = q;
             _searchActive = true;
             _filteredList = bulletins.filter(b => {
                 const special = specialCards[b.num] || {};
-                return [
+                const textMatch = !q || [
                     special.title || `Bulletin #${b.num}`,
                     special.eyebrow || '',
                     special.status || '',
                     b.num
                 ].some(s => s.toLowerCase().includes(q));
+                const numberMatch = !bulletinFilter || String(b.num).replace(/^0+/, '') === bulletinFilter.replace(/^0+/, '');
+                return textMatch && numberMatch;
             });
             currentPage = 1;
             closeSearch();

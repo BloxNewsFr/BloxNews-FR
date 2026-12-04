@@ -375,7 +375,8 @@
             const confidenceHtml = item.verificationStatus === 'rumor'
                 ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Rumor · não confirmado' : 'Rumeur · non confirmé'}</div>`
                 : item.verificationStatus === 'confirmed'
-                    ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Confirmado' : 'Confirmé'}</div>` : '';
+                    ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Confirmado' : 'Confirmé'}</div>`
+                    : item._fromFirebase ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Fonte não informada · a verificar' : 'Source non indiquée · à vérifier'}</div>` : '';
             return `<div class="group-drawer__item" style="--drawer-cat-rgb:${data.rgb}">
                 <div onclick="openGroupItem('${groupId}',${i})">${thumb}</div>
                 <div class="group-drawer__item-label">

@@ -688,14 +688,26 @@
             let target = card.querySelector('.news-card__date, .group-card__date, .msg-card__date');
             if (target) {
                 target.textContent = label;
+                target.title = d.toLocaleString(/^pt-br$/i.test(document.documentElement.lang || '') ? 'pt-BR' : 'fr-FR', { dateStyle:'full', timeStyle:'short' });
+                target.setAttribute('aria-label', target.title);
             } else {
                 target = document.createElement('div');
                 target.className = 'news-card__date';
                 target.textContent = label;
+                target.title = d.toLocaleString(/^pt-br$/i.test(document.documentElement.lang || '') ? 'pt-BR' : 'fr-FR', { dateStyle:'full', timeStyle:'short' });
+                target.setAttribute('aria-label', target.title);
                 const eyebrow = card.querySelector('.news-card__eyebrow, .group-card__eyebrow, .msg-card__eyebrow');
                 if (eyebrow && eyebrow.parentNode) {
                     eyebrow.parentNode.insertBefore(target, eyebrow.nextSibling);
                 }
+            }
+            if (card.matches('.news-card,.msg-card,.secret-bulletin--firebase') && !card.querySelector('.custom-card-source,.card-source-meta')) {
+                const note = document.createElement('div');
+                note.className = 'card-source-meta';
+                note.textContent = /^pt-br$/i.test(document.documentElement.lang || '')
+                    ? 'Fonte não informada · verificação não indicada'
+                    : 'Source non indiquée · vérification non renseignée';
+                (card.querySelector('.news-card__content,.msg-card__body,.bulletin-content') || target.parentElement).append(note);
             }
         });
     }
@@ -824,9 +836,10 @@
         const linkedChips = _updateLinkedChipMarkup(update);
         let safeSourceUrl = '';
         try { const parsed = new URL(update.sourceUrl || ''); if (['http:', 'https:'].includes(parsed.protocol)) safeSourceUrl = e(parsed.href); } catch {}
-        const verificationLabel = update.verificationStatus === 'confirmed' ? 'Confirmé par la source' : update.verificationStatus === 'rumor' ? 'Rumeur · non confirmé' : 'À vérifier';
-        const sourceMarkup = (safeSourceUrl || update.verificationStatus === 'rumor' || update.verificationStatus === 'confirmed')
-            ? `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Source ↗</a>` : ''}</div>` : '';
+        const isPtBRUpdate = /^pt-br$/i.test(document.documentElement.lang || '');
+        const verificationLabel = update.verificationStatus === 'confirmed' ? (isPtBRUpdate ? 'Confirmado pela fonte' : 'Confirmé par la source') : update.verificationStatus === 'rumor' ? (isPtBRUpdate ? 'Rumor · não confirmado' : 'Rumeur · non confirmé') : (isPtBRUpdate ? 'A verificar' : 'À vérifier');
+        const sourceMissing = isPtBRUpdate ? 'Fonte não informada' : 'Source non indiquée';
+        const sourceMarkup = `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${isPtBRUpdate ? 'Fonte ↗' : 'Source ↗'}</a>` : `<span>${sourceMissing}</span>`}</div>`;
 
         // Utiliser shortDesc pour la card extérieure, avec fallback sur desc pour compatibilité
         const displayDesc = update.shortDesc || update.desc || '';
@@ -883,9 +896,9 @@
         const e = _ccEsc;
         let safeSourceUrl = '';
         try { const parsed = new URL(card.sourceUrl || ''); if (['http:', 'https:'].includes(parsed.protocol)) safeSourceUrl = e(parsed.href); } catch {}
-        const verificationLabel = card.verificationStatus === 'confirmed' ? 'Confirmé par la source' : card.verificationStatus === 'rumor' ? 'Rumeur · non confirmé' : 'À vérifier';
-        const sourceMarkup = (safeSourceUrl || card.verificationStatus === 'rumor' || card.verificationStatus === 'confirmed')
-            ? `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}</div>` : '';
+        const verificationLabel = card.verificationStatus === 'confirmed' ? cardText('Confirmé par la source', 'Confirmado pela fonte') : card.verificationStatus === 'rumor' ? cardText('Rumeur · non confirmé', 'Rumor · não confirmado') : cardText('À vérifier', 'A verificar');
+        const sourceMissing = cardText('Source non indiquée', 'Fonte não informada');
+        const sourceMarkup = `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer">${cardText('Source ↗', 'Fonte ↗')}</a>` : `<span>${sourceMissing}</span>`}</div>`;
         let html = '';
 
         const _cardTs = card.createdAt

@@ -9,9 +9,11 @@
   const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once:true }) : fn();
 
   function initSearch() {
+    let searchOpener = null;
     document.addEventListener('keydown', event => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        searchOpener = document.activeElement;
         if (typeof window.openSearch === 'function') window.openSearch();
         else document.getElementById('archiveJump')?.focus();
       }
@@ -24,6 +26,34 @@
       if (query && archiveInput) { archiveInput.value = query; archiveInput.dispatchEvent(new Event('input', { bubbles:true })); }
       return;
     }
+    const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', isPt ? 'Pesquisar no site' : 'Rechercher sur le site');
+    document.addEventListener('click', event => {
+      if (overlay.classList.contains('is-active')) return;
+      const opener = event.target.closest('[onclick*="openSearch"],#searchToggle,.search-toggle,.site-header__search');
+      if (opener) searchOpener = opener;
+    }, true);
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof window.closeSearch === 'function') window.closeSearch();
+        else overlay.classList.remove('is-active');
+        searchOpener?.focus?.();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href],[tabindex="0"]')].filter(el => el.offsetParent !== null);
+      if (!focusable.length) { event.preventDefault(); return; }
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay || event.target.closest('.search-close-btn')) setTimeout(() => searchOpener?.focus?.(), 0);
+    });
     if (!container.querySelector('.global-search-scopes')) {
       const scopes = document.createElement('nav');
       scopes.className = 'global-search-scopes';
@@ -33,14 +63,83 @@
       scopes.addEventListener('click', event => {
         const link = event.target.closest('a[data-route]');
         if (!link) return;
-        const q = document.getElementById('searchInput')?.value.trim();
-        if (q) { event.preventDefault(); location.href = `./${link.dataset.route}?q=${encodeURIComponent(q)}`; }
+        const target = new URL(link.dataset.route, location.href);
+        const targetParams = new URLSearchParams();
+        const routeQuery = document.getElementById('searchInput')?.value.trim();
+        if (routeQuery) targetParams.set('q', routeQuery);
+        const category = link.dataset.route === 'neo_bulletin.html' ? (container.querySelector('#searchCategoryFilter')?.value || new URLSearchParams(location.search).get('filterCategory')) : '';
+        const fruit = link.dataset.route === 'neo_bulletin.html' ? (container.querySelector('#searchFruitFilter')?.value.trim() || new URLSearchParams(location.search).get('fruit')) : '';
+        const bulletin = link.dataset.route === 'index.html' ? (container.querySelector('#searchBulletinFilter')?.value.trim() || new URLSearchParams(location.search).get('bulletin')) : '';
+        if (category) targetParams.set('filterCategory', category);
+        if (fruit) targetParams.set('fruit', fruit);
+        if (bulletin) targetParams.set('bulletin', bulletin.replace(/^#/, ''));
+        target.search = targetParams.toString();
+        if (target.search) { event.preventDefault(); location.href = target.href; }
       });
     }
+    let filters = container.querySelector('.global-search-filters');
+    if (!filters) {
+      filters = document.createElement('div');
+      filters.className = 'global-search-filters';
+      if (page === 'neo_bulletin.html') {
+        const categories = [...document.querySelectorAll('.leaks-tab[data-target]')].map(tab => ({ id:tab.dataset.target, label:tab.textContent.trim() }));
+        filters.innerHTML = `<label>${isPt ? 'Categoria' : 'Catégorie'}<select id="searchCategoryFilter"><option value="">${isPt ? 'Todas' : 'Toutes'}</option>${categories.map(item => `<option value="${safe(item.id)}">${safe(item.label)}</option>`).join('')}</select></label><label>${isPt ? 'Fruta' : 'Fruit'}<input id="searchFruitFilter" type="search" placeholder="${isPt ? 'Ex.: Dragon' : 'Ex. : Dragon'}"></label>`;
+      } else if (page === 'index.html') {
+        filters.innerHTML = `<label>${isPt ? 'Boletim #' : 'Bulletin n°'}<input id="searchBulletinFilter" type="search" inputmode="numeric" placeholder="${isPt ? 'Ex.: 026' : 'Ex. : 026'}"></label>`;
+      } else return;
+      container.append(filters);
+    }
+    if (!container.querySelector('.global-search-share')) {
+      const share = document.createElement('div');
+      share.className = 'global-search-share';
+      share.innerHTML = `<button type="button" id="searchShareBtn">${isPt ? 'Copiar link dos resultados' : 'Copier le lien des résultats'}</button><span id="searchShareStatus" role="status" aria-live="polite"></span>`;
+      container.append(share);
+      share.querySelector('button').addEventListener('click', async () => {
+        const url = makeSearchUrl(page);
+        try {
+          await navigator.clipboard.writeText(url.href);
+          share.querySelector('#searchShareStatus').textContent = isPt ? 'Link copiado.' : 'Lien copié.';
+        } catch {
+          share.querySelector('#searchShareStatus').textContent = url.href;
+        }
+      });
+    }
+    const filterValues = () => ({
+      category:container.querySelector('#searchCategoryFilter')?.value || '',
+      fruit:container.querySelector('#searchFruitFilter')?.value.trim() || '',
+      bulletin:container.querySelector('#searchBulletinFilter')?.value.trim() || '',
+    });
+    window.BloxSearchFilters = { get:filterValues };
+    function makeSearchUrl(route) {
+      const target = new URL(route || page, location.href);
+      const params = new URLSearchParams();
+      const q = document.getElementById('searchInput')?.value.trim();
+      const values = filterValues();
+      if (q) params.set('q', q);
+      if (values.category) params.set('filterCategory', values.category);
+      if (values.fruit) params.set('fruit', values.fruit);
+      if (values.bulletin) params.set('bulletin', values.bulletin.replace(/^#/, ''));
+      target.search = params.toString();
+      return target;
+    }
+    const params = new URLSearchParams(location.search);
+    if (container.querySelector('#searchCategoryFilter')) container.querySelector('#searchCategoryFilter').value = params.get('filterCategory') || '';
+    if (container.querySelector('#searchFruitFilter')) container.querySelector('#searchFruitFilter').value = params.get('fruit') || '';
+    if (container.querySelector('#searchBulletinFilter')) container.querySelector('#searchBulletinFilter').value = params.get('bulletin') || '';
+    filters.addEventListener('input', event => {
+      if (!event.target.matches('input')) return;
+      const qInput = document.getElementById('searchInput');
+      if (qInput) qInput.dispatchEvent(new Event('input', { bubbles:true }));
+    });
+    filters.addEventListener('change', event => {
+      if (!event.target.matches('select')) return;
+      const qInput = document.getElementById('searchInput');
+      if (qInput) qInput.dispatchEvent(new Event('input', { bubbles:true }));
+    });
     const current = container.querySelector(`[data-route="${CSS.escape(page)}"]`);
     current?.setAttribute('aria-current','page');
-    const query = new URLSearchParams(location.search).get('q');
-    if (query) {
+    const query = params.get('q');
+    if (query || params.has('filterCategory') || params.has('fruit') || params.has('bulletin')) {
       const input = document.getElementById('searchInput');
       if (input && typeof window.executeSearch === 'function') {
         input.value = query;
@@ -371,6 +470,19 @@
     icons.prepend(widget);
     const trigger = widget.querySelector('button');
     const panel = widget.querySelector('.site-notification__panel');
+    if (document.getElementById('settingsToggle')) {
+      const manage = document.createElement('button');
+      manage.type = 'button';
+      manage.className = 'site-notification__manage';
+      manage.textContent = isPt ? 'Gerenciar preferências' : 'Gérer mes préférences';
+      manage.addEventListener('click', () => {
+        widget.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        document.getElementById('settingsToggle')?.click();
+        setTimeout(() => document.getElementById('settingsAnnouncementDmToggle')?.focus(), 120);
+      });
+      panel.append(manage);
+    }
     const render = () => {
       const state = getState();
       const unread = Math.max(0, state.items.filter(item => item.created > state.seen).length);
