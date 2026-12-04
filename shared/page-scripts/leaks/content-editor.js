@@ -885,7 +885,8 @@
 
         // Si la card appartient à un groupe, ne pas la rendre individuellement —
         // elle sera intégrée dans GROUP_DATA par _syncGroupCards
-        if (GROUP_BADGE_MAP && GROUP_BADGE_MAP[card.badge]) return;
+        if ((typeof CARD_GROUP_MAP !== 'undefined' && CARD_GROUP_MAP[card.id]) ||
+            (GROUP_BADGE_MAP && GROUP_BADGE_MAP[card.badge])) return;
         let grid = section.querySelector('.news-grid');
         if (!grid) {
             grid = document.createElement('div');

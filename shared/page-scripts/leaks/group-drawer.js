@@ -116,13 +116,13 @@
         return b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/s$/i, '').toLowerCase();
     }
 
+    const CARD_GROUP_MAP = Object.create(null);
     let _autoGroupCounter = 0;
 
     function _autoCreateGroups(fbCards) {
+        // Repartir des associations par ID pour éviter les collisions de badge.
+        Object.keys(CARD_GROUP_MAP).forEach(id => delete CARD_GROUP_MAP[id]);
         // Nettoyer les anciens groupes auto
-        Object.keys(GROUP_BADGE_MAP).forEach(k => {
-            if (GROUP_BADGE_MAP[k] && GROUP_BADGE_MAP[k].startsWith('auto_')) delete GROUP_BADGE_MAP[k];
-        });
         Object.keys(GROUP_DATA).forEach(k => {
             if (k.startsWith('auto_')) delete GROUP_DATA[k];
         });
@@ -132,7 +132,8 @@
         const groups = new Map();
         fbCards.forEach(card => {
             if (!card.badge) return;
-            const key = _normalizeBadge(card.badge);
+            // Un même badge peut désigner des cartes de rubriques différentes.
+            const key = `${card.sectionId || 'unknown'}::${_normalizeBadge(card.badge)}`;
             if (!groups.has(key)) groups.set(key, []);
             groups.get(key).push(card);
         });
@@ -159,7 +160,7 @@
                 hex: hex, rgb: rgb, items: []
             };
             cards.forEach(c => {
-                GROUP_BADGE_MAP[c.badge] = gid;
+                CARD_GROUP_MAP[c.id] = gid;
                 groupedIds.add(c.id);
                 const _cardTs = c.createdAt
                     ? new Date(c.createdAt)
@@ -225,7 +226,7 @@
         });
         // Injecter chaque card Firebase dans le groupe correspondant
         fbCards.forEach(card => {
-            const groupId = GROUP_BADGE_MAP[card.badge];
+            const groupId = CARD_GROUP_MAP[card.id] || GROUP_BADGE_MAP[card.badge];
             if (!groupId || !GROUP_DATA[groupId]) return;
             const g = GROUP_DATA[groupId];
             // Éviter les doublons
