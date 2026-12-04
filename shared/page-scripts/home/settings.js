@@ -165,29 +165,96 @@
     }
 
     async function _deleteBulletinPrompt(btn) {
-        const num = prompt('Numéro du bulletin à supprimer (ex: 025) :');
-        if (!num) return;
-        const padded = String(num).padStart(3, '0');
-        if (!/^\d{3}$/.test(padded) || padded === '000') { alert('Numéro invalide.'); return; }
-        const password = prompt('Mot de passe de suppression :');
-        if (!password) return;
-        if (!confirm(`Supprimer définitivement le bulletin #${padded} ?\n\nFichiers, carte d'accueil et entrée d'archive seront retirés.`)) return;
+        const isPt = /^pt-br$/i.test(document.documentElement.lang || '') || /\.pt-br\.html$/i.test(location.pathname);
+        const t = isPt ? {
+            title:'Excluir boletim', subtitle:'Ação permanente • confirme os dados antes de continuar', number:'Número do boletim', numberHint:'Ex.: 025', password:'Senha de exclusão', passwordHint:'Digite a senha', warning:'Isso removerá os arquivos do boletim, o cartão da página inicial e o registro do arquivo.', cancel:'Cancelar', submit:'Excluir boletim', loading:'Excluindo…', invalid:'Digite um número de boletim válido.', missingPassword:'Digite a senha de exclusão.', missingCreator:'O gerenciador não carregou. Atualize a página.', success:'Boletim removido. As páginas do GitHub podem levar alguns minutos para atualizar.', error:'Não foi possível excluir o boletim: ', close:'Fechar'
+        } : {
+            title:'Supprimer un bulletin', subtitle:'Action définitive • vérifie les informations avant de continuer', number:'Numéro du bulletin', numberHint:'Ex. : 025', password:'Mot de passe de suppression', passwordHint:'Saisis le mot de passe', warning:'Les fichiers du bulletin, sa carte d’accueil et son entrée d’archive seront supprimés.', cancel:'Annuler', submit:'Supprimer le bulletin', loading:'Suppression…', invalid:'Saisis un numéro de bulletin valide.', missingPassword:'Saisis le mot de passe de suppression.', missingCreator:'Le gestionnaire n’est pas chargé. Recharge la page.', success:'Bulletin supprimé. GitHub peut prendre quelques minutes pour actualiser les pages.', error:'Impossible de supprimer le bulletin : ', close:'Fermer'
+        };
 
-        try {
-            if (!window.BulletinCreator || typeof window.BulletinCreator.deleteBulletin !== 'function') {
-                alert('Créateur non chargé. Recharge la page.');
-                return;
-            }
-            _settingsFeedback(btn, 'Suppression…');
-            const res = await window.BulletinCreator.deleteBulletin(padded, password);
-            alert('✅ Bulletin #' + padded + ' supprimé !' + (res && res.deleted ? ` (${res.deleted} fichier(s))` : '') +
-                '\n\nGitHub Pages peut prendre 1–2 min pour refléter la suppression.');
-            _settingsFeedback(btn, '✓ Supprimé');
-            setTimeout(() => location.reload(), 1200);
-        } catch (e) {
-            alert('Erreur : ' + e.message);
-            _settingsFeedback(btn, '✕ Échec');
+        let overlay = document.getElementById('bulletinDeleteDialog');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'bulletinDeleteDialog';
+            overlay.className = 'settings-overlay bulletin-delete-overlay';
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.innerHTML = `<form class="settings-panel bulletin-delete-panel" role="dialog" aria-modal="true" aria-labelledby="bulletinDeleteTitle">
+                <header class="bulletin-delete-header"><span class="bulletin-delete-icon" aria-hidden="true">!</span><div><h2 id="bulletinDeleteTitle"></h2><p class="bulletin-delete-subtitle"></p></div><button type="button" class="bulletin-delete-close" aria-label="${t.close}">×</button></header>
+                <div class="bulletin-delete-body"><label class="bulletin-delete-label" for="bulletinDeleteNumber"></label><input id="bulletinDeleteNumber" class="bulletin-delete-input" type="text" inputmode="numeric" autocomplete="off" maxlength="3"><label class="bulletin-delete-label" for="bulletinDeletePassword"></label><input id="bulletinDeletePassword" class="bulletin-delete-input" type="password" autocomplete="current-password"><p class="bulletin-delete-warning"></p><div class="bulletin-delete-status" role="status" aria-live="polite"></div></div>
+                <footer class="bulletin-delete-actions"><button type="button" class="bulletin-delete-cancel"></button><button type="submit" class="bulletin-delete-submit"></button></footer>
+            </form>`;
+            document.body.appendChild(overlay);
         }
+
+        const form = overlay.querySelector('form');
+        const numberInput = overlay.querySelector('#bulletinDeleteNumber');
+        const passwordInput = overlay.querySelector('#bulletinDeletePassword');
+        const status = overlay.querySelector('.bulletin-delete-status');
+        const submit = overlay.querySelector('.bulletin-delete-submit');
+        const cancel = overlay.querySelector('.bulletin-delete-cancel');
+        const closeButton = overlay.querySelector('.bulletin-delete-close');
+        const previousOverflow = document.body.style.overflow;
+        overlay.querySelector('#bulletinDeleteTitle').textContent = t.title;
+        overlay.querySelector('.bulletin-delete-subtitle').textContent = t.subtitle;
+        overlay.querySelector('label[for="bulletinDeleteNumber"]').textContent = t.number;
+        overlay.querySelector('label[for="bulletinDeletePassword"]').textContent = t.password;
+        overlay.querySelector('.bulletin-delete-warning').textContent = t.warning;
+        overlay.querySelector('.bulletin-delete-cancel').textContent = t.cancel;
+        submit.textContent = t.submit;
+        numberInput.placeholder = t.numberHint;
+        passwordInput.placeholder = t.passwordHint;
+        status.textContent = '';
+        submit.disabled = false;
+        cancel.disabled = false;
+        closeButton.disabled = false;
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        numberInput.focus();
+
+        const close = () => {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = previousOverflow;
+            if (onEscape) document.removeEventListener('keydown', onEscape);
+            btn?.focus();
+        };
+        cancel.onclick = close;
+        closeButton.onclick = close;
+        overlay.onclick = event => { if (event.target === overlay) close(); };
+        const onEscape = event => {
+            if (event.key === 'Escape' && overlay.classList.contains('is-open')) { close(); document.removeEventListener('keydown', onEscape); }
+        };
+        document.addEventListener('keydown', onEscape);
+        form.onsubmit = async event => {
+            event.preventDefault();
+            const rawNumber = numberInput.value.trim();
+            const padded = rawNumber.padStart(3, '0');
+            if (!/^\d{3}$/.test(padded) || padded === '000') { status.textContent = t.invalid; status.className = 'bulletin-delete-status is-error'; numberInput.focus(); return; }
+            const password = passwordInput.value;
+            if (!password) { status.textContent = t.missingPassword; status.className = 'bulletin-delete-status is-error'; passwordInput.focus(); return; }
+            if (!window.BulletinCreator || typeof window.BulletinCreator.deleteBulletin !== 'function') {
+                status.textContent = t.missingCreator; status.className = 'bulletin-delete-status is-error'; return;
+            }
+            submit.disabled = true;
+            cancel.disabled = true;
+            closeButton.disabled = true;
+            status.className = 'bulletin-delete-status is-loading';
+            status.textContent = t.loading;
+            try {
+                const result = await window.BulletinCreator.deleteBulletin(padded, password);
+                status.className = 'bulletin-delete-status is-success';
+                status.textContent = t.success;
+                _settingsFeedback(btn, '✓ Supprimé');
+                setTimeout(() => location.reload(), 1800);
+            } catch (error) {
+                status.className = 'bulletin-delete-status is-error';
+                status.textContent = t.error + (error?.message || 'Erreur inconnue.');
+                submit.disabled = false;
+                cancel.disabled = false;
+                closeButton.disabled = false;
+            }
+        };
     }
 
     // ── Appliquer les préférences sauvegardées au chargement ─────

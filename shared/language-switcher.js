@@ -16,6 +16,7 @@
     var ptPath = isPt ? path : path.replace(/\.html?$/i, '.pt-br.html');
     var suffix = window.location.search + window.location.hash;
     var LANGUAGE_KEY = 'bloxnews_language';
+    var LANGUAGE_PENDING_KEY = 'bloxnews_language_pending_sync';
     var CREATOR_MODE_KEY = 'bloxnews_creator_mode';
     var LANGUAGE_RELAY = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
 
@@ -65,6 +66,7 @@
         return fetch(LANGUAGE_RELAY, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
             body: JSON.stringify({ action: action, discordAccessToken: token, ...(language ? { language: language } : {}) })
         }).then(function (response) {
             return response.json().catch(function () { return {}; }).then(function (result) {
@@ -95,17 +97,40 @@
         language = language === 'pt-BR' ? 'pt-BR' : 'fr';
         setLocalLanguage(language);
         if (!accessToken()) { navigateToLanguage(language); return; }
-        relayLanguage('statsSetLanguage', language)
-            .then(function () { navigateToLanguage(language); })
-            .catch(function (error) {
-                window.alert(language === 'pt-BR'
-                    ? 'A língua ficou salva neste dispositivo, mas não foi sincronizada com sua conta. Tente novamente.'
-                    : 'La langue est enregistrée sur cet appareil, mais n’a pas été synchronisée avec ton compte. Réessaie.');
-            });
+        try { window.localStorage.setItem(LANGUAGE_PENDING_KEY, language); } catch (_) {}
+        // Le choix local s’applique sans attendre le réseau. La synchronisation
+        // peut se terminer après le changement de page grâce à keepalive.
+        syncPendingLanguage(language);
+        navigateToLanguage(language);
+    }
+
+    function syncPendingLanguage(language) {
+        if (!accessToken()) return Promise.resolve(false);
+        var delays = [0, 500, 1400];
+        function attempt(index) {
+            if (index >= delays.length) return Promise.resolve(false);
+            return new Promise(function (resolve) { window.setTimeout(resolve, delays[index]); })
+                .then(function () { return relayLanguage('statsSetLanguage', language); })
+                .then(function () {
+                    try {
+                        if (window.localStorage.getItem(LANGUAGE_PENDING_KEY) === language) window.localStorage.removeItem(LANGUAGE_PENDING_KEY);
+                    } catch (_) {}
+                    return true;
+                })
+                .catch(function () { return attempt(index + 1); });
+        }
+        return attempt(0);
     }
 
     function syncAccountLanguage(localPreference) {
         if (!accessToken()) return Promise.resolve(localPreference || (isPt ? 'pt-BR' : 'fr'));
+        var pendingLanguage = safeGet(LANGUAGE_PENDING_KEY);
+        if (pendingLanguage === 'fr' || pendingLanguage === 'pt-BR') {
+            return syncPendingLanguage(pendingLanguage).then(function () {
+                setLocalLanguage(pendingLanguage);
+                return pendingLanguage;
+            });
+        }
         return relayLanguage('statsGetLanguage').then(function (savedLanguage) {
             if (savedLanguage === 'fr' || savedLanguage === 'pt-BR') {
                 setLocalLanguage(savedLanguage);
