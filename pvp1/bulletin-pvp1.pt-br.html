@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Registro de Balanceamento – Patch 001 de PvP de Verão – BloxNews FR</title>
+<meta content="article" property="og:type"/>
+<meta content="Notícias do Blox Frutas" property="og:site_name"/>
+<meta content="Atualização de PvP de Verão 001 – Notas de equilíbrio" property="og:title"/>
+<meta content="A maior atualização de equilíbrio de PvP de todos os tempos: mais de 100 mudanças nas Frutas, nos Estilos de Luta, nas Espadas, nas Armas de Fogo, nas Raças e no Instinto." property="og:description"/>
+<meta content="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/img/PvpChanges.png" property="og:image"/>
+<meta content="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/bulletin-pvp1.pt-br.html" property="og:url"/>
+<meta content="pt_BR" property="og:locale"/><meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../shared/bf_logo.png?v=2" rel="icon" sizes="512x512" type="image/png"/>
+<link href="../icons/icon-192x192.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&amp;family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="./bulletin-pvp1.css" rel="stylesheet"/>
+<link href="../shared/site-experience.css" rel="stylesheet"/>
+<link href="../shared/bulletin-lightbox.css" rel="stylesheet"/>
+<link href="../astuces/astuces.css" rel="stylesheet"/>
+    <!-- hreflang:start -->
+    <link rel="canonical" href="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/bulletin-pvp1.pt-br.html">
+    <link rel="alternate" hreflang="fr" href="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/bulletin-pvp1.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/bulletin-pvp1.pt-br.html">
+    <link rel="alternate" hreflang="x-default" href="https://bloxnewsfr.github.io/BloxNews-FR/pvp1/bulletin-pvp1.html">
+    <!-- hreflang:end -->
+</head>
+<body>
+<!-- BG -->
+<div class="site-background">
+<img alt="" src="../shared/bg.png"/>
+</div>
+<!-- HEADER -->
+<header class="site-header">
+<div class="site-header__logo">
+<img alt="BloxNews FR" class="logo" src="../BF_news.png"/>
+</div>
+<nav>
+<ul class="site-nav">
+<li><a href="https://www.roblox.com/fr/games/2753915549/Blox-Fruits">Jogo</a></li>
+<li><a href="../index.pt-br.html">Notícias</a></li>
+<li><a href="../neo_bulletin.pt-br.html">Vazamentos</a></li>
+<li><a href="../archives.pt-br.html">Arquivos</a></li>
+</ul>
+</nav>
+<div class="site-header__icons">
+<span aria-label="Rechercher" class="material-symbols-outlined" onclick="openSearch()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSearch()}" role="button" tabindex="0" title="Rechercher" translate="no">search</span>
+<span aria-label="Changer de thème" class="material-symbols-outlined dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDarkMode()}" role="button" tabindex="0" title="Dark Mode" translate="no">dark_mode</span>
+<div class="discord-skeleton" id="discordSkeleton"></div>
+<button class="discord-login-btn" id="discordLoginBtn" onclick="_discordLogin()" style="display:none">
+<svg fill="none" height="12" translate="no" viewbox="0 0 71 55" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.44077 45.4204 0.52529C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.52529C25.5141 0.44359 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="white"></path>
+</svg>
+            Entrar
+        </button>
+<div class="discord-user-pill" id="discordUserPill">
+<img alt="Avatar" class="discord-avatar" id="discordAvatar" src=""/>
+<span class="discord-username" id="discordUsername"></span>
+<span class="discord-chevron">▼</span>
+<div class="discord-dropdown" id="discordDropdown">
+<div class="discord-dropdown-header">
+<img alt="" class="discord-dropdown-avatar" id="discordDropdownAvatar" src=""/>
+<div>
+<div class="discord-dropdown-name" id="discordDropdownName"></div>
+<div class="discord-dropdown-tag" id="discordDropdownTag">Conectado pelo Discord</div>
+</div>
+</div>
+<div class="discord-dropdown-body">
+<div class="discord-dropdown-item" onclick="_discordLogout()">
+<span>🚪</span> Sair
+                    </div>
+</div>
+</div>
+</div>
+<span aria-expanded="false" aria-label="Menu" class="material-symbols-outlined mobile-menu-btn" id="menuToggle" role="button" translate="no">menu</span>
+</div>
+</header>
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+<nav aria-hidden="true" class="mobile-nav-dropdown" id="mobileNav">
+<div class="mnav-header">
+<span class="mnav-header__title">Menu</span>
+<button aria-label="Fechar" class="mnav-close" id="mobileNavClose"><span class="material-symbols-outlined" translate="no">close</span></button>
+</div>
+<div class="mnav-links">
+<a class="mnav-link" href="https://www.roblox.com/fr/games/2753915549/Blox-Fruits"><span class="material-symbols-outlined mnav-link__icon" translate="no">sports_esports</span> Jogar</a>
+<a class="mnav-link" href="../index.pt-br.html"><span class="material-symbols-outlined mnav-link__icon" translate="no">newspaper</span> Notícias</a>
+<a class="mnav-link" href="../neo_bulletin.pt-br.html"><span class="material-symbols-outlined mnav-link__icon" translate="no">key</span> Vazamentos</a>
+<a class="mnav-link" href="../archives.pt-br.html"><span class="material-symbols-outlined mnav-link__icon" translate="no">inventory_2</span> Arquivos</a>
+</div>
+</nav>
+<!-- MAIN -->
+<main class="bulletin-container">
+<div class="blue-banner">The Balance Blog – Atualização 001 de PvP de Verão</div>
+<!-- HERO IMAGE -->
+<div class="hero-image-wrapper">
+<img alt="" src="../pvp1/img/PvpChanges.png"/>
+</div>
+<div class="publish-date">6 de agosto de 2026</div>
+<div class="journal-header">
+<h1 class="journal-title">Notas da atualização de PvP de Verão</h1>
+<p class="journal-subtitle">A maior atualização de equilíbrio de PvP de todos os tempos</p>
+<div class="journal-meta">Patch de balanceamento: 001 | 6 de agosto de 2026</div>
+</div>
+<div class="dashed-line"></div>
+<!-- INTRO -->
+<div class="intro-box">
+<h2>Um monte de mudanças para reformular o PvP</h2>
+<img alt="Reunião dos desenvolvedores – Atualização de PvP de Verão" class="intro-img" src="../pvp1/img/FSMeeting.png"/>
+<p>A <strong>Atualização de Balanceamento de Verão de 2026</strong> é a maior atualização de balanceamento já lançada, com mais de 100 mudanças nas Frutas, nos Estilos de Luta, nas Espadas, nas Armas de Fogo, nas Raças e nas mecânicas do Instinto.</p>
+<p>Algumas combinações já conhecidas dominam o PvP há muito tempo, enquanto outras têm tido dificuldade para encontrar seu espaço. Essa atualização tem como objetivo revolucionar o meta, reduzindo as opções dominantes e dando às Frutas, Armas e Estilos de Luta subutilizados melhores hitboxes, habilidades mais rápidas, novas ferramentas úteis e, em alguns casos, <strong>um comportamento totalmente novo</strong>.</p>
+<p>Você pode acabar redescobrindo velhos favoritos, experimentando combinações inusitadas e repensando as configurações com as quais contava. Com tantas mudanças ao mesmo tempo, o PvP pode parecer um pouco caótico no começo — é isso que torna uma atualização tão grande tão empolgante!</p>
+<p><strong>O equilíbrio vai continuar mudando depois que essas mudanças forem implementadas.</strong> Ajustes nos valores, nas mecânicas e nas interações podem ser feitos depois de observarmos o meta em condições reais.</p>
+</div>
+<!-- OVERVIEW -->
+<div class="overview-box" id="overview">
+<div class="ov-eyebrow">Visão geral da atualização</div>
+<div class="ov-title">Visão geral das mudanças</div>
+<p class="ov-desc">Aqui está, num resumo rápido, quais Frutas, Espadas, Armas, Raças, Estilos de Luta e mecânicas foram alteradas.</p>
+<hr class="ov-divider"/>
+<!-- BUFFS 26 -->
+<div class="ov-section">
+<div class="ov-section-head">
+<div class="ov-section-title buff">▲ BUFFS</div>
+<span class="ov-count buff">26</span>
+</div>
+<div class="ov-icons">
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Dark.png.webp"/></div>Dark</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_DarkBlade.webp"/></div>Dark Blade</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/FS_Bulletin_DeathStep.png.webp"/></div>Death Step</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Dough.png.webp"/></div>Dough</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/BF_Dragon_Hybrid.png.webp"/></div>Dragon (H)</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Eagle.png.webp"/></div>Eagle</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Fiend.png.webp"/></div>Fiend</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Flame.png.webp"/></div>Flame</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Gas.png.webp"/></div>Gas</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Ghost.png.webp"/></div>Ghost</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Ice.png.webp"/></div>Ice</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Instinct.png.webp"/></div>Instinct</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_Kabucha.webp"/></div>Kabucha</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Mammoth.png.webp"/></div>Mammoth</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Phoenix.png.webp"/></div>Phoenix</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Pole_2ndForm.webp"/></div>Pole V2</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Quake.png.webp"/></div>Quake</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Sand.png.webp"/></div>Sand</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/FS_Bulletin_SharkmanKarate.png.webp"/></div>Sharkman K.</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Spider.png.webp"/></div>Spider</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Tiger.png.webp"/></div>Tiger</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_TwinHooks.webp"/></div>Twin Hooks</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_VenomBow.webp"/></div>Venom Bow</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Werewolf.png.webp"/></div>Werewolf</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Yeti.png.webp"/></div>Yeti</div>
+<div class="ov-item"><div class="ov-icon-slot buff"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Gun.png.webp"/></div>Gun M1s</div>
+</div>
+</div>
+<!-- NERFS 8 -->
+<div class="ov-section">
+<div class="ov-section-head">
+<div class="ov-section-title nerf">▼ NERFS</div>
+<span class="ov-count nerf">8</span>
+</div>
+<div class="ov-icons">
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Dragonheart.webp"/></div>Dragonheart</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Empyrean.png.webp"/></div>Empyrean Kitsune</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Ghoul_Bulletin.png.webp"/></div>Ghoul v4</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Kitsune.png.webp"/></div>Kitsune</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Lightning.png.webp"/></div>Lightning</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/FS_Bulletin_SanguineArt.png.webp"/></div>Sanguine</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_SkullGuitar.webp"/></div>Skull Guitar</div>
+<div class="ov-item"><div class="ov-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Yama.webp"/></div>Yama</div>
+</div>
+</div>
+<!-- ADJUSTED 5 -->
+<div class="ov-section">
+<div class="ov-section-head">
+<div class="ov-section-title adj">↺ AJUSTADO</div>
+<span class="ov-count adj">5</span>
+</div>
+<div class="ov-icons">
+<div class="ov-item"><div class="ov-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Control.png.webp"/></div>Control</div>
+<div class="ov-item"><div class="ov-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Diamond.png.webp"/></div>Diamond</div>
+<div class="ov-item"><div class="ov-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Pain.png.webp"/></div>Pain</div>
+<div class="ov-item"><div class="ov-icon-slot adj"><img alt="" src="../pvp1/img/icons/Shark_Bulletin.png.webp"/></div>Shark v4</div>
+<div class="ov-item"><div class="ov-icon-slot adj"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_TrueTripleKatana.webp"/></div>True Triple Katana</div>
+</div>
+</div>
+</div>
+<!-- JUMP BAR -->
+<div class="jump-bar">
+<span class="jump-label">Ir para:</span>
+<a class="jump-btn" href="#fruits">Frutas</a>
+<a class="jump-btn" href="#fighting-styles">Estilos de Luta</a>
+<a class="jump-btn" href="#swords">Espadas</a>
+<a class="jump-btn" href="#guns">Armas de fogo</a>
+<a class="jump-btn" href="#races">Raças</a>
+<a class="jump-btn" href="#systems">Sistemas</a>
+</div>
+<!-- FILTER BAR -->
+<div class="filter-bar">
+<div class="filter-search">
+<span class="material-symbols-outlined" translate="no">search</span>
+<input autocomplete="off" id="filterInput" placeholder="Pesquisar uma Fruta, Estilo, Espada, Arma, Raça..." type="text"/>
+<button aria-label="Apagar a pesquisa" class="filter-clear-btn" id="filterClearBtn" onclick="resetFilters()" type="button">✕</button>
+</div>
+<div class="filter-btns">
+<button class="filter-btn active" data-filter="all" onclick="setFilter(this)" type="button">Todas as alterações</button>
+<button class="filter-btn buff" data-filter="buff" onclick="setFilter(this)" type="button">Buffs</button>
+<button class="filter-btn nerf" data-filter="nerf" onclick="setFilter(this)" type="button">Nervos</button>
+<button class="filter-btn adj" data-filter="adj" onclick="setFilter(this)" type="button">Ajustado</button>
+</div>
+</div>
+<div class="filter-empty" id="filterEmpty">Nenhum resultado corresponde à sua busca.</div>
+<!-- ==================== FRUITS ==================== -->
+<div aria-expanded="true" class="cat-header" id="fruits" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Fruit.png.webp"/></div>
+<div class="cat-header-title">Frutas</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Control.png.webp"/></div>
+<div class="item-name">Controle</div>
+<span class="item-badge adj"><span class="badge-dot"></span>Adjusted</span>
+</div>
+<div class="section-label">Fora do domínio</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">A recarga aumentou em 4 segundos; a área de acerto diminuiu em 10%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O tempo de recarga aumentou em 4 segundos.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Atraso final aumentado em 0,25 segundo em caso de toque.</div></div>
+</div>
+<hr class="section-sep"/>
+<div class="section-label">Modo Dagger</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">M1</div><div class="change-desc">Dano aumentado em 350%; recarga aumentada em 250%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Atraso final aumentado em 0,25 segundo; alcance reduzido em 10%; área de acerto reduzida em 10%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Atraso final aumentado em 0,5 segundo; alcance reduzido em 10%; área de acerto reduzida em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Dark.png.webp"/></div>
+<div class="item-name">Dark</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Não causa mais atordoamento em si mesmo; alcance aumentado em 25%; área de acerto aumentada em 25%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora neutraliza o Instinto; o end-lag é reduzido em 25%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">A área de acerto aumentou em 15%. Quando em manutenção total, a duração do atordoamento do último golpe aumenta em 50%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Tempo de lançamento reduzido em 25%; atraso final reduzido em 25%; velocidade de deslocamento aumentada em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Diamond.png.webp"/></div>
+<div class="item-name">Diamante</div>
+<span class="item-badge adj"><span class="badge-dot"></span>Adjusted</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">M1</div><div class="change-desc">Não interrompe mais o Instinto; recarga reduzida em 20%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Causa um atordoamento de 1 segundo.</div></div>
+<div class="change-row"><div class="key-badge">TODOS</div><div class="change-desc">Todos os danos são reduzidos em 10%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Dough.png.webp"/></div>
+<div class="item-name">Dough</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z · TAP</div><div class="change-desc">Hitbox aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">Z · HOLD</div><div class="change-desc">Velocidade de movimento aumentada em 20%; hitbox aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O atraso de reação ao ser atingido foi reduzido em 20%; a área de acerto aumentou em 20% nas duas variantes.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">A área de acerto aumentou em 25%; a duração do atordoamento aumentou em 40%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">O tempo máximo de manutenção passou de 3 para 4 segundos; o tempo de lançamento foi reduzido em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/BF_Dragon_Hybrid.png.webp"/></div>
+<div class="item-name">Dragon (Híbrido)</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Híbrido</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora anula o Instinto; hitbox aumentada em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Eagle.png.webp"/></div>
+<div class="item-name">Eagle</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">O end-lag foi reduzido em 20%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O tempo de recarga diminuiu em 45%; a velocidade de movimento aumentou em 25%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">A área de acerto aumentou em 20%; a duração do atordoamento aumentou em 30%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Velocidade de voo aumentada em 30%.</div></div>
+<div class="change-row"><div class="key-badge">VÔO</div><div class="change-desc">A barra de energia se esgota mais rápido se você estiver com uma arma de fogo ou uma espada equipada durante o voo.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Empyrean.png.webp"/></div>
+<div class="item-name">Empyrean Kitsune</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="section-label">Não processado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z · TAP</div><div class="change-desc">Não destrua mais o Instinto.</div></div>
+<div class="change-row"><div class="key-badge">Z · HOLD</div><div class="change-desc">Dano reduzido em 30%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora é canalizada ao tocar; o usuário não pode lançar outra habilidade antes do fim da animação.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O end-lag aumentou em 0,3 segundo.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Fiend.png.webp"/></div>
+<div class="item-name">Fiend</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z · TAP</div><div class="change-desc">O tempo de preparação foi reduzido em 20%; a área de acerto foi aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">Z · HOLD</div><div class="change-desc">Tempo de lançamento reduzido para 0,75 segundo.</div></div>
+<div class="change-row"><div class="key-badge">X · HOLD</div><div class="change-desc">Tempo de lançamento reduzido em 20%; alcance aumentado; área de acerto aumentada em 25%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O end-lag foi reduzido em 60%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Hitbox aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">TODOS</div><div class="change-desc">Todo o dano aumenta em 17%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Flame.png.webp"/></div>
+<div class="item-name">Chama</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Velocidade de deslocamento aumentada em 40%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Tempo de lançamento reduzido em 30%; velocidade de deslocamento aumentada em 30%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Recarga reduzida em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Gas.png.webp"/></div>
+<div class="item-name">Gás</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Hitbox aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Dano aumentado em 30%; tempo de recarga reduzido em 30%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Ghost.png.webp"/></div>
+<div class="item-name">Ghost</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Tempo de lançamento reduzido em 50%; duração do atordoamento aumentada de 1 para 1,2 segundo.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Alcance aumentado em 15%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O knockback foi reduzido em 30%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc"><strong>Novidade:</strong> Os fantasmas invocados receberam uma grande atualização e agora podem reproduzir as habilidades das espadas.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Tempo de lançamento reduzido em 50%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Ice.png.webp"/></div>
+<div class="item-name">Gelo</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora anula o Instinto; hitbox aumentada em 25%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Velocidade de deslocamento aumentada em 60%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Pode ser usado no ar.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Kitsune.png.webp"/></div>
+<div class="item-name">Kitsune</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="section-label">Não processado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z · TAP</div><div class="change-desc">Não interrompe mais o Instinto; agora pode ser desviado pelo Instinto.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora é canalizada ao tocar; o usuário não pode lançar outra habilidade antes do fim da animação.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O end-lag aumentou em 0,3 segundo.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Lightning.png.webp"/></div>
+<div class="item-name">Lightning</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">V · TAP</div><div class="change-desc">Hitbox reduzida em 10%.</div></div>
+<div class="change-row"><div class="key-badge">V · HOLD</div><div class="change-desc">A hitbox obtida ao carregar tem uma redução de 25%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Mammoth.png.webp"/></div>
+<div class="item-name">Mammoth</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">TODOS</div><div class="change-desc">Todos os danos aumentam em 10%.</div></div>
+</div>
+<hr class="section-sep"/>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">DASH</div><div class="change-desc">A distância do dash aumentou em 10%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot adj"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Pain.png.webp"/></div>
+<div class="item-name">Pão</div>
+<span class="item-badge adj"><span class="badge-dot"></span>Adjusted</span>
+</div>
+<div class="section-label">Last Stand</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">PASSIVA</div><div class="change-desc">O Last Stand mantém o usuário em combate enquanto estiver ativo. A vida volta ao máximo e vai diminuindo aos poucos; a cura fica desativada. Eliminar um jogador adversário desativa o Last Stand e zera o contador — os NPCs não contam.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Phoenix.png.webp"/></div>
+<div class="item-name">Phoenix</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Despertado · Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">M1</div><div class="change-desc">Dano aumentado em 20%; área de acerto aumentada em 20%; área de acerto da explosão aumentada em 20%.</div></div>
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Dano aumentado em 15%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Redução de 40% no consumo de energia.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Quake.png.webp"/></div>
+<div class="item-name">Quake</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Dano aumentado em 20%; atraso de resposta reduzido em 70%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Dano aumentado em 40%; tempo de preparação reduzido em 30%; atraso pós-ataque reduzido em 30%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Dano aumentado em 40%; tempo de preparação reduzido em 30%; atraso pós-ataque reduzido em 30%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Dano aumentado em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Sand.png.webp"/></div>
+<div class="item-name">Sand</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O atraso final em caso de toque é reduzido em 40%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">O end-lag foi reduzido em 60%; a hitbox foi aumentada em 25%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">A força do vórtice aumentou em 100%, atraindo os inimigos muito mais para o centro; o tempo de lançamento diminuiu em 50%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Velocidade de voo aumentada em 25%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Spider.png.webp"/></div>
+<div class="item-name">Spider</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Acordado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Dano aumentado em 50%; alcance aumentado em 20%; área de acerto aumentada em 60%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">A área de acerto aumentou em 30%; a duração do atordoamento aumentou em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Tiger.png.webp"/></div>
+<div class="item-name">Tiger</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O tempo de preparação foi reduzido em 20%; a área de acerto foi aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">C · TAP</div><div class="change-desc">Velocidade de movimento aumentada em 20%; hitbox aumentada em 10%.</div></div>
+<div class="change-row"><div class="key-badge">C · HOLD</div><div class="change-desc">Tempo de lançamento reduzido para 0,75 segundo; alcance aumentado.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Agora dá pra se esquivar com o Instinto; velocidade de movimento aumentou em 10%.</div></div>
+</div>
+<hr class="section-sep"/>
+<div class="section-label">Blazing Form</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Recupera 30% da vida máxima ao entrar na Forma Ardente.</div></div>
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Dano aumentado em 30%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Velocidade de deslocamento aumentada em 50%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Dano aumentado em 10%; velocidade de movimento aumentada em 15%; área de acerto aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Agora neutraliza o Instinto; o tempo de recarga é reduzido em 30%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Werewolf.png.webp"/></div>
+<div class="item-name">Lobisomem</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">PASSIVA</div><div class="change-desc">Lifesteal: restaura 3% de todo o dano causado.</div></div>
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">O dano do último golpe aumentou em 30%; a área de acerto aumentou em 5%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O tempo de recarga foi reduzido em 20%; a área de acerto foi aumentada em 10%.</div></div>
+<div class="change-row"><div class="key-badge">C · TAP</div><div class="change-desc">Velocidade de movimento aumentada em 20%; hitbox aumentada em 10%.</div></div>
+<div class="change-row"><div class="key-badge">C · HOLD</div><div class="change-desc">Tempo de lançamento reduzido para 0,75 segundo; hitbox aumentada em 10%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Agora dá pra desviar com o Instinto; recarga reduzida em 15%; velocidade de movimento aumentada em 10%.</div></div>
+</div>
+<hr class="section-sep"/>
+<div class="section-label">Blazing Form</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">PASSIVA</div><div class="change-desc">Lifesteal: restaura 3% de todo o dano causado.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Recupera 30% da vida máxima quando você está com raiva.</div></div>
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">O knockback foi reduzido em 30%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Velocidade de deslocamento aumentada em 20%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Dano aumentado em 20%; velocidade de movimento aumentada em 15%; área de acerto aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">O Wind-up foi reduzido em 30%.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Bulletin_Fruit_Yeti.png.webp"/></div>
+<div class="item-name">Yeti</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Transformado</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">F</div><div class="change-desc">Hitbox aumentada em 10%.</div></div>
+<div class="change-row"><div class="key-badge">TODOS</div><div class="change-desc">Todos os danos aumentam em 10%.</div></div>
+</div>
+</div>
+<!-- ==================== FIGHTING STYLES ==================== -->
+<div aria-expanded="true" class="cat-header" id="fighting-styles" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_FS.png.webp"/></div>
+<div class="cat-header-title">Estilos de Luta</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/FS_Bulletin_DeathStep.png.webp"/></div>
+<div class="item-name">Death Step</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Alcance aumentado em 50%; área de acerto aumentada em 50%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Alcance aumentado em 20%; área de acerto aumentada em 20%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Dano por segundo aumentado em 20%; atraso de resposta reduzido de 0,25 para 0,1 segundo; área de acerto aumentada em 15%.</div></div>
+<div class="change-row"><div class="key-badge">V</div><div class="change-desc">Recarga reduzida em 50%; duração reduzida em 50%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/FS_Bulletin_SanguineArt.png.webp"/></div>
+<div class="item-name">Sanguina</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc">Alcance reduzido em 15%; área de acerto reduzida em 10%.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/FS_Bulletin_SharkmanKarate.png.webp"/></div>
+<div class="item-name">Sharkman Karate</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Não joga mais o adversário para o alto; a velocidade das esferas aumentou em 25%.</div></div>
+<div class="change-row"><div class="key-badge">C</div><div class="change-desc"><strong>Novo:</strong> Agora concede vida temporária com base no dano absorvido. Não pode mais ser evitado com o Instinto; a imobilização não pode mais ser cancelada por dano recebido; aumento da redução de dano durante a imobilização; duração máxima de 1,5 segundo.</div></div>
+</div>
+</div>
+<!-- ==================== SWORDS ==================== -->
+<div aria-expanded="true" class="cat-header" id="swords" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Sword.png.webp"/></div>
+<div class="cat-header-title">Espadas</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_DarkBlade.webp"/></div>
+<div class="item-name">Dark Blade</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">A velocidade de recarga foi aumentada em 10%; o end-lag foi reduzido em 30%; o alcance foi aumentado em 10%; a hitbox foi aumentada em 10%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Dragonheart.webp"/></div>
+<div class="item-name">Dragonheart</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">A drenagem de Instinto é reduzida em 50% nos primeiros golpes.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Pole_2ndForm.webp"/></div>
+<div class="item-name">Pole V2</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Hitbox aumentada em 35%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O atraso final foi reduzido de 0,3 para 0,15 segundo; o alcance aumentou em 20%; a área de acerto aumentou em 20%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot adj"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_TrueTripleKatana.webp"/></div>
+<div class="item-name">True Triple Katana</div>
+<span class="item-badge adj"><span class="badge-dot"></span>Adjusted</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Atraso final aumentado em 0,5 segundo; velocidade de deslocamento aumentada em 25%.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_TwinHooks.webp"/></div>
+<div class="item-name">Twin Hooks</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">A área de pouso do inimigo agora é mais previsível.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Sword_Bulletin_Yama.webp"/></div>
+<div class="item-name">Yama</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Não quebre mais o Instinto; só drene o Instinto enquanto o alvo permanecer na hitbox.</div></div>
+</div>
+</div>
+<!-- ==================== GUNS ==================== -->
+<div aria-expanded="true" class="cat-header" id="guns" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Gun.png.webp"/></div>
+<div class="cat-header-title">Armas</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_Kabucha.webp"/></div>
+<div class="item-name">Kabucha</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Agora causa um atordoamento de 0,5 segundo em vez de um arremesso para o alto.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">O end-lag foi reduzido de 0,4 para 0,2 segundo.</div></div>
+</div>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_SkullGuitar.webp"/></div>
+<div class="item-name">Guitarra Caveira</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">FIX</div><div class="change-desc">Habilidade de movimento atenuada.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Hitbox reduzida em 15%.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Gun_Bulletin_VenomBow.webp"/></div>
+<div class="item-name">Arco do Venom</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Z</div><div class="change-desc">Alcance aumentado em 15%.</div></div>
+<div class="change-row"><div class="key-badge">X</div><div class="change-desc">Agora causa um atordoamento de 1 segundo, mesmo se o alvo se esquivar com o Instinto.</div></div>
+</div>
+</div>
+<!-- ==================== RACES ==================== -->
+<div aria-expanded="true" class="cat-header" id="races" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Race.png.webp"/></div>
+<div class="cat-header-title">Raças</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot nerf"><img alt="" src="../pvp1/img/icons/Ghoul_Bulletin.png.webp"/></div>
+<div class="item-name">Ghoul v4</div>
+<span class="item-badge nerf"><span class="badge-dot"></span>Nerfed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">1 GEAR</div><div class="change-desc">O Lifesteal diminuiu de 27% para 20%.</div></div>
+<div class="change-row"><div class="key-badge">2 GEAR</div><div class="change-desc">O Lifesteal diminuiu de 37% para 30%.</div></div>
+<div class="change-row"><div class="key-badge">CROWS</div><div class="change-desc">Agora, os corvos drenam o Instinto em vez de destruí-lo instantaneamente.</div></div>
+<div class="change-row"><div class="key-badge">Dano</div><div class="change-desc">Os danos causados pelos corvos foram reduzidos em 10%.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot adj"><img alt="" src="../pvp1/img/icons/Shark_Bulletin.png.webp"/></div>
+<div class="item-name">Shark v4</div>
+<span class="item-badge adj"><span class="badge-dot"></span>Adjusted</span>
+</div>
+<div class="section-label">V3</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">Recarga</div><div class="change-desc">A recarga aumentou em 15%.</div></div>
+<div class="change-row"><div class="key-badge">DURAÇÃO</div><div class="change-desc">A duração aumentou de 4,5 para 5 segundos.</div></div>
+</div>
+<hr class="section-sep"/>
+<div class="section-label">V4</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">SHIELD</div><div class="change-desc">O escudo aprimorado agora consegue absorver até 60% da vida máxima.</div></div>
+<div class="change-row"><div class="key-badge">Dano</div><div class="change-desc">Os inimigos atingidos pelo redemoinho sofrem 20% a menos de dano.</div></div>
+</div>
+</div>
+<!-- ==================== SYSTEMS ==================== -->
+<div aria-expanded="true" class="cat-header" id="systems" onclick="toggleCategory(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategory(this)}" role="button" tabindex="0">
+<div class="cat-icon-slot"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_System.png.webp"/></div>
+<div class="cat-header-title">Sistemas</div>
+<span class="cat-toggle material-symbols-outlined" translate="no">expand_more</span>
+</div>
+<div class="item-card">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Gun.png.webp"/></div>
+<div class="item-name">Armas M1s</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="section-label">Mudança no sistema</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">M1</div><div class="change-desc">Todas as armas de fogo do tipo M1 agora têm o Aim Assist.</div></div>
+</div>
+</div>
+<div class="item-card last">
+<div class="item-header">
+<div class="item-icon-slot buff"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_Instinct.png.webp"/></div>
+<div class="item-name">Instinto</div>
+<span class="item-badge buff"><span class="badge-dot"></span>Buffed</span>
+</div>
+<div class="change-list">
+<div class="change-row"><div class="key-badge">DODGES</div><div class="change-desc">O tempo de recarga das esquivas foi reduzido de 40 para 30 segundos, permitindo que você recupere as esquivas do Instinto 25% mais rápido.</div></div>
+</div>
+</div>
+<!-- BUG FIXES -->
+<div class="bugfix-box" id="bugfixes">
+<div class="bugfix-header">
+<div class="bugfix-icon"><img alt="" src="../pvp1/img/icons/Misc_Bulletin_BugFix.png.webp"/></div>
+<div class="bugfix-title">Correções de bugs</div>
+</div>
+<hr class="bugfix-divider"/>
+<div class="change-list">
+<div class="change-row">
+<div class="key-badge" style="min-width:80px;font-size:10px;line-height:1.3;">MOVIMENTO TAB BOOST EXPLOIT</div>
+<div class="change-desc">Corrigido para Dragon Talon, Diamond, Electric Claw e Sanguine. A falha permitia que os jogadores se deslocassem muito mais longe do que o esperado quando era acionada.</div>
+</div>
+<div class="change-row">
+<div class="key-badge" style="min-width:80px;font-size:10px;line-height:1.3;">FLASH STEP INSTANT COMBO EXPLOIT</div>
+<div class="change-desc">Corrigido. A falha permitia que alguns jogadores encadeassem golpes instantaneamente após o Flash Step.</div>
+</div>
+</div>
+</div>
+<p class="footer-note">Vamos continuar acompanhando a evolução da nova meta e fazendo os ajustes de equilíbrio necessários ao longo do tempo.</p>
+<div class="social-share">
+<a class="td" href="https://discord.gg/a6S6eugPn">
+<img alt="Discord" src="../shared/discord.png"/>
+Discord
+        </a>
+<a class="tt" href="https://tiktok.com/@dc_neolixx">
+<img alt="TikTok" src="../shared/tiktok.png"/>
+TikTok
+        </a>
+<a class="ty" href="https://www.youtube.com/@Dc_neolixx">
+<img alt="YouTube" src="../shared/youtube.png"/>
+YouTube
+        </a>
+</div>
+<div class="back-button-container">
+<a class="back-button" href="../index.pt-br.html">← Voltar às notícias</a>
+</div>
+</main>
+<div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)closeSearch()">
+<div class="search-container">
+<div class="search-bar">
+<span class="material-symbols-outlined search-icon" style="font-size:22px;color:#999;flex-shrink:0" translate="no">search</span>
+<input autofocus="" id="searchInput" onkeydown="if(event.key==='Escape')closeSearch();if(event.key==='Enter'){event.preventDefault();executeSearch()}" placeholder="Pesquisar…" type="text"/>
+<button class="search-go-btn" onclick="executeSearch()">Pesquisar</button>
+<!--          <button class="search-nav-btn" onclick="prevMatch()" id="searchPrevBtn">&#9650;</button>
+            <button class="search-nav-btn" onclick="nextMatch()" id="searchNextBtn">&#9660;</button> -->
+<button class="search-close-btn" onclick="closeSearch()">✕</button>
+</div>
+<div class="search-stats" id="searchStats"></div>
+</div>
+</div>
+<script>
+        /* ─── SEARCH SYSTEM ── */
+        let searchMatches = [];
+        let searchCurrent = -1;
+        function openSearch() {
+            document.getElementById('searchOverlay').classList.add('is-active');
+            const inp = document.getElementById('searchInput');
+            inp.value = '';
+            document.getElementById('searchStats').textContent = '';
+            searchMatches = []; searchCurrent = -1;
+            removeHighlights();
+            setTimeout(() => inp.focus(), 200);
+        }
+        function closeSearch(keepHl) {
+            document.getElementById('searchOverlay').classList.remove('is-active');
+            if (!keepHl) removeHighlights();
+            if (!keepHl) { searchMatches = []; searchCurrent = -1; }
+        }
+        function removeHighlights() {
+            document.querySelectorAll('mark.search-hl').forEach(m => {
+                const p = m.parentNode;
+                p.replaceChild(document.createTextNode(m.textContent), m);
+                p.normalize();
+            });
+        }
+        function executeSearch() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            removeHighlights();
+            searchMatches = []; searchCurrent = -1;
+            document.getElementById('searchPrevBtn').disabled = true;
+            document.getElementById('searchNextBtn').disabled = true;
+            const stats = document.getElementById('searchStats');
+            stats.textContent = '';
+            if (!q) return;
+            const root = document.querySelector('.main-content') || document.body;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentNode;
+                    if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
+                    if (p.closest('.search-overlay, .material-symbols-outlined, .mobile-menu-btn')) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+            const nodes = []; let n;
+            while (n = walker.nextNode()) nodes.push(n);
+            nodes.forEach(textNode => {
+                const text = textNode.textContent;
+                const lower = text.toLowerCase();
+                let idx = lower.indexOf(q);
+                if (idx === -1) return;
+                const frag = document.createDocumentFragment();
+                let last = 0;
+                while (idx !== -1) {
+                    if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+                    const mark = document.createElement('mark');
+                    mark.className = 'search-hl';
+                    mark.textContent = text.slice(idx, idx + q.length);
+                    frag.appendChild(mark);
+                    searchMatches.push(mark);
+                    last = idx + q.length;
+                    idx = lower.indexOf(q, last);
+                }
+                if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+                textNode.parentNode.replaceChild(frag, textNode);
+            });
+            const c = searchMatches.length;
+            if (c > 0) {
+                searchCurrent = 0;
+                searchMatches[0].classList.add('active');
+                searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                stats.textContent = c + ' r\u00e9sultat' + (c > 1 ? 's' : '');
+                document.getElementById('searchPrevBtn').disabled = false;
+                document.getElementById('searchNextBtn').disabled = false;
+                closeSearch(true);
+            } else {
+                stats.textContent = 'Aucun r\u00e9sultat';
+            }
+        }
+        function nextMatch() {
+            if (searchMatches.length === 0) return;
+            searchMatches[searchCurrent]?.classList.remove('active');
+            searchCurrent = (searchCurrent + 1) % searchMatches.length;
+            searchMatches[searchCurrent].classList.add('active');
+            searchMatches[searchCurrent].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('searchStats').textContent = (searchCurrent+1) + '/' + searchMatches.length;
+        }
+        function prevMatch() {
+            if (searchMatches.length === 0) return;
+            searchMatches[searchCurrent]?.classList.remove('active');
+            searchCurrent = (searchCurrent - 1 + searchMatches.length) % searchMatches.length;
+            searchMatches[searchCurrent].classList.add('active');
+            searchMatches[searchCurrent].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('searchStats').textContent = (searchCurrent+1) + '/' + searchMatches.length;
+        }
+
+        /* ─── FILTER SYSTEM ── */
+        let activeFilter = 'all';
+        function applyFilters() {
+            const q = document.getElementById('filterInput').value.trim().toLowerCase();
+            document.getElementById('filterClearBtn').classList.toggle('is-visible', q.length > 0);
+            let visible = 0;
+            document.querySelectorAll('.item-card').forEach(card => {
+                const badge = card.querySelector('.item-badge');
+                const matchType = activeFilter === 'all' || (badge && badge.classList.contains(activeFilter));
+                const name = card.querySelector('.item-name');
+                const matchQuery = !q || (name && name.textContent.toLowerCase().includes(q));
+                const show = matchType && matchQuery;
+                card.classList.toggle('is-hidden', !show);
+                if (show) visible++;
+            });
+            document.querySelectorAll('.cat-header').forEach(header => {
+                let next = header.nextElementSibling;
+                while (next && next.classList.contains('is-hidden')) next = next.nextElementSibling;
+                header.classList.toggle('is-hidden', !(next && next.classList.contains('item-card')));
+            });
+            fixLastCards();
+            document.getElementById('filterEmpty').classList.toggle('is-visible', visible === 0);
+        }
+        function fixLastCards() {
+            document.querySelectorAll('.item-card.last').forEach(card => card.classList.remove('last'));
+            document.querySelectorAll('.item-card:not(.is-hidden):not(.is-collapsed-card)').forEach(card => {
+                let next = card.nextElementSibling;
+                while (next && (next.classList.contains('is-hidden') || next.classList.contains('is-collapsed-card'))) next = next.nextElementSibling;
+                if (!next || !next.classList.contains('item-card')) card.classList.add('last');
+            });
+        }
+        function toggleCategory(header) {
+            const collapsed = header.classList.toggle('is-collapsed');
+            header.setAttribute('aria-expanded', String(!collapsed));
+            let next = header.nextElementSibling;
+            while (next && next.classList.contains('item-card')) {
+                next.classList.toggle('is-collapsed-card', collapsed);
+                next = next.nextElementSibling;
+            }
+            fixLastCards();
+        }
+        function setFilter(btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-filter');
+            applyFilters();
+        }
+        function resetFilters() {
+            document.getElementById('filterInput').value = '';
+            activeFilter = 'all';
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+            applyFilters();
+        }
+        document.getElementById('filterInput').addEventListener('input', applyFilters);
+
+        /* ─── DARK MODE ── */
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('blox_dark_mode', document.body.classList.contains('dark-mode'));
+            document.getElementById('darkModeToggle').textContent = document.body.classList.contains('dark-mode') ? 'light_mode' : 'dark_mode';
+        }
+        (function() {
+            if (localStorage.getItem('blox_dark_mode') === 'true') {
+                document.body.classList.add('dark-mode');
+                var el = document.getElementById('darkModeToggle');
+                if (el) el.textContent = 'light_mode';
+            }
+        })();
+
+        /* ─── DISCORD AUTH ── */
+        const DISCORD_CLIENT_ID   = '1517793695573999646';
+        const DISCORD_REDIRECT_URI = window.location.href.split('#')[0].split('?')[0];
+        const DISCORD_SCOPE        = 'identify';
+        const DISCORD_TOKEN_KEY    = 'bloxbulletin_discord_token';
+        const DISCORD_USER_KEY     = 'bloxbulletin_discord_user';
+
+        function _discordLogin() {
+            const params = new URLSearchParams({
+                client_id: DISCORD_CLIENT_ID, redirect_uri: DISCORD_REDIRECT_URI,
+                response_type: 'token', scope: DISCORD_SCOPE,
+            });
+            window.location.href = 'https://discord.com/api/oauth2/authorize?' + params.toString();
+        }
+        async function _discordFetchUser(token) {
+            const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + token } });
+            if (!res.ok) throw new Error('Token invalide');
+            return res.json();
+        }
+        function _discordAvatarUrl(user) {
+            if (user.avatar) return 'https://cdn.discordapp.com/avatars/' + user.id + '/' + user.avatar + '.webp?size=80';
+            const idx = user.discriminator !== '0' ? parseInt(user.discriminator) % 5 : (parseInt(user.id) >> 22) % 6;
+            return 'https://cdn.discordapp.com/embed/avatars/' + idx + '.png';
+        }
+        function _discordShowUser(user) {
+            const avatarUrl = _discordAvatarUrl(user);
+            const displayName = user.global_name || user.username;
+            document.getElementById('discordLoginBtn').style.display = 'none';
+            document.getElementById('discordSkeleton').classList.remove('is-visible');
+            const pill = document.getElementById('discordUserPill');
+            document.getElementById('discordAvatar').src = avatarUrl;
+            document.getElementById('discordAvatar').onerror = function() { this.src = ''; };
+            document.getElementById('discordUsername').textContent = displayName;
+            pill.classList.add('is-visible');
+            document.getElementById('discordDropdownAvatar').src = avatarUrl;
+            document.getElementById('discordDropdownName').textContent = displayName;
+            document.getElementById('discordDropdownTag').textContent = '@' + user.username;
+            pill.onclick = function(e) { e.stopPropagation(); pill.classList.toggle('dropdown-open'); };
+            document.addEventListener('click', function() { pill.classList.remove('dropdown-open'); });
+        }
+        function _discordLogout() {
+            localStorage.removeItem(DISCORD_TOKEN_KEY);
+            localStorage.removeItem(DISCORD_USER_KEY);
+            document.getElementById('discordUserPill').classList.remove('is-visible', 'dropdown-open');
+            document.getElementById('discordLoginBtn').style.display = '';
+        }
+        (async function() {
+            var skeleton = document.getElementById('discordSkeleton');
+            var loginBtn = document.getElementById('discordLoginBtn');
+            var pill = document.getElementById('discordUserPill');
+            var hash = window.location.hash;
+            if (hash.includes('access_token=')) {
+                var params = new URLSearchParams(hash.slice(1));
+                var token = params.get('access_token');
+                var expiresIn = parseInt(params.get('expires_in') || '604800');
+                var expiresAt = Date.now() + expiresIn * 1000;
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+                if (token) {
+                    skeleton.classList.add('is-visible');
+                    try {
+                        var user = await _discordFetchUser(token);
+                        localStorage.setItem(DISCORD_TOKEN_KEY, JSON.stringify({ token: token, expiresAt: expiresAt }));
+                        try { sessionStorage.setItem('blox_stats_discord_login_event', Date.now() + '_' + Math.random().toString(36).slice(2, 12)); } catch (_) {}
+                        localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(user));
+                        _discordShowUser(user);
+                    } catch(e) { skeleton.classList.remove('is-visible'); loginBtn.style.display = ''; }
+                    return;
+                }
+            }
+            try {
+                var stored = JSON.parse(localStorage.getItem(DISCORD_TOKEN_KEY) || 'null');
+                var cachedUser = JSON.parse(localStorage.getItem(DISCORD_USER_KEY) || 'null');
+                if (cachedUser) {
+                    _discordShowUser(cachedUser);
+                    if (stored && stored.expiresAt > Date.now()) {
+                        try {
+                            var freshUser = await _discordFetchUser(stored.token);
+                            localStorage.setItem(DISCORD_USER_KEY, JSON.stringify(freshUser));
+                            _discordShowUser(freshUser);
+                        } catch(e) {}
+                    }
+                    return;
+                }
+            } catch(e) {}
+            loginBtn.style.display = '';
+        })();
+
+        /* ─── MOBILE NAV ── */
+        (function() {
+            const menuBtn = document.getElementById('menuToggle');
+            const mobileNav = document.getElementById('mobileNav');
+            const backdrop = document.getElementById('mobileNavBackdrop');
+            const closeBtn = document.getElementById('mobileNavClose');
+            function open() {
+                mobileNav.classList.add('is-open'); backdrop.classList.add('is-open');
+                mobileNav.setAttribute('aria-hidden', 'false');
+                menuBtn.textContent = 'close'; menuBtn.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+            }
+            function close() {
+                mobileNav.classList.remove('is-open'); backdrop.classList.remove('is-open');
+                mobileNav.setAttribute('aria-hidden', 'true');
+                menuBtn.textContent = 'menu'; menuBtn.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            }
+            menuBtn.addEventListener('click', () => mobileNav.classList.contains('is-open') ? close() : open());
+            backdrop.addEventListener('click', close);
+            closeBtn.addEventListener('click', close);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+            mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+        })();
+    </script>
+<script src="../astuces/astuces.js"></script>
+<script src="../shared/bulletin-engagement.js"></script>
+<script src="../shared/bulletin-editor.js?v=20261025-resize-4"></script>
+<script src="../shared/site-experience.js"></script>
+<script src="../shared/bulletin-lightbox.js"></script>
+<script src="../shared/site-stats.js"></script>
+    <script src="../shared/language-switcher.js" defer></script>
+</body>
+</html>
