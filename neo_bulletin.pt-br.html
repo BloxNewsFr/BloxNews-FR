@@ -5096,6 +5096,13 @@
         .settings-row + .settings-row { border-top: 1px solid rgba(0,0,0,0.04); }
         html[data-theme="dark"] .settings-row + .settings-row { border-top-color: rgba(255,255,255,0.04); }
         .settings-row-info { flex: 1; min-width: 0; }
+        .settings-select {
+            background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 600;
+            color: var(--color-text); cursor: pointer; outline: none;
+            font-family: 'Inter', sans-serif; flex-shrink: 0;
+        }
+        html[data-theme="dark"] .settings-select { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.1); color: #eef0fa; }
         .settings-row-label { font-size: 14px; font-weight: 600; color: var(--color-text); }
         .settings-row-sub { font-size: 12px; color: #888; margin-top: 2px; }
         html[data-theme="dark"] .settings-row-sub { color: #666; }
@@ -13437,6 +13444,14 @@
 <!-- ── APPARENCE ── -->
 <div class="settings-section">
 <div class="settings-section-label">Aparência</div>
+<div class="settings-row">
+<div class="settings-row-info"><div class="settings-row-label">Idioma</div><div class="settings-row-sub">Escolha o idioma do site</div></div>
+<select class="settings-select" id="settingsLanguage" aria-label="Idioma do site" onchange="window.BloxSitePreferences?.changeLanguage(this.value)"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select>
+</div>
+<div class="settings-row">
+<div class="settings-row-info"><div class="settings-row-label">Modo YouTuber</div><div class="settings-row-sub">Oculta as dicas e os controles de idioma na tela</div></div>
+<button aria-checked="false" aria-label="Modo YouTuber" class="settings-toggle" id="settingsCreatorModeToggle" onclick="window.BloxSitePreferences?.toggleCreatorMode()" role="switch"><span class="settings-toggle-knob"></span></button>
+</div>
 <div class="settings-row">
 <div class="settings-row-info">
 <div class="settings-row-label">Modo escuro</div>

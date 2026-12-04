@@ -3750,6 +3750,27 @@
 
                 <div class="settings-row">
                     <div class="settings-row-info">
+                        <div class="settings-row-label">Langue</div>
+                        <div class="settings-row-sub">Choisir la langue du site</div>
+                    </div>
+                    <select class="settings-select" id="settingsLanguage" aria-label="Langue du site" onchange="window.BloxSitePreferences?.changeLanguage(this.value)">
+                        <option value="fr">Français</option>
+                        <option value="pt-BR">Português (Brasil)</option>
+                    </select>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <div class="settings-row-label">Mode YouTubeur</div>
+                        <div class="settings-row-sub">Masquer les astuces et les commandes de langue à l’écran</div>
+                    </div>
+                    <button class="settings-toggle" id="settingsCreatorModeToggle" role="switch" aria-checked="false" aria-label="Mode YouTubeur" onclick="window.BloxSitePreferences?.toggleCreatorMode()">
+                        <span class="settings-toggle-knob"></span>
+                    </button>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-info">
                         <div class="settings-row-label">Mode sombre</div>
                         <div class="settings-row-sub">Basculer entre thème clair et sombre</div>
                     </div>

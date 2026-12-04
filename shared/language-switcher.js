@@ -15,6 +15,8 @@
     var frPath = isPt ? path.replace(/\.pt-br\.html$/i, '.html') : path;
     var ptPath = isPt ? path : path.replace(/\.html?$/i, '.pt-br.html');
     var suffix = window.location.search + window.location.hash;
+    var LANGUAGE_KEY = 'bloxnews_language';
+    var CREATOR_MODE_KEY = 'bloxnews_creator_mode';
 
     var CSS = [
         '#ptbr-lang-switch{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(10,10,18,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);font:600 12px/1 Inter,system-ui,-apple-system,sans-serif}',
@@ -26,8 +28,49 @@
         '#ptbr-translation-notice a{color:#9bbcff}',
         '#ptbr-translation-notice button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:16px;line-height:1;cursor:pointer}',
         '#ptbr-translation-notice button:hover{background:rgba(255,255,255,.12)}',
+        'html.blox-youtuber-mode #ptbr-lang-switch,html.blox-youtuber-mode #ptbr-translation-notice,html.blox-youtuber-mode #astuceToast{display:none!important}',
         '@media(max-width:560px){#ptbr-translation-notice{bottom:64px}}'
     ].join('');
+
+    function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function applyCreatorMode() {
+        var enabled = safeGet(CREATOR_MODE_KEY) === '1';
+        document.documentElement.classList.toggle('blox-youtuber-mode', enabled);
+        var toggle = document.getElementById('settingsCreatorModeToggle');
+        if (toggle) toggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
+    }
+
+    function syncLanguageSelect() {
+        var select = document.getElementById('settingsLanguage');
+        if (select) select.value = isPt ? 'pt-BR' : 'fr';
+    }
+
+    function changeLanguage(language) {
+        var target = language === 'pt-BR' ? ptPath : frPath;
+        try { window.localStorage.setItem(LANGUAGE_KEY, language === 'pt-BR' ? 'pt-BR' : 'fr'); } catch (_) {}
+        if (target === window.location.pathname) return;
+        fetch(target, { method: 'HEAD', cache: 'no-store' })
+            .then(function (response) {
+                if (response.ok) window.location.assign(target + suffix);
+                else window.alert(language === 'pt-BR' ? 'Esta página ainda não está disponível em português.' : 'Cette page en français est introuvable.');
+            })
+            .catch(function () {
+                window.alert(language === 'pt-BR' ? 'Não foi possível verificar a página em português.' : 'Impossible de vérifier la page en français.');
+            });
+    }
+
+    window.BloxSitePreferences = window.BloxSitePreferences || {};
+    window.BloxSitePreferences.changeLanguage = changeLanguage;
+    window.BloxSitePreferences.toggleCreatorMode = function () {
+        var next = safeGet(CREATOR_MODE_KEY) !== '1';
+        try { window.localStorage.setItem(CREATOR_MODE_KEY, next ? '1' : '0'); } catch (_) {}
+        applyCreatorMode();
+        var toggle = document.getElementById('settingsCreatorModeToggle');
+        if (toggle) toggle.setAttribute('aria-checked', next ? 'true' : 'false');
+    };
 
     function makeLink(label, href, active) {
         var a = document.createElement('a');
@@ -95,13 +138,22 @@
     }
 
     function start() {
-        if (isPt) {
-            mount(true);
-            return;
-        }
-        fetch(ptPath, { method: 'HEAD', cache: 'no-store' })
-            .then(function (response) { if (response.ok) mount(true); })
-            .catch(function () {});
+        applyCreatorMode();
+        syncLanguageSelect();
+        var preference = safeGet(LANGUAGE_KEY);
+        var currentPath = isPt ? ptPath : frPath;
+        var preferredPath = preference === 'pt-BR' ? ptPath : frPath;
+        var target = preference && preferredPath !== currentPath ? preferredPath : (!isPt ? ptPath : null);
+        if (!target) { mount(isPt); return; }
+        fetch(target, { method: 'HEAD', cache: 'no-store' })
+            .then(function (response) {
+                if (preference && preferredPath !== currentPath && response.ok) {
+                    window.location.replace(target + suffix);
+                    return;
+                }
+                if (isPt || response.ok) mount(true);
+            })
+            .catch(function () { if (isPt) mount(true); });
     }
 
     if (document.readyState === 'loading') {
