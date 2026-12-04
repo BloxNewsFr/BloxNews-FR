@@ -636,6 +636,12 @@ html.blox-reduced-translucency #settingsToggle,
 html.blox-reduced-translucency .bulletin-settings-trigger {
     -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
 }
+html.blox-reduced-translucency .site-header__logo { background:#e9edf8 !important; }
+html.blox-reduced-translucency .site-header__icons .discord-user-pill { background:#e9edf8 !important; }
+html.blox-reduced-translucency[data-theme="dark"] .site-header__logo,
+html.blox-reduced-translucency[data-theme="dark"] .site-header__icons .discord-user-pill,
+html.blox-reduced-translucency body.dark-mode .site-header__logo,
+html.blox-reduced-translucency body.dark-mode .site-header__icons .discord-user-pill { background:#292c3b !important; }
 html.blox-reduced-translucency .mobile-nav-backdrop,
 html.blox-reduced-translucency .mobile-nav-dropdown,
 html.blox-reduced-translucency .site-notification__panel,
