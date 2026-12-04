@@ -3723,12 +3723,23 @@
 <div class="settings-section">
 <div class="settings-section-label">Aparência</div>
 <div class="settings-row">
-<div class="settings-row-info"><div class="settings-row-label">Idioma</div><div class="settings-row-sub">Escolha o idioma do site</div></div>
-<select class="settings-select" id="settingsLanguage" aria-label="Idioma do site" onchange="window.BloxSitePreferences?.changeLanguage(this.value)"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select>
+<div class="settings-row-info">
+<div class="settings-row-label">Idioma</div>
+<div class="settings-row-sub">Escolha o idioma do site</div>
+</div>
+<select aria-label="Idioma do site" class="settings-select" id="settingsLanguage" onchange="window.BloxSitePreferences?.changeLanguage(this.value)">
+<option value="fr">Francês</option>
+<option value="pt-BR">Português (Brasil)</option>
+</select>
 </div>
 <div class="settings-row">
-<div class="settings-row-info"><div class="settings-row-label">Modo YouTuber</div><div class="settings-row-sub">Oculta as dicas e os controles de idioma na tela</div></div>
-<button aria-checked="false" aria-label="Modo YouTuber" class="settings-toggle" id="settingsCreatorModeToggle" onclick="window.BloxSitePreferences?.toggleCreatorMode()" role="switch"><span class="settings-toggle-knob"></span></button>
+<div class="settings-row-info">
+<div class="settings-row-label">Modo YouTuber</div>
+<div class="settings-row-sub">Ocultar as dicas e os comandos de idioma na tela</div>
+</div>
+<button aria-checked="false" aria-label="Modo YouTuber" class="settings-toggle" id="settingsCreatorModeToggle" onclick="window.BloxSitePreferences?.toggleCreatorMode()" role="switch">
+<span class="settings-toggle-knob"></span>
+</button>
 </div>
 <div class="settings-row">
 <div class="settings-row-info">
@@ -4290,6 +4301,6 @@
         })();
     </script>
 <script src="./shared/bulletin-creator.js?v=20261202-delete-push"></script>
-    <script src="shared/language-switcher.js" defer></script>
+<script defer="" src="shared/language-switcher.js"></script>
 </body>
 </html>
