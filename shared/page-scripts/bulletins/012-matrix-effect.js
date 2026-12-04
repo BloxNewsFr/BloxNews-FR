@@ -6,8 +6,8 @@ canvas.height = window.innerHeight;
 
 const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
 const fontSize = 14;
-const columns = Math.floor(canvas.width / fontSize);
-const drops = Array(columns).fill(1);
+let columns = Math.floor(canvas.width / fontSize);
+let drops = Array(columns).fill(1);
 
 function drawMatrix() {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
@@ -22,7 +22,17 @@ function drawMatrix() {
     }
 }
 
-setInterval(drawMatrix, 35);
+let matrixTimer = null;
+function syncMatrixAnimation() {
+    if (document.hidden) {
+        if (matrixTimer !== null) clearInterval(matrixTimer);
+        matrixTimer = null;
+        return;
+    }
+    if (matrixTimer === null) matrixTimer = setInterval(drawMatrix, 80);
+}
+document.addEventListener('visibilitychange', syncMatrixAnimation);
+syncMatrixAnimation();
 window.addEventListener('resize', () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;

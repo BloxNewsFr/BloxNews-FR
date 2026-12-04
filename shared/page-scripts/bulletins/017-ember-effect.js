@@ -62,12 +62,27 @@ for (let i = 0; i < 50; i++) {
     embers.push(e);
 }
 
+let animationFrame = null;
 function animate() {
+    animationFrame = null;
+    if (document.hidden || !wrapper.isConnected) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     embers.forEach(e => { e.update(); e.draw(); });
-    requestAnimationFrame(animate);
+    animationFrame = requestAnimationFrame(animate);
 }
-animate();
+
+function syncEmberAnimation() {
+    const visible = !document.hidden && wrapper.getBoundingClientRect().bottom > 0 && wrapper.getBoundingClientRect().top < window.innerHeight;
+    if (visible && animationFrame === null) animationFrame = requestAnimationFrame(animate);
+    else if (!visible && animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+}
+document.addEventListener('visibilitychange', syncEmberAnimation);
+window.addEventListener('scroll', syncEmberAnimation, { passive: true });
+window.addEventListener('resize', syncEmberAnimation, { passive: true });
+syncEmberAnimation();
 
         const menuBtn = document.getElementById('menuToggle');
     const mobileNav = document.getElementById('mobileNav');
