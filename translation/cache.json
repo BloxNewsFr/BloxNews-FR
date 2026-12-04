@@ -122,7 +122,7 @@
       "output": "neo_bulletin.pt-br.html"
     },
     "privacy.html": {
-      "hash": "a251d31b6b939846a0a718f9a36c225c8f2e0aa42cce0765e9e3adbba76451f3",
+      "hash": "ef3d69c6855b705397fa4913445c6fc2221b54537029947bc127af87fbf3aaaf",
       "output": "privacy.pt-br.html"
     },
     "pvp1/bulletin-pvp1.html": {
@@ -1129,6 +1129,7 @@
     "8b4db0ec98ed8a62ee2c4974f0201bcee63899ba5fbacc495e978dd6e1acfed9": "O Titã do Ferro-Velho",
     "8be153fc8afa6dcada59f7250b69c47eb2f0345a7b1685ccdf39868929e08cef": "<em>Com isso, encerramos o Boletim Blox… por enquanto. Fiquem ligados no nosso Discord e nas nossas redes sociais para as próximas novidades!</em>",
     "8becbf72cc97ee4782d455e3ea3506a1e0af752613ce0a6d0e3afb764296118d": "💡 Essa descrição aparece no cartão da grade",
+    "8ca7332dcd43590860fa3513f7b9957cdff27677f0dff8f8b5950b33e6d7270f": "Se você pedir a tradução de um comentário, o texto só é enviado para o DeepL depois que você clicar em “Traduzir” e é exibido diretamente na página. A solicitação exige que você esteja conectado ao Discord para evitar abusos; o servidor verifica essa conexão e aplica um limite de uso. O texto está sujeito às regras de privacidade do DeepL e não é armazenado pelo site.",
     "8cd5cb514def8149b7ec0e879177ca29cb716b458d84cf4d325dc074b5e2e64a": "30 dias",
     "8d2fe6d18a7285c761fa92dc0bdae66f9357c0ab61cec98bc945928b56706ed1": "\n<a class=\"back-button\" href=\"../index.html#bulletin-022\">← Voltar às notícias</a>\n",
     "8d58fc4e6e48d6e152b78a4484b084c7445f756baacad57097a41b01fd1ada5d": "A Verdade do Diário: Uma Vida Gravada nas Páginas",
