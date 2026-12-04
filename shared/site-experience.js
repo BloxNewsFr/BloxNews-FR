@@ -76,8 +76,9 @@
     let enabled = false;
     try { enabled = localStorage.getItem(TRANSLUCENCY_STORAGE_KEY) === '1'; } catch {}
     applyReducedTranslucency(enabled);
-    document.querySelectorAll('#settingsTranslucencyToggle,[data-setting-translucency]').forEach(toggle => {
-      toggle.addEventListener('click', () => applyReducedTranslucency(!document.documentElement.classList.contains('blox-reduced-translucency')));
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#settingsTranslucencyToggle,[data-setting-translucency]')) return;
+      applyReducedTranslucency(!document.documentElement.classList.contains('blox-reduced-translucency'));
     });
   }
 
@@ -115,6 +116,7 @@
       </div>
     </div>`;
     document.body.appendChild(overlay);
+    applyReducedTranslucency(document.documentElement.classList.contains('blox-reduced-translucency'));
 
     const panel = overlay.querySelector('.settings-panel');
     const language = overlay.querySelector('[data-setting-language]');
