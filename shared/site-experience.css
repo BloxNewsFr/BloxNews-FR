@@ -80,6 +80,13 @@ html:not([data-theme="dark"]) .site-header:not(.nav-light-text) .site-header__ic
     -webkit-text-stroke:0 !important;
     text-shadow:0 1px 3px rgba(0,0,0,.75) !important;
 }
+.site-header.nav-light-text .site-nav a:hover,
+.site-header.nav-light-text .site-nav a.-active,
+.site-header.nav-light-text .site-nav .nav-leaks {
+    color:#111 !important;
+    -webkit-text-stroke:0 !important;
+    text-shadow:none !important;
+}
 html[data-theme="dark"] .site-header {
     background:linear-gradient(115deg,rgba(25,28,40,.64),rgba(20,23,34,.40) 52%,rgba(25,28,40,.54)) !important;
     border-bottom-color:rgba(255,255,255,.12) !important;
