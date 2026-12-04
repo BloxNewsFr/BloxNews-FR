@@ -17,6 +17,7 @@
     var suffix = window.location.search + window.location.hash;
     var LANGUAGE_KEY = 'bloxnews_language';
     var CREATOR_MODE_KEY = 'bloxnews_creator_mode';
+    var LANGUAGE_RELAY = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
 
     var CSS = [
         '#ptbr-lang-switch{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(10,10,18,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);font:600 12px/1 Inter,system-ui,-apple-system,sans-serif}',
@@ -49,9 +50,36 @@
         if (select) select.value = isPt ? 'pt-BR' : 'fr';
     }
 
-    function changeLanguage(language) {
+    function accessToken() {
+        try {
+            var stored = JSON.parse(window.localStorage.getItem('bloxbulletin_discord_token') || 'null');
+            var token = typeof stored === 'string' ? stored : stored && stored.token;
+            var expiresAt = stored && typeof stored === 'object' ? stored.expiresAt : Infinity;
+            return token && (!expiresAt || expiresAt > Date.now()) ? token : '';
+        } catch (_) { return ''; }
+    }
+
+    function relayLanguage(action, language) {
+        var token = accessToken();
+        if (!token) return Promise.resolve(null);
+        return fetch(LANGUAGE_RELAY, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: action, discordAccessToken: token, ...(language ? { language: language } : {}) })
+        }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (result) {
+                if (!response.ok) throw new Error(result.error || 'Impossible de synchroniser la langue.');
+                return result.language || null;
+            });
+        });
+    }
+
+    function setLocalLanguage(language) {
+        try { window.localStorage.setItem(LANGUAGE_KEY, language); } catch (_) {}
+    }
+
+    function navigateToLanguage(language) {
         var target = language === 'pt-BR' ? ptPath : frPath;
-        try { window.localStorage.setItem(LANGUAGE_KEY, language === 'pt-BR' ? 'pt-BR' : 'fr'); } catch (_) {}
         if (target === window.location.pathname) return;
         fetch(target, { method: 'HEAD', cache: 'no-store' })
             .then(function (response) {
@@ -61,6 +89,34 @@
             .catch(function () {
                 window.alert(language === 'pt-BR' ? 'Não foi possível verificar a página em português.' : 'Impossible de vérifier la page en français.');
             });
+    }
+
+    function changeLanguage(language) {
+        language = language === 'pt-BR' ? 'pt-BR' : 'fr';
+        setLocalLanguage(language);
+        if (!accessToken()) { navigateToLanguage(language); return; }
+        relayLanguage('statsSetLanguage', language)
+            .then(function () { navigateToLanguage(language); })
+            .catch(function (error) {
+                window.alert(language === 'pt-BR'
+                    ? 'A língua ficou salva neste dispositivo, mas não foi sincronizada com sua conta. Tente novamente.'
+                    : 'La langue est enregistrée sur cet appareil, mais n’a pas été synchronisée avec ton compte. Réessaie.');
+            });
+    }
+
+    function syncAccountLanguage(localPreference) {
+        if (!accessToken()) return Promise.resolve(localPreference || (isPt ? 'pt-BR' : 'fr'));
+        return relayLanguage('statsGetLanguage').then(function (savedLanguage) {
+            if (savedLanguage === 'fr' || savedLanguage === 'pt-BR') {
+                setLocalLanguage(savedLanguage);
+                return savedLanguage;
+            }
+            var initialLanguage = localPreference || (isPt ? 'pt-BR' : 'fr');
+            return relayLanguage('statsSetLanguage', initialLanguage).then(function () {
+                setLocalLanguage(initialLanguage);
+                return initialLanguage;
+            });
+        });
     }
 
     window.BloxSitePreferences = window.BloxSitePreferences || {};
@@ -83,6 +139,10 @@
         }
         a.setAttribute('hreflang', label === 'FR' ? 'fr' : 'pt-BR');
         a.title = label === 'FR' ? 'Lire en français' : 'Ler em português';
+        a.addEventListener('click', function (event) {
+            event.preventDefault();
+            changeLanguage(label === 'PT-BR' ? 'pt-BR' : 'fr');
+        });
         return a;
     }
 
@@ -141,20 +201,34 @@
     function start() {
         applyCreatorMode();
         syncLanguageSelect();
-        var preference = safeGet(LANGUAGE_KEY);
-        var currentPath = isPt ? ptPath : frPath;
-        var preferredPath = preference === 'pt-BR' ? ptPath : frPath;
-        var target = preference && preferredPath !== currentPath ? preferredPath : (!isPt ? ptPath : null);
-        if (!target) { mount(isPt); return; }
-        fetch(target, { method: 'HEAD', cache: 'no-store' })
-            .then(function (response) {
-                if (preference && preferredPath !== currentPath && response.ok) {
-                    window.location.replace(target + suffix);
-                    return;
-                }
-                if (isPt || response.ok) mount(true);
-            })
-            .catch(function () { if (isPt) mount(true); });
+        syncAccountLanguage(safeGet(LANGUAGE_KEY)).then(function (preference) {
+            var currentPath = isPt ? ptPath : frPath;
+            var preferredPath = preference === 'pt-BR' ? ptPath : frPath;
+            var target = preference && preferredPath !== currentPath ? preferredPath : (!isPt ? ptPath : null);
+            if (!target) { mount(isPt); return; }
+            fetch(target, { method: 'HEAD', cache: 'no-store' })
+                .then(function (response) {
+                    if (preference && preferredPath !== currentPath && response.ok) {
+                        window.location.replace(target + suffix);
+                        return;
+                    }
+                    if (isPt || response.ok) mount(true);
+                })
+                .catch(function () { if (isPt) mount(true); });
+        }).catch(function (error) {
+            console.warn('[Language] Account preference sync failed:', error.message);
+            var preference = safeGet(LANGUAGE_KEY);
+            var currentPath = isPt ? ptPath : frPath;
+            var preferredPath = preference === 'pt-BR' ? ptPath : frPath;
+            var target = preference && preferredPath !== currentPath ? preferredPath : (!isPt ? ptPath : null);
+            if (!target) { mount(isPt); return; }
+            fetch(target, { method: 'HEAD', cache: 'no-store' })
+                .then(function (response) {
+                    if (preference && preferredPath !== currentPath && response.ok) window.location.replace(target + suffix);
+                    else if (isPt || response.ok) mount(true);
+                })
+                .catch(function () { if (isPt) mount(true); });
+        });
     }
 
     if (document.readyState === 'loading') {

@@ -1414,6 +1414,37 @@ export default {
       }
     }
 
+    if (input?.action === 'statsGetLanguage' || input?.action === 'statsSetLanguage') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
+      ]);
+      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096) {
+        return json({ error: 'Reconnecte-toi avec Discord pour synchroniser la langue.' }, 401);
+      }
+      if (input.action === 'statsSetLanguage' && !['fr', 'pt-BR'].includes(input.language)) {
+        return json({ error: 'Langue invalide.' }, 400);
+      }
+      try {
+        const user = await discordUserFromToken(input.discordAccessToken);
+        if (!user) return json({ error: 'La connexion Discord a expiré. Reconnecte-toi.' }, 401);
+        const idToken = await firebaseToken(env);
+        const languagePath = `site_preferences/${encodeFirebaseKey(user.id)}/language`;
+        if (input.action === 'statsSetLanguage') {
+          await firebaseRequest(env, languagePath, idToken, 'PUT', input.language);
+          return json({ ok: true, language: input.language });
+        }
+        const saved = await firebaseRequest(env, languagePath, idToken, 'GET');
+        return json({ ok: true, language: saved === 'fr' || saved === 'pt-BR' ? saved : null });
+      } catch (error) {
+        console.error('Discord language preference failure:', error);
+        return json({ error: error?.message || 'Impossible de synchroniser la langue.' }, 502);
+      }
+    }
+
     if (input?.action === 'statsDeleteDiscordProfile') {
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096) {
         return json({ error: 'Reconnecte-toi avec Discord pour supprimer les données du profil.' }, 401);
@@ -1427,6 +1458,7 @@ export default {
           firebaseRequest(env, `site_stats/discord_auth/profiles/${id}`, token, 'DELETE'),
           firebaseRequest(env, `site_stats/discord_auth/linked_visits/${id}`, token, 'DELETE'),
           firebaseRequest(env, `site_stats/discord_auth/announcement_dm_subscriptions/${id}`, token, 'DELETE'),
+          firebaseRequest(env, `site_preferences/${id}`, token, 'DELETE'),
         ]);
         return json({ ok: true });
       } catch (error) {
