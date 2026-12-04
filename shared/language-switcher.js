@@ -29,7 +29,8 @@
         '#ptbr-translation-notice button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:16px;line-height:1;cursor:pointer}',
         '#ptbr-translation-notice button:hover{background:rgba(255,255,255,.12)}',
         'html.blox-youtuber-mode #ptbr-lang-switch,html.blox-youtuber-mode #ptbr-translation-notice,html.blox-youtuber-mode #astuceToast{display:none!important}',
-        '@media(max-width:560px){#ptbr-translation-notice{bottom:64px}}'
+        '@media(max-width:560px){#ptbr-translation-notice{bottom:64px}}',
+        '@media(max-width:768px){#ptbr-lang-switch{position:static!important;inset:auto!important;right:auto!important;bottom:auto!important;z-index:2!important;width:max-content;max-width:calc(100vw - 24px);margin:14px auto 20px!important}}'
     ].join('');
 
     function safeGet(key) {

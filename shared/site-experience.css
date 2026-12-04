@@ -257,8 +257,6 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
     }
     .site-header__icons > .material-symbols-outlined:not(.mobile-menu-btn),
     .site-header__icons .site-notification__trigger,
-    .site-header__icons .discord-user-pill,
-    .site-header__icons .discord-login-btn,
     .site-header__icons .mobile-menu-btn {
         min-width:40px !important;
         min-height:40px !important;
@@ -280,6 +278,29 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
         border-radius:12px;
         cursor:pointer;
     }
+    .site-header__icons .discord-login-btn {
+        width:40px !important;
+        min-width:40px !important;
+        min-height:40px !important;
+        padding:0 !important;
+        gap:0 !important;
+        font-size:0 !important;
+    }
+    .site-header__icons .discord-login-btn svg { width:18px !important; height:16px !important; }
+    .site-header__icons .discord-user-pill.is-visible {
+        width:40px !important;
+        min-width:40px !important;
+        min-height:40px !important;
+        height:40px !important;
+        padding:2px !important;
+        gap:0 !important;
+        justify-content:center !important;
+        border-radius:50% !important;
+        box-sizing:border-box;
+    }
+    .site-header__icons .discord-user-pill.is-visible .discord-avatar { width:34px !important; height:34px !important; }
+    .site-header__icons .discord-user-pill.is-visible .discord-username,
+    .site-header__icons .discord-user-pill.is-visible .discord-chevron { display:none !important; }
     .site-nav { display:none !important; }
 
     .mobile-nav-backdrop {
@@ -395,7 +416,7 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
         margin-inline:auto !important;
         padding:22px 16px 40px !important;
     }
-    body:has(.mobile-pagination-pill) .main-content { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important; }
+    body:has(.mobile-pagination-pill) .main-content { padding-bottom:32px !important; }
     .page-header,.header-section { margin:0 0 20px !important; }
     .blue-banner,.leaks-banner {
         display:block !important;
@@ -406,6 +427,7 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
         border-radius:16px !important;
         font-size:clamp(20px,6.6vw,27px) !important;
         line-height:1.1 !important;
+        text-align:center !important;
         letter-spacing:1px !important;
         transform:none !important;
     }
@@ -500,8 +522,11 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
     .archive-card { min-width:0; border-radius:15px !important; }
 
     .mobile-pagination-pill {
-        left:50% !important;
-        bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+        position:relative !important;
+        left:auto !important;
+        bottom:auto !important;
+        transform:none !important;
+        margin:18px auto 8px !important;
         width:max-content !important;
         max-width:calc(100vw - 24px) !important;
         min-height:48px;
@@ -511,6 +536,15 @@ html:not([data-theme="dark"]) .site-notification__trigger { color:#25263a; }
         box-sizing:border-box;
         -webkit-backdrop-filter:blur(24px) saturate(1.7);
         backdrop-filter:blur(24px) saturate(1.7);
+    }
+    #ptbr-lang-switch {
+        position:relative !important;
+        right:auto !important;
+        bottom:auto !important;
+        z-index:2 !important;
+        width:max-content;
+        max-width:calc(100vw - 24px);
+        margin:12px auto 18px !important;
     }
     .mobile-pagination-pill button { min-width:34px; min-height:36px; width:34px !important; height:36px !important; }
     .mobile-pagination-pill .pagination-pages--mobile { gap:2px !important; }
