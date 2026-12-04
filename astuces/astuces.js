@@ -1,5 +1,14 @@
 (function() {
-    const tips = [
+    const isPtBR = /^pt-br$/i.test(document.documentElement.lang || '');
+    const tips = isPtBR ? [
+        'Toque em uma imagem para ampliá-la!',
+        'Encontre artigos rapidamente pelo ícone de busca no menu.',
+        'Mude o tema a qualquer momento pelo botão Modo escuro.',
+        'Entre no Discord oficial para não perder nenhuma novidade!',
+        'Adicione este site aos favoritos no celular.',
+        'Você pode receber avisos do BloxNews no Discord! Acesse as configurações.',
+        'Abra as configurações para ver as opções de personalização.',
+    ] : [
         "Tu peux cliquer sur une image pour l'agrandir !",
         "Recherche rapidement des articles grâce à l'icône loupe dans le menu.",
         "Change de thème à tout moment avec le bouton Mode Sombre.",
@@ -30,9 +39,9 @@
             '<div class="astuce-toast__header">' +
                 '<div class="astuce-toast__badge">' +
                     '<span class="material-symbols-outlined astuce-toast__icon">lightbulb</span>' +
-                    'Astuces' +
+                    (isPtBR ? 'Dicas' : 'Astuces') +
                 '</div>' +
-                '<button class="astuce-toast__close" type="button" aria-label="Fermer la notification">' +
+                '<button class="astuce-toast__close" type="button" aria-label="' + (isPtBR ? 'Fechar aviso' : 'Fermer la notification') + '">' +
                     '<span class="material-symbols-outlined">close</span>' +
                 '</button>' +
             '</div>' +

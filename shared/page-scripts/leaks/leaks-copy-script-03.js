@@ -76,6 +76,7 @@
     let _autoGroupCounter = 0;
 
     function _autoCreateGroups(fbCards) {
+        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
         // Nettoyer les anciens groupes auto
         Object.keys(GROUP_BADGE_MAP).forEach(k => {
             if (GROUP_BADGE_MAP[k] && GROUP_BADGE_MAP[k].startsWith('auto_')) delete GROUP_BADGE_MAP[k];
@@ -112,7 +113,7 @@
             const hex = '#ff6600';
             const rgb = '255,102,0';
             GROUP_DATA[gid] = {
-                badge: displayBadge, title: displayBadge + ' — Tous les leaks',
+                badge: displayBadge, title: displayBadge + (isPtBRGroup ? ' — Todos os vazamentos' : ' — Tous les leaks'),
                 hex: hex, rgb: rgb, items: []
             };
             cards.forEach(c => {
@@ -123,7 +124,7 @@
                     : (c.id && c.id.startsWith('cc_') ? new Date(parseInt(c.id.slice(3), 10)) : new Date());
                 const _dateStr = isNaN(_cardTs.getTime())
                     ? ''
-                    : _cardTs.toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+                    : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
                 GROUP_DATA[gid].items.push({
                     type: c.mediaType === 'video' ? 'video' : 'image',
                     src: c.src,
@@ -153,13 +154,13 @@
                 <div class="group-card__image-wrapper">
                     ${coverImg}
                     <div class="group-card__badge">${displayBadge}</div>
-                    <div class="group-card__count-pill">${cards.length} leak${cards.length > 1 ? 's' : ''}</div>
+                    <div class="group-card__count-pill">${cards.length} ${isPtBRGroup ? (cards.length === 1 ? 'vazamento' : 'vazamentos') : `leak${cards.length > 1 ? 's' : ''}`}</div>
                 </div>
                 <div class="group-card__content">
-                    <div class="group-card__eyebrow">Leaks</div>
-                    <div class="group-card__date">Derniers leaks</div>
-                    <h2 class="group-card__title">${displayBadge} — Tous les leaks</h2>
-                    <button class="group-card__open-btn">Voir tous les leaks →</button>
+                    <div class="group-card__eyebrow">${isPtBRGroup ? 'Vazamentos' : 'Leaks'}</div>
+                    <div class="group-card__date">${isPtBRGroup ? 'Últimos vazamentos' : 'Derniers leaks'}</div>
+                    <h2 class="group-card__title">${displayBadge} ${isPtBRGroup ? '— Todos os vazamentos' : '— Tous les leaks'}</h2>
+                    <button class="group-card__open-btn">${isPtBRGroup ? 'Ver todos os vazamentos →' : 'Voir tous les leaks →'}</button>
                 </div>
                 <div class="group-card__bar"></div>
             </article>`;
@@ -175,6 +176,7 @@
     }
 
     function _syncGroupCards(fbCards) {
+        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
         // Réinitialiser les items Firebase de chaque groupe (garder les statiques)
         Object.values(GROUP_DATA).forEach(g => {
             g.items = g.items.filter(it => !it._fromFirebase);
@@ -191,7 +193,7 @@
                 : (card.id && card.id.startsWith('cc_') ? new Date(parseInt(card.id.slice(3), 10)) : new Date());
             const _dateStr = isNaN(_cardTs.getTime())
                 ? ''
-                : _cardTs.toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+                : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
             g.items.unshift({
                 type: card.mediaType === 'video' ? 'video' : 'image',
                 src: card.src,

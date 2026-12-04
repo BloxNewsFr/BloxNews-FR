@@ -33,20 +33,21 @@
             const diff = Date.now() - new Date(b.date).getTime();
             return diff >= 0 && diff < NEW_DAYS * 24 * 60 * 60 * 1000;
         }
+        const isPtBRHome = /^pt-br$/i.test(document.documentElement.lang || '');
         function relativeTime(dateStr) {
             if (!dateStr) return "";
             const d = new Date(dateStr);
             if (isNaN(d.getTime())) return dateStr;
             const diff = Date.now() - d.getTime();
             const s = Math.floor(diff / 1000);
-            if (s < 60) return "à l'instant";
+            if (s < 60) return isPtBRHome ? 'agora mesmo' : "à l'instant";
             const m = Math.floor(s / 60);
-            if (m < 60) return `il y a ${m}min`;
+            if (m < 60) return isPtBRHome ? `há ${m} min` : `il y a ${m}min`;
             const h = Math.floor(m / 60);
-            if (h < 24) return `il y a ${h}h`;
+            if (h < 24) return isPtBRHome ? `há ${h} h` : `il y a ${h}h`;
             const j = Math.floor(h / 24);
-            if (j < 30) return `il y a ${j}j`;
-            return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+            if (j < 30) return isPtBRHome ? `há ${j} d` : `il y a ${j}j`;
+            return d.toLocaleDateString(isPtBRHome ? 'pt-BR' : 'fr-FR', { day: 'numeric', month: 'short' });
         }
         let PER_PAGE = parseInt(localStorage.getItem('bloxnews_per_page') || '6', 10);
         let currentPage = 1;
@@ -606,7 +607,9 @@
                     const special = specialCards[b.num] || {};
                     const globalIndex = _searchActive ? i : (start + i);
                     const isNew = isRecentBulletin(b);
-                    const statusLabel = isNew && !(special.status === "BIENTÔT") ? "Nouveau" : (special.status || "");
+                    const statusLabel = isNew && !(special.status === "BIENTÔT") ? (isPtBRHome ? 'NOVO' : 'Nouveau') : (special.status || "");
+                    const ptButtons = { 'Lire maintenant →':'Ler agora →', 'Accéder au terminal':'Acessar o terminal', 'Ouvrir la porte':'Abrir a porta', 'Lire la lettre':'Ler a carta', 'Lire le patch →':'Ler a atualização →' };
+                    const buttonLabel = special.button || (isPtBRHome ? ptButtons['Lire maintenant →'] : 'Lire maintenant →');
                     
                     let deco = "";
                     if (b.num === "017") {
@@ -626,7 +629,7 @@
                             <div class="news-card__eyebrow">${special.eyebrow || "The Blox Bulletin"}</div>
                             <div class="news-card__date">${special.dateLabel || relativeTime(b.date)}</div>
                             <h2 class="news-card__title">${special.title || `Bulletin #${b.num}`}</h2>
-                            <a href="${b.href}" class="news-card__button" onclick="event.stopPropagation()">${special.button || "Lire maintenant →"}</a>
+                            <a href="${b.href}" class="news-card__button" onclick="event.stopPropagation()">${isPtBRHome ? (ptButtons[buttonLabel] || buttonLabel) : buttonLabel}</a>
                         </div>
                         <div class="news-card__bar"></div>
                     </article>`;

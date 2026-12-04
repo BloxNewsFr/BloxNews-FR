@@ -77,7 +77,9 @@
             const groupCard = document.querySelector(`.group-card[onclick="openGroupDrawer('${groupId}')"]`);
             if (groupCard) {
                 const count = groupCard.querySelector('.group-card__count-pill');
-                if (count) count.textContent = `${group.items.length} leak${group.items.length === 1 ? '' : 's'}`;
+                if (count) count.textContent = /^pt-br$/i.test(document.documentElement.lang || '')
+                    ? `${group.items.length} ${group.items.length === 1 ? 'vazamento' : 'vazamentos'}`
+                    : `${group.items.length} leak${group.items.length === 1 ? '' : 's'}`;
                 const cover = group.items.find(item => item.type !== 'video' && item.src) || group.items.find(item => item.src);
                 const currentImage = groupCard.querySelector('.group-card__image');
                 const coverSrc = cover ? (cover.type === 'video' ? _getVideoThumb(cover.src) : cover.src) : '';
@@ -164,7 +166,7 @@
                     : (c.id && c.id.startsWith('cc_') ? new Date(parseInt(c.id.slice(3), 10)) : new Date());
                 const _dateStr = isNaN(_cardTs.getTime())
                     ? ''
-                    : _cardTs.toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+                    : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
                 GROUP_DATA[gid].items.push({
                     type: c.mediaType === 'video' ? 'video' : 'image',
                     src: c.src,
@@ -216,6 +218,7 @@
     }
 
     function _syncGroupCards(fbCards) {
+        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
         // Réinitialiser les items Firebase de chaque groupe (garder les statiques)
         Object.values(GROUP_DATA).forEach(g => {
             g.items = g.items.filter(it => !it._fromFirebase);
@@ -232,12 +235,12 @@
                 : (card.id && card.id.startsWith('cc_') ? new Date(parseInt(card.id.slice(3), 10)) : new Date());
             const _dateStr = isNaN(_cardTs.getTime())
                 ? ''
-                : _cardTs.toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+                : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
             g.items.unshift({
                 type: card.mediaType === 'video' ? 'video' : 'image',
                 src: card.src,
                 label: card.title || card.badge,
-                sub: card.eyebrow || 'Leak',
+                sub: card.eyebrow || (isPtBRGroup ? 'Vazamento' : 'Leak'),
                 date: _dateStr,
                 _fromFirebase: true,
                 _ccId: card.id,
@@ -248,7 +251,9 @@
             const gcCard = document.querySelector(`.group-card[onclick*="'${gid}'"]`);
             if (!gcCard) return;
             const pill = gcCard.querySelector('.group-card__count-pill');
-            if (pill) pill.textContent = g.items.length + ' leak' + (g.items.length > 1 ? 's' : '');
+            if (pill) pill.textContent = isPtBRGroup
+                ? `${g.items.length} ${g.items.length === 1 ? 'vazamento' : 'vazamentos'}`
+                : `${g.items.length} leak${g.items.length > 1 ? 's' : ''}`;
             // Mettre à jour l'image de preview : chercher la meilleure cover
             const cover = g.items.find(it => it.type !== 'video' && it.src)
                        || g.items.find(it => it.src)
@@ -329,11 +334,14 @@
     function openGroupDrawer(groupId) {
         const data = GROUP_DATA[groupId];
         if (!data) return;
+        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
         _activeGroupDrawerId = groupId;
         const overlay = document.getElementById('groupDrawerOverlay');
         const grid    = document.getElementById('drawerGrid');
         document.getElementById('drawerBadge').textContent = data.badge;
-        document.getElementById('drawerTitle').textContent = data.title;
+        document.getElementById('drawerTitle').textContent = isPtBRGroup
+            ? data.title.replace('— Tous les leaks', '— Todos os vazamentos')
+            : data.title;
         overlay.style.setProperty('--drawer-cat-hex', data.hex);
         overlay.style.setProperty('--drawer-cat-rgb', data.rgb);
         document.getElementById('groupDrawer').style.setProperty('--drawer-cat-hex', data.hex);

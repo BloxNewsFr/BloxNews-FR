@@ -1,18 +1,19 @@
     /* ─── Helpers timestamp relatif ────────────────────────────────── */
     function relativeTime(isoOrStr) {
-        if (!isoOrStr || isoOrStr === "à l'instant") return "à l'instant";
+        const isPtBRTime = /^pt-br$/i.test(document.documentElement.lang || '');
+        if (!isoOrStr || isoOrStr === "à l'instant") return isPtBRTime ? 'agora mesmo' : "à l'instant";
         const d = new Date(isoOrStr);
         if (isNaN(d.getTime())) return isoOrStr;
         const diff = Date.now() - d.getTime();
         const s = Math.floor(diff / 1000);
-        if (s < 60)  return "à l'instant";
+        if (s < 60)  return isPtBRTime ? 'agora mesmo' : "à l'instant";
         const m = Math.floor(s / 60);
-        if (m < 60)  return `il y a ${m}min`;
+        if (m < 60)  return isPtBRTime ? `há ${m} min` : `il y a ${m}min`;
         const h = Math.floor(m / 60);
-        if (h < 24)  return `il y a ${h}h`;
+        if (h < 24)  return isPtBRTime ? `há ${h} h` : `il y a ${h}h`;
         const j = Math.floor(h / 24);
-        if (j < 30)  return `il y a ${j}j`;
-        return d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+        if (j < 30)  return isPtBRTime ? `há ${j} d` : `il y a ${j}j`;
+        return d.toLocaleDateString(isPtBRTime ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short' });
     }
     function isoNow() { return new Date().toISOString(); }
 

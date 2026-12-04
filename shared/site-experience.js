@@ -57,6 +57,63 @@
     }
   }
 
+  function initBulletinReadingSettings() {
+    if (!/\/(?:\d{3}|pvp1)\/bulletin-[^/]+\.html$/i.test(location.pathname)) return;
+    const headerIcons = document.querySelector('.site-header__icons');
+    if (!headerIcons || document.getElementById('bulletinReadingSettings')) return;
+    const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+    const labels = isPt
+      ? { title:'Configurações de leitura', language:'Idioma', theme:'Alternar tema', creator:'Modo YouTuber', close:'Fechar configurações' }
+      : { title:'Réglages de lecture', language:'Langue', theme:'Changer le thème', creator:'Mode YouTubeur', close:'Fermer les réglages' };
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'bulletin-settings-trigger material-symbols-outlined';
+    trigger.textContent = 'settings';
+    trigger.title = labels.title;
+    trigger.setAttribute('aria-label', labels.title);
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'bulletinReadingSettings');
+    headerIcons.appendChild(trigger);
+
+    const panel = document.createElement('section');
+    panel.id = 'bulletinReadingSettings';
+    panel.className = 'bulletin-reading-settings';
+    panel.hidden = true;
+    panel.setAttribute('aria-label', labels.title);
+    panel.innerHTML = `<div class="bulletin-reading-settings__head"><strong>${labels.title}</strong><button type="button" class="bulletin-reading-settings__close" aria-label="${labels.close}">×</button></div>
+      <label class="bulletin-reading-settings__row"><span>${labels.language}</span><select data-setting-language aria-label="${labels.language}"><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option></select></label>
+      <button type="button" class="bulletin-reading-settings__row bulletin-reading-settings__action" data-setting-theme><span>${labels.theme}</span><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
+      <button type="button" class="bulletin-reading-settings__row bulletin-reading-settings__action" data-setting-creator role="switch" aria-checked="false"><span>${labels.creator}</span><span class="bulletin-reading-settings__switch" aria-hidden="true"></span></button>`;
+    document.body.appendChild(panel);
+
+    const language = panel.querySelector('[data-setting-language]');
+    language.value = isPt ? 'pt-BR' : 'fr';
+    language.addEventListener('change', () => window.BloxSitePreferences?.changeLanguage?.(language.value));
+    panel.querySelector('[data-setting-theme]').addEventListener('click', () => {
+      document.getElementById('darkModeToggle')?.click();
+    });
+    const creator = panel.querySelector('[data-setting-creator]');
+    const syncCreator = () => creator.setAttribute('aria-checked', document.documentElement.classList.contains('blox-youtuber-mode') ? 'true' : 'false');
+    syncCreator();
+    creator.addEventListener('click', () => {
+      window.BloxSitePreferences?.toggleCreatorMode?.();
+      syncCreator();
+    });
+
+    const close = () => { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    trigger.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      syncCreator();
+    });
+    panel.querySelector('.bulletin-reading-settings__close').addEventListener('click', close);
+    document.addEventListener('click', event => {
+      if (!panel.hidden && !panel.contains(event.target) && !trigger.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) close(); });
+  }
+
   const STORAGE = 'bloxsite_notifications_v1';
   function getState() { try { return JSON.parse(localStorage.getItem(STORAGE) || '{"knownByPage":{},"items":[],"seen":0}'); } catch { return {knownByPage:{},items:[],seen:0}; } }
   function saveState(s) { try { localStorage.setItem(STORAGE, JSON.stringify(s)); } catch {} }
@@ -429,6 +486,7 @@
   ready(() => {
     initPWA();
     initSearch();
+    initBulletinReadingSettings();
     initNotifications();
     setTimeout(() => {
       const widget = document.querySelector('.site-notification');

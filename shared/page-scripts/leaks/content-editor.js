@@ -858,6 +858,8 @@
 
     // ── Rendu d'une card custom (depuis Firebase) ───────────────────
     function _renderOneCard(card) {
+        const isPtBRCard = /^pt-br$/i.test(document.documentElement.lang || '');
+        const cardText = (fr, pt) => isPtBRCard ? pt : fr;
         const section = document.getElementById(card.sectionId);
         if (!section) return;
         if (document.querySelector(`[data-cc-id="${card.id}"]`)) return;
@@ -890,10 +892,10 @@
                 <div class="msg-card__header">
                     <div class="msg-card__stamp">${initials}</div>
                     <div class="msg-card__meta">
-                        <div class="msg-card__eyebrow">📁 Dossier confidentiel</div>
+                        <div class="msg-card__eyebrow">📁 ${cardText('Dossier confidentiel', 'Dossiê confidencial')}</div>
                         <div class="msg-card__date">${relativeTime(new Date(_cardTs).toISOString())}</div>
                         <h2 class="msg-card__title">${e(card.title)}</h2>
-                        <div class="msg-card__classified">⛔ CLASSIFIÉ</div>
+                        <div class="msg-card__classified">⛔ ${cardText('CLASSIFIÉ', 'CLASSIFICADO')}</div>
                     </div>
                 </div>
                 <div class="msg-card__body">
@@ -902,7 +904,7 @@
                 <div class="msg-card__footer">
                     <button class="msg-card__decrypt-btn" onclick="openDecryptModal('${e(card.id)}', '${e(card.title)}', '${e(card.src || card.msgSrc || '')}')">
                         <span class="msg-card__decrypt-btn__icon">🔓</span>
-                        Décrypter
+                        ${cardText('Décrypter', 'Descriptografar')}
                     </button>
                 </div>
                 <div class="msg-card__bar"></div>
@@ -919,13 +921,13 @@
                 <div class="bulletin-topbar">
                     <span class="bulletin-topbar__label">Blox Leaks Network</span>
                     <span class="bulletin-topbar__dot"></span>
-                    <span class="bulletin-topbar__label">Actus</span>
+                    <span class="bulletin-topbar__label">${cardText('Actus', 'Notícias')}</span>
                     <span class="bulletin-topbar__status" style="animation:none;font-size:10px;color:rgba(255,255,255,0.35);">${dateLabel}</span>
                 </div>
                 <div class="bulletin-inner">
                 <div class="bulletin-header">
                     <h2>${e(card.title)}</h2>
-                    <div class="bulletin-meta">STATUT : ACTIF<br>DATE : ${dateLabel}</div>
+                    <div class="bulletin-meta">${cardText('STATUT : ACTIF', 'STATUS: ATIVO')}<br>${cardText('DATE', 'DATA')} : ${dateLabel}</div>
                 </div>
                 <div class="bulletin-content">
                     <p>${contentRendered}</p>
@@ -933,7 +935,7 @@
                 <div class="card-comments-section" data-actus-comment-section="${e(card.id)}">
                     <div class="card-comments-toggle" onclick="this.classList.toggle('is-open');this.nextElementSibling.classList.toggle('is-open')">
                         <div class="card-comments-toggle__icon"><svg class="comment-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.7L4 20l1.4-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/></svg></div>
-                        <span class="card-comments-toggle__label">Commentaires</span>
+                        <span class="card-comments-toggle__label">${cardText('Commentaires', 'Comentários')}</span>
                         <span class="card-comments-toggle__count actus-cc-count" data-actus-id="${e(card.id)}">0</span>
                         <span class="card-comments-toggle__arrow">▾</span>
                     </div>
@@ -941,31 +943,31 @@
                         <div class="card-comment-login actus-cc-login" data-actus-id="${e(card.id)}">
                             <span class="comment-login-icon"><svg class="comment-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5.2l-1 3a2 2 0 0 1-3.3.8L14 14H10l-3.5 4a2 2 0 0 1-3.3-.8l-1-3A4 4 0 0 1 6 9Z"/><path d="M7 11v4m-2-2h4m8-1h.01M18 14h.01"/></svg></span>
                             <div style="flex:1;min-width:0">
-                                <div style="font-weight:600;font-size:13px">Connecte-toi pour commenter</div>
-                                <div class="card-comment-login__sub">Ton pseudo et ton avatar Discord seront utilisés</div>
+                                <div style="font-weight:600;font-size:13px">${cardText('Connecte-toi pour commenter', 'Entre para comentar')}</div>
+                                <div class="card-comment-login__sub">${cardText('Ton pseudo et ton avatar Discord seront utilisés', 'Seu nome de usuário e avatar do Discord serão usados')}</div>
                             </div>
-                            <button class="card-comment-login__btn" onclick="_discordLogin()">Se connecter</button>
+                            <button class="card-comment-login__btn" onclick="_discordLogin()">${cardText('Se connecter', 'Entrar')}</button>
                         </div>
                         <div class="card-comment-write is-hidden actus-cc-write" data-actus-id="${e(card.id)}">
                             <div class="card-comment-avatar-wrap"></div>
                             <div class="card-comment-input-wrap" style="flex:1;min-width:0">
                                 <textarea class="card-comment-input actus-cc-input" data-actus-id="${e(card.id)}"
-                                    placeholder="Écris un commentaire…" rows="1"
+                                    placeholder="${cardText('Écris un commentaire…', 'Escreva um comentário…')}" rows="1"
                                     oninput="autoResize(this);_actusUpdateCharCounter(this,'${e(card.id)}')" maxlength="240"></textarea>
                                 <span class="card-comment-char-counter" data-actus-cc-counter="${e(card.id)}">240</span>
-                                <button class="card-comment-submit" onclick="_actusPostComment('${e(card.id)}')">Poster</button>
+                                <button class="card-comment-submit" onclick="_actusPostComment('${e(card.id)}')">${cardText('Poster', 'Publicar')}</button>
                             </div>
                         </div>
                         <div class="actus-cc-status" data-actus-status="${e(card.id)}" role="status" aria-live="polite"></div>
                         <div class="card-comment-sort-bar" data-actus-sort-bar="${e(card.id)}">
-                            <span class="card-comment-sort-label">Trier :</span>
+                            <span class="card-comment-sort-label">${cardText('Trier :', 'Ordenar:')}</span>
                             <button class="card-comment-sort-btn active" data-actus-sort="top-${e(card.id)}" onclick="_actusSetSort('${e(card.id)}','top')">${commentIcon('trend')} Top</button>
-                            <button class="card-comment-sort-btn" data-actus-sort="new-${e(card.id)}" onclick="_actusSetSort('${e(card.id)}','new')">${commentIcon('clock')} Récents</button>
+                            <button class="card-comment-sort-btn" data-actus-sort="new-${e(card.id)}" onclick="_actusSetSort('${e(card.id)}','new')">${commentIcon('clock')} ${cardText('Récents', 'Recentes')}</button>
                         </div>
-                        <div class="card-comment-divider">Commentaires</div>
+                        <div class="card-comment-divider">${cardText('Commentaires', 'Comentários')}</div>
                         <div class="card-comment-list actus-cc-list" data-actus-id="${e(card.id)}"></div>
                         <button class="card-comment-see-all actus-cc-seeall" data-actus-id="${e(card.id)}"
-                            onclick="_actusOpenAllComments('${e(card.id)}')" style="display:none">Voir tous les commentaires →</button>
+                            onclick="_actusOpenAllComments('${e(card.id)}')" style="display:none">${cardText('Voir tous les commentaires →', 'Ver todos os comentários →')}</button>
                     </div>
                 </div>
                 </div><!-- /bulletin-inner -->
@@ -999,7 +1001,7 @@
             const mediaTag  = card.mediaType === 'video'
                 ? `<video src="${e(card.src)}" class="news-card__image" preload="metadata" muted playsinline></video>`
                 : `<img src="${e(card.src)}" class="news-card__image" alt="${e(card.title)}" loading="lazy" decoding="async">`;
-            const btnLabel = e(card.btnLabel || "Voir l'image →");
+            const btnLabel = e(card.btnLabel || cardText("Voir l'image →", 'Ver imagem →'));
             const btnHtml  = card.mediaType === 'video'
                 ? `<button class="news-card__button open-modal-btn" data-type="video" data-src="${e(card.src)}">${btnLabel}</button>`
                 : `<button class="news-card__button open-modal-btn" data-type="image" data-src="${e(card.src)}">${btnLabel}</button>`;
