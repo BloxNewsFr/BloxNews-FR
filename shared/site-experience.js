@@ -182,6 +182,63 @@
       return ranked[0][1] >= 2 && ranked[0][1] > ranked[1][1] ? ranked[0][0] : null;
     };
     const selector = '.comment-item__text,.comment-reply__text,.bulletin-comment__text';
+    const dynamicCardSelector = '.news-card[data-cc-id],.secret-bulletin--firebase[data-cc-id],.msg-card[data-cc-id],.update-card[data-update-firebase]';
+    const addDynamicCardTranslationButton = card => {
+      if (!card || card.dataset.cardTranslationAdded) return;
+      const fields = card.matches('.secret-bulletin--firebase')
+        ? [card.querySelector('.bulletin-header h2'), card.querySelector('.bulletin-content')]
+        : card.matches('.update-card')
+          ? [card.querySelector('.update-card__title'), card.querySelector('.update-card__desc')]
+        : card.matches('.msg-card')
+          ? [card.querySelector('.msg-card__title')]
+          : [card.querySelector('.news-card__eyebrow'), card.querySelector('.news-card__title')];
+      const text = fields.filter(Boolean).map(node => node.innerText?.trim() || node.textContent?.trim() || '').filter(Boolean).join('\n\n').slice(0, 5000);
+      if (!text) return;
+      card.dataset.cardTranslationAdded = 'true';
+      const host = card.querySelector('.bulletin-content,.msg-card__body,.news-card__content,.update-card__body') || card;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'comment-translate-button content-translate-button';
+      button.textContent = 'Traduzir card';
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Traduzir esta card para português do Brasil');
+      const output = document.createElement('div');
+      output.className = 'comment-translation-output';
+      output.setAttribute('role', 'status');
+      output.setAttribute('aria-live', 'polite');
+      output.hidden = true;
+      button.addEventListener('click', async () => {
+        if (button.dataset.translated === 'true') {
+          output.hidden = !output.hidden;
+          button.setAttribute('aria-expanded', String(!output.hidden));
+          button.textContent = output.hidden ? 'Mostrar tradução' : 'Ocultar tradução';
+          return;
+        }
+        let session = null;
+        try { session = JSON.parse(localStorage.getItem('bloxbulletin_discord_token') || 'null'); } catch {}
+        const token = typeof session === 'string' ? session : session?.token;
+        if (!token) { output.hidden = false; output.classList.add('is-error'); output.textContent = 'Entre com o Discord para traduzir.'; return; }
+        button.disabled = true;
+        button.textContent = 'Traduzindo…';
+        output.hidden = false;
+        output.classList.remove('is-error');
+        output.textContent = 'Tradução DeepL en cours…';
+        try {
+          const response = await fetch(relayUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'translateDynamicContent',text,targetLanguage:'pt-BR',discordAccessToken:token}) });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || typeof payload.translatedText !== 'string' || !payload.translatedText.trim()) throw new Error(payload.error || 'Não foi possível traduzir agora.');
+          output.textContent = '';
+          const label = document.createElement('span'); label.className = 'comment-translation-label'; label.textContent = 'Tradução DeepL';
+          const translated = document.createElement('span'); translated.className = 'comment-translation-text'; translated.textContent = payload.translatedText;
+          output.append(label, translated);
+          button.dataset.translated = 'true';
+          button.textContent = 'Ocultar tradução';
+          button.setAttribute('aria-expanded', 'true');
+        } catch (error) { output.classList.add('is-error'); output.textContent = error.message || 'Não foi possível traduzir agora.'; button.textContent = 'Tentar novamente'; }
+        finally { button.disabled = false; }
+      });
+      host.append(button, output);
+    };
     const addTranslationButton = textNode => {
       const text = textNode.textContent.trim();
       const detectedLanguage = detectLanguage(text);
@@ -259,6 +316,10 @@
     const scan = root => {
       if (root.nodeType === Node.ELEMENT_NODE && root.matches(selector)) addTranslationButton(root);
       root.querySelectorAll?.(selector).forEach(addTranslationButton);
+      if (targetLanguage === 'pt-BR') {
+        if (root.nodeType === Node.ELEMENT_NODE && root.matches(dynamicCardSelector)) addDynamicCardTranslationButton(root);
+        root.querySelectorAll?.(dynamicCardSelector).forEach(addDynamicCardTranslationButton);
+      }
     };
     scan(document.body);
     new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
@@ -305,7 +366,8 @@
     if (!icons || icons.querySelector('.site-notification')) return;
     const widget = document.createElement('div');
     widget.className = 'site-notification';
-    widget.innerHTML = `<button class="site-notification__trigger" type="button" aria-label="Notifications" aria-expanded="false" title="Notifications" style="all:unset;position:relative;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;transition:background .2s;flex-shrink:0;box-sizing:border-box"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px;line-height:1;padding:0;transform:none;display:block">notifications</span><span class="site-notification__badge" hidden></span></button><section class="site-notification__panel" aria-label="Notifications"><div class="site-notification__head"><strong>Dernières nouveautés</strong><button class="site-notification__read" type="button">Tout marquer comme lu</button></div><div class="site-notification__list"></div></section>`;
+    const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+    widget.innerHTML = `<button class="site-notification__trigger" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="siteNotificationPanel" title="Notifications" style="all:unset;position:relative;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;transition:background .2s;flex-shrink:0;box-sizing:border-box"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px;line-height:1;padding:0;transform:none;display:block">notifications</span><span class="site-notification__badge" hidden></span></button><section class="site-notification__panel" id="siteNotificationPanel" aria-label="${isPt ? 'Notificações' : 'Notifications'}"><div class="site-notification__head"><strong>${isPt ? 'Novidades recentes' : 'Dernières nouveautés'}</strong><button class="site-notification__read" type="button">${isPt ? 'Marcar todas como lidas' : 'Tout marquer comme lu'}</button></div><div class="site-notification__list"></div></section>`;
     icons.prepend(widget);
     const trigger = widget.querySelector('button');
     const panel = widget.querySelector('.site-notification__panel');
@@ -315,12 +377,16 @@
       const badge = widget.querySelector('.site-notification__badge');
       badge.hidden = !unread;
       badge.textContent = unread > 9 ? '9+' : String(unread);
+      const locale = isPt ? 'pt-BR' : 'fr-FR';
       const list = widget.querySelector('.site-notification__list');
-      list.innerHTML = state.items.length ? state.items.slice(0,12).map(item => `<a class="site-notification__item" href="${safe(item.href)}"><b>${safe(item.title)}</b><small>${safe(item.source)} · ${new Date(item.created).toLocaleDateString('fr-FR')}</small></a>`).join('') : '<div class="site-notification__empty">Tu es à jour. Les nouveaux contenus apparaîtront ici.</div>';
+      list.innerHTML = state.items.length ? state.items.slice(0,12).map(item => `<a class="site-notification__item" href="${safe(item.href)}"><b>${safe(item.title)}</b><small>${safe(item.source)} · ${new Date(item.created).toLocaleDateString(locale)}</small></a>`).join('') : `<div class="site-notification__empty">${isPt ? 'Tudo em dia. As novidades aparecerão aqui.' : 'Tu es à jour. Les nouveaux contenus apparaîtront ici.'}</div>`;
+      const triggerLabel = isPt ? `${unread} notificações não lidas` : `${unread} notifications non lues`;
+      trigger.setAttribute('aria-label', triggerLabel);
     };
-    trigger.addEventListener('click', event => { event.stopPropagation(); const open = widget.classList.toggle('is-open'); trigger.setAttribute('aria-expanded',String(open)); if (open) render(); });
+    trigger.addEventListener('click', event => { event.stopPropagation(); const open = widget.classList.toggle('is-open'); trigger.setAttribute('aria-expanded',String(open)); if (open) { render(); widget.querySelector('.site-notification__read').focus(); } });
     widget.querySelector('.site-notification__read').addEventListener('click', () => { const state=getState(); state.seen=Date.now(); saveState(state); render(); });
     document.addEventListener('click', event => { if (!widget.contains(event.target)) { widget.classList.remove('is-open'); trigger.setAttribute('aria-expanded','false'); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && widget.classList.contains('is-open')) { widget.classList.remove('is-open'); trigger.setAttribute('aria-expanded','false'); trigger.focus(); } });
     let state = getState();
     if (state.readModeVersion !== 2) {
       state.seen = 0;

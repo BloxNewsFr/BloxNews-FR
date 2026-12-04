@@ -1112,7 +1112,8 @@ export default {
       if (raw.length > MAX_REQUEST_BYTES) return json({ error: 'Requête trop volumineuse.' }, 413);
     } catch { /* ignore */ }
 
-    if (input?.action === 'translateComment') {
+    if (input?.action === 'translateComment' || input?.action === 'translateDynamicContent') {
+      const isDynamicContent = input.action === 'translateDynamicContent';
       const origin = request.headers.get('Origin') || '';
       const allowedOrigins = new Set([
         'https://bloxnewsfr.github.io',
@@ -1124,8 +1125,8 @@ export default {
         return json({ error: 'Connecte-toi avec Discord pour traduire ce commentaire.' }, 401);
       }
       const text = typeof input.text === 'string' ? input.text.trim() : '';
-      if (!text || text.length > 2000 || !['fr', 'pt-BR'].includes(input.targetLanguage)) {
-        return json({ error: 'Commentaire ou langue de traduction invalide.' }, 400);
+      if (!text || text.length > (isDynamicContent ? 5000 : 2000) || !['fr', 'pt-BR'].includes(input.targetLanguage)) {
+        return json({ error: isDynamicContent ? 'Contenu ou langue de traduction invalide.' : 'Commentaire ou langue de traduction invalide.' }, 400);
       }
       if (!env.DEEPL_API_KEY) return json({ error: 'La traduction DeepL n’est pas encore configurée.' }, 503);
       if (!env.DEEPL_RATE_LIMITER || typeof env.DEEPL_RATE_LIMITER.limit !== 'function') {
@@ -1135,7 +1136,7 @@ export default {
         const user = await discordUserFromToken(input.discordAccessToken);
         if (!user) return json({ error: 'La connexion Discord a expiré. Reconnecte-toi.' }, 401);
         const rate = await env.DEEPL_RATE_LIMITER.limit({
-          key: `comment-translation:${user.id}`,
+          key: `${isDynamicContent ? 'card' : 'comment'}-translation:${user.id}`,
           delta: Math.max(1, Math.ceil(text.length / 500)),
         });
         if (!rate.success) return json({ error: 'Tu as atteint la limite de traductions temporaire. Réessaie dans une minute.' }, 429);
@@ -1157,7 +1158,7 @@ export default {
           console.error('DeepL comment translation failed:', translated.status);
           return json({ error: translated.status === 456
             ? 'Le quota DeepL est épuisé pour le moment.'
-            : 'DeepL ne peut pas traduire ce commentaire pour le moment.' }, translated.status === 456 ? 429 : 502);
+            : `DeepL ne peut pas traduire ${isDynamicContent ? 'ce contenu' : 'ce commentaire'} pour le moment.` }, translated.status === 456 ? 429 : 502);
         }
         return json({ ok: true, translatedText });
       } catch (error) {

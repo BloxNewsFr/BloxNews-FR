@@ -822,11 +822,16 @@
 
         const e = _ccEsc;
         const linkedChips = _updateLinkedChipMarkup(update);
+        let safeSourceUrl = '';
+        try { const parsed = new URL(update.sourceUrl || ''); if (['http:', 'https:'].includes(parsed.protocol)) safeSourceUrl = e(parsed.href); } catch {}
+        const verificationLabel = update.verificationStatus === 'confirmed' ? 'Confirmé par la source' : update.verificationStatus === 'rumor' ? 'Rumeur · non confirmé' : 'À vérifier';
+        const sourceMarkup = (safeSourceUrl || update.verificationStatus === 'rumor' || update.verificationStatus === 'confirmed')
+            ? `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Source ↗</a>` : ''}</div>` : '';
 
         // Utiliser shortDesc pour la card extérieure, avec fallback sur desc pour compatibilité
         const displayDesc = update.shortDesc || update.desc || '';
 
-        const html = `<article class="update-card" onclick="openUpdateModal('${e(update.id)}')">
+        const html = `<article class="update-card" data-update-firebase="true" onclick="openUpdateModal('${e(update.id)}')">
             <div class="update-card__stripe"></div>
             <div class="update-card__body">
                 <div class="update-card__meta">
@@ -835,6 +840,7 @@
                 </div>
                 <h2 class="update-card__title">${e(update.title)}</h2>
                 <p class="update-card__desc">${e(displayDesc)}</p>
+                ${sourceMarkup}
                 <div class="update-card__linked">
                     ${linkedChips}
                     <button type="button" class="update-card__linked-add" data-update-id="${e(update.id)}"
@@ -875,6 +881,11 @@
             if (ref) ref.after(grid); else section.appendChild(grid);
         }
         const e = _ccEsc;
+        let safeSourceUrl = '';
+        try { const parsed = new URL(card.sourceUrl || ''); if (['http:', 'https:'].includes(parsed.protocol)) safeSourceUrl = e(parsed.href); } catch {}
+        const verificationLabel = card.verificationStatus === 'confirmed' ? 'Confirmé par la source' : card.verificationStatus === 'rumor' ? 'Rumeur · non confirmé' : 'À vérifier';
+        const sourceMarkup = (safeSourceUrl || card.verificationStatus === 'rumor' || card.verificationStatus === 'confirmed')
+            ? `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}</div>` : '';
         let html = '';
 
         const _cardTs = card.createdAt
@@ -900,6 +911,7 @@
                 </div>
                 <div class="msg-card__body">
                     <div class="msg-card__cipher">${e(cipherText)}</div>
+                    ${sourceMarkup}
                 </div>
                 <div class="msg-card__footer">
                     <button class="msg-card__decrypt-btn" onclick="openDecryptModal('${e(card.id)}', '${e(card.title)}', '${e(card.src || card.msgSrc || '')}')">
@@ -931,6 +943,7 @@
                 </div>
                 <div class="bulletin-content">
                     <p>${contentRendered}</p>
+                    ${sourceMarkup}
                 </div>
                 <div class="card-comments-section" data-actus-comment-section="${e(card.id)}">
                     <div class="card-comments-toggle" onclick="this.classList.toggle('is-open');this.nextElementSibling.classList.toggle('is-open')">
@@ -1015,6 +1028,7 @@
                     <div class="news-card__eyebrow">${e(card.eyebrow)}</div>
                     <div class="news-card__date">${dateLabel}</div>
                     <h2 class="news-card__title">${e(card.title)}</h2>
+                    ${sourceMarkup}
                     ${btnHtml}
                 </div>
                 <div class="news-card__bar"></div>
@@ -1332,6 +1346,8 @@
         const actCont = document.getElementById('ncmActusContent'); if (actCont) actCont.value = '';
 
         const videoInput = document.getElementById('ncmSrc'); if (videoInput) videoInput.value = '';
+        const sourceInput = document.getElementById('ncmSourceUrl'); if (sourceInput) sourceInput.value = '';
+        const verificationInput = document.getElementById('ncmVerificationStatus'); if (verificationInput) verificationInput.value = 'unverified';
         const bi = document.getElementById('ncmBadgeInput'); if (bi) bi.value = '';
         const ti = document.getElementById('ncmTitleInput'); if (ti) ti.value = '';
 
@@ -1368,6 +1384,10 @@
             const title   = document.getElementById('ncmUpdateTitle')?.value?.trim() || 'Sans titre';
             const shortDesc = document.getElementById('ncmUpdateShortDesc')?.value?.trim() || '';
             const fullDesc  = document.getElementById('ncmUpdateFullDesc')?.value?.trim() || '';
+            const sourceUrl = document.getElementById('ncmSourceUrl')?.value?.trim() || '';
+            const verificationStatus = document.getElementById('ncmVerificationStatus')?.value || 'unverified';
+            if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) { editLog('err', 'Le lien source doit commencer par https:// ou http://.'); return; }
+            if (verificationStatus === 'confirmed' && !sourceUrl) { editLog('err', 'Ajoute une source avant de marquer cette information comme confirmée.'); return; }
 
             if (!title) { editLog('err', 'Le titre est requis.'); return; }
             if (!version) { editLog('err', 'La version est requise.'); return; }
@@ -1388,6 +1408,7 @@
                 shortDesc: shortDesc,
                 fullDesc: fullDesc,
                 linkedCards: linkedCards,
+                sourceUrl, verificationStatus,
                 createdAt: Date.now()
             };
 
@@ -1431,6 +1452,8 @@
         else                sectionId = document.getElementById('ncmSection')?.value;
 
         const mediaType = document.querySelector('#newCardModal input[name="ncmType"]:checked')?.value || 'image';
+        const sourceUrl = document.getElementById('ncmSourceUrl')?.value?.trim() || '';
+        const verificationStatus = document.getElementById('ncmVerificationStatus')?.value || 'unverified';
         let badge, title, eyebrow, btnLabel, src, actusText, msgInitials, msgText;
 
         if (isMessage) {
@@ -1465,6 +1488,8 @@
         if (!sectionId || !document.getElementById(sectionId)) {
             editLog('err', 'Section introuvable.'); return;
         }
+        if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) { editLog('err', 'Le lien source doit commencer par https:// ou http://.'); return; }
+        if (verificationStatus === 'confirmed' && !sourceUrl) { editLog('err', 'Ajoute une source avant de marquer cette information comme confirmée.'); return; }
         if (!title) { editLog('err', 'Le titre est requis.'); return; }
         if (!isActus && !isMessage && mediaType === 'video' && !src) {
             editLog('err', 'Une vidéo nécessite un lien (URL) hébergé — pas de dépôt de fichier.');
@@ -1485,6 +1510,7 @@
             src: src || '', eyebrow, btnLabel, mediaType, kind,
             actusText: actusText || '', msgInitials: msgInitials || '',
             msgText: msgText || '', msgSrc: (isMessage ? src : '') || '',
+            sourceUrl, verificationStatus,
             createdAt: Date.now()
         };
 
@@ -2016,6 +2042,8 @@
                 <label class="ecm-field">Texte du bouton<input id="ecmCardButton" maxlength="100"></label>
                 <label class="ecm-field">Section<select id="ecmCardSection"></select></label>
                 <label class="ecm-field">Média<select id="ecmCardMedia"><option value="image">Image</option><option value="video">Vidéo</option></select></label>
+                <label class="ecm-field">Lien de la source (facultatif)<input id="ecmCardSource" type="url" inputmode="url"></label>
+                <label class="ecm-field">Fiabilité<select id="ecmCardVerification"><option value="unverified">À vérifier</option><option value="rumor">Rumeur / non confirmé</option><option value="confirmed">Confirmé par la source indiquée</option></select></label>
                 <div class="ecm-status" id="ecmCardStatus" aria-live="polite"></div>
                 <div class="ecm-actions"><button class="ecm-cancel" type="button" onclick="_closeCustomCardEdit()">Annuler</button><button class="ecm-save" id="ecmCardSave" type="submit">Enregistrer</button></div>
             </form>`;
@@ -2038,6 +2066,8 @@
         document.getElementById('ecmCardButton').value = card.btnLabel || '';
         sectionSelect.value = card.sectionId || '';
         document.getElementById('ecmCardMedia').value = card.mediaType === 'video' ? 'video' : 'image';
+        document.getElementById('ecmCardSource').value = card.sourceUrl || '';
+        document.getElementById('ecmCardVerification').value = card.verificationStatus || 'unverified';
         document.getElementById('ecmCardStatus').textContent = '';
         document.getElementById('ecmCardSave').disabled = false;
         modal.classList.add('is-open');
@@ -2064,6 +2094,8 @@
             btnLabel: document.getElementById('ecmCardButton').value.trim(),
             sectionId: document.getElementById('ecmCardSection').value,
             mediaType: document.getElementById('ecmCardMedia').value,
+            sourceUrl: document.getElementById('ecmCardSource').value.trim(),
+            verificationStatus: document.getElementById('ecmCardVerification').value,
             updatedAt: Date.now(),
         };
         if (!updated.title || !document.getElementById(updated.sectionId)) {
@@ -2074,6 +2106,8 @@
             status.textContent = 'Ajoute le lien de la vidéo.';
             return;
         }
+        if (updated.sourceUrl && !/^https?:\/\//i.test(updated.sourceUrl)) { status.textContent = 'Le lien source doit commencer par https:// ou http://.'; return; }
+        if (updated.verificationStatus === 'confirmed' && !updated.sourceUrl) { status.textContent = 'Ajoute une source avant de marquer cette information comme confirmée.'; return; }
         saveButton.disabled = true;
         status.style.color = '#c9d9ff';
         status.textContent = 'Enregistrement sans notification…';

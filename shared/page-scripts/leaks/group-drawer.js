@@ -242,6 +242,8 @@
                 label: card.title || card.badge,
                 sub: card.eyebrow || (isPtBRGroup ? 'Vazamento' : 'Leak'),
                 date: _dateStr,
+                sourceUrl: card.sourceUrl || '',
+                verificationStatus: card.verificationStatus || 'unverified',
                 _fromFirebase: true,
                 _ccId: card.id,
             });
@@ -362,12 +364,25 @@
             const liked  = (local[likeId] || {}).liked || false;
             const count  = _plGlobalCounts[likeId] || 0;
             const dateHtml = item.date ? `<div class="group-drawer__item-date">${item.date}</div>` : '';
+            let sourceHtml = '';
+            try {
+                const source = new URL(item.sourceUrl || '');
+                if (['http:', 'https:'].includes(source.protocol)) {
+                    const safeHref = source.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+                    sourceHtml = `<a class="group-drawer__source" href="${safeHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${isPtBRGroup ? 'Ver fonte ↗' : 'Voir la source ↗'}</a>`;
+                }
+            } catch {}
+            const confidenceHtml = item.verificationStatus === 'rumor'
+                ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Rumor · não confirmado' : 'Rumeur · non confirmé'}</div>`
+                : item.verificationStatus === 'confirmed'
+                    ? `<div class="group-drawer__confidence">${isPtBRGroup ? 'Confirmado' : 'Confirmé'}</div>` : '';
             return `<div class="group-drawer__item" style="--drawer-cat-rgb:${data.rgb}">
                 <div onclick="openGroupItem('${groupId}',${i})">${thumb}</div>
                 <div class="group-drawer__item-label">
                     <div class="group-drawer__item-sub">${item.sub}</div>
                     ${item.label}
                     ${dateHtml}
+                    ${confidenceHtml}${sourceHtml}
                 </div>
                 <div class="group-drawer__item-like">
                     ${_plMakeBtn(likeId, liked, count).outerHTML}
