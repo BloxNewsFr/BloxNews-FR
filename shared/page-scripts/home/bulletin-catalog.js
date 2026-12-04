@@ -910,7 +910,7 @@
                 stats.innerHTML = results.map(b => {
                     const special = specialCards[b.num] || {};
                     const label = special.title || `Bulletin #${b.num}`;
-                    return `<div class="search-result-item" data-num="${b.num}">${label}</div>`;
+                    return `<button type="button" class="search-result-item" data-num="${b.num}">${label}</button>`;
                 }).join('');
                 searchMatches = results;
             } else {

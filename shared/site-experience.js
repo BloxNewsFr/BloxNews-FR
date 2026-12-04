@@ -58,7 +58,11 @@
       const scopes = document.createElement('nav');
       scopes.className = 'global-search-scopes';
       scopes.setAttribute('aria-label', 'Chercher dans une section');
-      scopes.innerHTML = routes.map(r => `<a href="./${r.file}" data-route="${r.file}">${r.label}</a>`).join('');
+      scopes.innerHTML = routes.map(r => {
+        const routeFile = isPt ? r.file.replace('.html', '.pt-br.html') : r.file;
+        const label = isPt ? ({'index.html':'Notícias','neo_bulletin.html':'Vazamentos','archives.html':'Arquivos'}[r.file]) : r.label;
+        return `<a href="./${routeFile}" data-route="${routeFile}">${label}</a>`;
+      }).join('');
       container.append(scopes);
       scopes.addEventListener('click', event => {
         const link = event.target.closest('a[data-route]');
@@ -67,9 +71,11 @@
         const targetParams = new URLSearchParams();
         const routeQuery = document.getElementById('searchInput')?.value.trim();
         if (routeQuery) targetParams.set('q', routeQuery);
-        const category = link.dataset.route === 'neo_bulletin.html' ? (container.querySelector('#searchCategoryFilter')?.value || new URLSearchParams(location.search).get('filterCategory')) : '';
-        const fruit = link.dataset.route === 'neo_bulletin.html' ? (container.querySelector('#searchFruitFilter')?.value.trim() || new URLSearchParams(location.search).get('fruit')) : '';
-        const bulletin = link.dataset.route === 'index.html' ? (container.querySelector('#searchBulletinFilter')?.value.trim() || new URLSearchParams(location.search).get('bulletin')) : '';
+        const targetIsLeaks = /^neo_bulletin(?:\.pt-br)?\.html$/i.test(link.dataset.route);
+        const targetIsHome = /^index(?:\.pt-br)?\.html$/i.test(link.dataset.route);
+        const category = targetIsLeaks ? (container.querySelector('#searchCategoryFilter')?.value || new URLSearchParams(location.search).get('filterCategory')) : '';
+        const fruit = targetIsLeaks ? (container.querySelector('#searchFruitFilter')?.value.trim() || new URLSearchParams(location.search).get('fruit')) : '';
+        const bulletin = targetIsHome ? (container.querySelector('#searchBulletinFilter')?.value.trim() || new URLSearchParams(location.search).get('bulletin')) : '';
         if (category) targetParams.set('filterCategory', category);
         if (fruit) targetParams.set('fruit', fruit);
         if (bulletin) targetParams.set('bulletin', bulletin.replace(/^#/, ''));
@@ -81,10 +87,10 @@
     if (!filters) {
       filters = document.createElement('div');
       filters.className = 'global-search-filters';
-      if (page === 'neo_bulletin.html') {
+      if (/^neo_bulletin(?:\.pt-br)?\.html$/i.test(page)) {
         const categories = [...document.querySelectorAll('.leaks-tab[data-target]')].map(tab => ({ id:tab.dataset.target, label:tab.textContent.trim() }));
         filters.innerHTML = `<label>${isPt ? 'Categoria' : 'Catégorie'}<select id="searchCategoryFilter"><option value="">${isPt ? 'Todas' : 'Toutes'}</option>${categories.map(item => `<option value="${safe(item.id)}">${safe(item.label)}</option>`).join('')}</select></label><label>${isPt ? 'Fruta' : 'Fruit'}<input id="searchFruitFilter" type="search" placeholder="${isPt ? 'Ex.: Dragon' : 'Ex. : Dragon'}"></label>`;
-      } else if (page === 'index.html') {
+      } else if (/^index(?:\.pt-br)?\.html$/i.test(page)) {
         filters.innerHTML = `<label>${isPt ? 'Boletim #' : 'Bulletin n°'}<input id="searchBulletinFilter" type="search" inputmode="numeric" placeholder="${isPt ? 'Ex.: 026' : 'Ex. : 026'}"></label>`;
       } else return;
       container.append(filters);
@@ -146,7 +152,7 @@
         window.executeSearch();
       }
     }
-    if (page === 'neo_bulletin.html') {
+    if (/^neo_bulletin(?:\.pt-br)?\.html$/i.test(page)) {
       const params = new URLSearchParams(location.search);
       const category = params.get('category'), cardId = params.get('card');
       if (category && /^cat-[a-z0-9-]+$/.test(category)) setTimeout(() => {

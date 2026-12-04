@@ -1367,9 +1367,9 @@
         });
         if (results.length) {
             stats.innerHTML = results.map(c =>
-                `<div class="search-result-item" data-id="${c.id}">
+                `<button type="button" class="search-result-item" data-id="${c.id}">
                     <span style="opacity:.5;font-size:11px;margin-right:6px">${c.sectionLabel}</span>${c.titleRaw}
-                </div>`
+                </button>`
             ).join('');
         } else {
             stats.innerHTML = '<div class="search-no-results">Aucun résultat</div>';
