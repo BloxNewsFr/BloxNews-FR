@@ -112,111 +112,17 @@
         'SEA 2': 'sea2', 'Sea 2': 'sea2', 'sea 2': 'sea2',
     };
 
-    function _normalizeBadge(b) {
-        return b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/s$/i, '').toLowerCase();
-    }
-
     const CARD_GROUP_MAP = Object.create(null);
-    let _autoGroupCounter = 0;
 
-    function _autoCreateGroups(fbCards) {
-        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
-        // Repartir des associations par ID pour éviter les collisions de badge.
+    // Les cards Firebase sont désormais toujours affichées individuellement.
+    // On ne garde ici que le nettoyage des anciens groupes automatiques
+    // (fonctionnalité retirée) pour éviter des cards orphelines.
+    function _autoCreateGroups() {
         Object.keys(CARD_GROUP_MAP).forEach(id => delete CARD_GROUP_MAP[id]);
-        // Nettoyer les anciens groupes auto
         Object.keys(GROUP_DATA).forEach(k => {
             if (k.startsWith('auto_')) delete GROUP_DATA[k];
         });
         document.querySelectorAll('[data-auto-group]').forEach(el => el.remove());
-        const groupedIds = new Set();
-        // Re-grouper
-        const groups = new Map();
-        fbCards.forEach(card => {
-            if (!card.badge) return;
-            // Un même badge peut désigner des cartes de rubriques différentes.
-            const key = `${card.sectionId || 'unknown'}::${_normalizeBadge(card.badge)}`;
-            if (!groups.has(key)) groups.set(key, []);
-            groups.get(key).push(card);
-        });
-        groups.forEach((cards, key) => {
-            if (cards.length < 2) return;
-            if (GROUP_BADGE_MAP[cards[0].badge]) return;
-            _autoGroupCounter++;
-            const gid = 'auto_' + _autoGroupCounter;
-            const first = cards[0];
-            const section = document.getElementById(first.sectionId);
-            if (!section) return;
-            let grid = section.querySelector('.news-grid');
-            if (!grid) {
-                grid = document.createElement('div');
-                grid.className = 'news-grid';
-                const ref = section.querySelector('.secret-bulletin');
-                if (ref) ref.after(grid); else section.appendChild(grid);
-            }
-            const displayBadge = first.badge;
-            const hex = '#ff6600';
-            const rgb = '255,102,0';
-            GROUP_DATA[gid] = {
-                badge: displayBadge, title: displayBadge + ' — Tous les leaks',
-                hex: hex, rgb: rgb, items: []
-            };
-            cards.forEach(c => {
-                CARD_GROUP_MAP[c.id] = gid;
-                groupedIds.add(c.id);
-                const _cardTs = c.createdAt
-                    ? new Date(c.createdAt)
-                    : (c.id && c.id.startsWith('cc_') ? new Date(parseInt(c.id.slice(3), 10)) : new Date());
-                const _dateStr = isNaN(_cardTs.getTime())
-                    ? ''
-                    : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
-                GROUP_DATA[gid].items.push({
-                    type: c.mediaType === 'video' ? 'video' : 'image',
-                    src: c.src,
-                    label: c.title || c.badge,
-                    sub: c.eyebrow || 'Leak',
-                    date: _dateStr,
-                    _fromFirebase: true,
-                    _ccId: c.id,
-                });
-            });
-            // Choisir la meilleure cover : première image, sinon premier média, sinon rien
-            const coverCard = cards.find(c => c.src && c.mediaType !== 'video')
-                          || cards.find(c => c.src)
-                          || cards[0];
-            const isVideoCover = coverCard.mediaType === 'video' && !!coverCard.src;
-            const videoThumb = isVideoCover ? _getVideoThumb(coverCard.src) : null;
-            const coverImg = isVideoCover
-                ? (videoThumb
-                    ? `<img src="${videoThumb}" class="group-card__image" alt="${displayBadge}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover">`
-                    : `<video src="${coverCard.src}" class="group-card__image" preload="none" muted playsinline></video>`)
-                : coverCard.src
-                    ? `<img src="${coverCard.src}" class="group-card__image" alt="${displayBadge}" loading="lazy">`
-                    : `<div class="group-card__image" style="display:flex;align-items:center;justify-content:center;background:#0d0d18;color:rgba(255,255,255,0.15);font-size:28px">📰</div>`;
-            const wrapper = document.createElement('div');
-            wrapper.innerHTML = `<article class="group-card" style="--cat-hex:${hex};--cat-rgb:${rgb}"
-                onclick="openGroupDrawer('${gid}')" data-auto-group="${gid}">
-                <div class="group-card__image-wrapper">
-                    ${coverImg}
-                    <div class="group-card__badge">${displayBadge}</div>
-                    <div class="group-card__count-pill">${cards.length} leak${cards.length > 1 ? 's' : ''}</div>
-                </div>
-                <div class="group-card__content">
-                    <div class="group-card__eyebrow">Leaks</div>
-                    <div class="group-card__date">Derniers leaks</div>
-                    <h2 class="group-card__title">${displayBadge} — Tous les leaks</h2>
-                    <button class="group-card__open-btn">Voir tous les leaks →</button>
-                </div>
-                <div class="group-card__bar"></div>
-            </article>`;
-            const groupEl = wrapper.firstChild;
-            grid.prepend(groupEl);
-            groupEl.querySelectorAll('video.group-card__image').forEach(_replaceVideoWithThumb);
-        });
-        // Supprimer les anciennes cards individuelles qui sont maintenant dans un groupe
-        groupedIds.forEach(id => {
-            const el = document.querySelector(`[data-cc-id="${id}"]`);
-            if (el) el.remove();
-        });
     }
 
     function _syncGroupCards(fbCards) {

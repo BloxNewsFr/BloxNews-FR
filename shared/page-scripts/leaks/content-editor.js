@@ -719,6 +719,35 @@
     function _ccRemove(id) { _ccSave(_ccLoad().filter(c => c.id !== id)); }
     function _ccEsc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+    // ── Médias historiques ──────────────────────────────────────────
+    // Les liens Discord CDN expirent (paramètres ex/is/hm). Les anciens
+    // médias ont été ré-hébergés localement ; on réécrit ces URLs pour
+    // que les cards restent lisibles sans modifier les données Firebase.
+    const LEGACY_MEDIA_MAP = {
+        'Screenrecorder-2026-11-14-22-22-02-5432.mp4': './shared/blox_leaks/Screenrecorder-2026-11-14-22-22-02-543~2.mp4',
+        'image-2.png': './shared/blox_leaks/venom_troll.png',
+        'HYmUNz0WoAACH2w.jpg': './shared/blox_leaks/venom_sneak_peek_1.jpg',
+        'HYmUNzyWwAA_aff.jpg': './shared/blox_leaks/venom_sneak_peek_2.jpg',
+    };
+    function _resolveLegacyMedia(src) {
+        if (!src || typeof src !== 'string') return src;
+        if (!/(cdn\.discordapp\.com|media\.discordapp\.net)/i.test(src)) return src;
+        const clean = src.split('?')[0].split('#')[0];
+        const name = clean.slice(clean.lastIndexOf('/') + 1);
+        return LEGACY_MEDIA_MAP[name] || src;
+    }
+    function _mediaPlaceholder(img) {
+        if (!img || !img.parentNode) return;
+        img.onerror = null;
+        img.classList.add('is-media-missing');
+        if (img.parentNode.querySelector('.media-missing-note')) return;
+        const note = document.createElement('div');
+        note.className = 'media-missing-note';
+        note.textContent = /^pt-br$/i.test(document.documentElement.lang || '') ? 'Mídia indisponível' : 'Média indisponible';
+        note.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:180px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.45);font-size:13px;';
+        img.parentNode.appendChild(note);
+    }
+
     // ── Miniature vidéo forcée en JS ─────────────────────────────────
     // (fonctionne aussi bien pour un lien classique que pour un data:URL,
     //  contrairement à l'astuce d'URL "#t=0.001" qui ne marche pas sur les data:)
@@ -901,6 +930,7 @@
         const sourceMissing = cardText('Source non indiquée', 'Fonte não informada');
         const sourceMarkup = `<div class="custom-card-source"><span>${e(verificationLabel)}</span>${safeSourceUrl ? ` <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer">${cardText('Source ↗', 'Fonte ↗')}</a>` : `<span>${sourceMissing}</span>`}</div>`;
         let html = '';
+        const mediaSrc = _resolveLegacyMedia(card.src || '');
 
         const _cardTs = card.createdAt
             ? card.createdAt
@@ -928,7 +958,7 @@
                     ${sourceMarkup}
                 </div>
                 <div class="msg-card__footer">
-                    <button class="msg-card__decrypt-btn" onclick="openDecryptModal('${e(card.id)}', '${e(card.title)}', '${e(card.src || card.msgSrc || '')}')">
+                    <button class="msg-card__decrypt-btn" onclick="openDecryptModal('${e(card.id)}', '${e(card.title)}', '${e(mediaSrc || card.msgSrc || '')}')">
                         <span class="msg-card__decrypt-btn__icon">🔓</span>
                         ${cardText('Décrypter', 'Descriptografar')}
                     </button>
@@ -1026,12 +1056,12 @@
         } else {
             // ── Carte STANDARD (leak / image / vidéo) ─────────────────
             const mediaTag  = card.mediaType === 'video'
-                ? `<video src="${e(card.src)}" class="news-card__image" preload="none" muted playsinline></video>`
-                : `<img src="${e(card.src)}" class="news-card__image" alt="${e(card.title)}" loading="lazy" decoding="async">`;
+                ? `<video src="${e(mediaSrc)}" class="news-card__image" preload="metadata" muted playsinline></video>`
+                : `<img src="${e(mediaSrc)}" class="news-card__image" alt="${e(card.title)}" loading="lazy" decoding="async" onerror="_mediaPlaceholder(this)">`;
             const btnLabel = e(card.btnLabel || cardText("Voir l'image →", 'Ver imagem →'));
             const btnHtml  = card.mediaType === 'video'
-                ? `<button class="news-card__button open-modal-btn" data-type="video" data-src="${e(card.src)}">${btnLabel}</button>`
-                : `<button class="news-card__button open-modal-btn" data-type="image" data-src="${e(card.src)}">${btnLabel}</button>`;
+                ? `<button class="news-card__button open-modal-btn" data-type="video" data-src="${e(mediaSrc)}">${btnLabel}</button>`
+                : `<button class="news-card__button open-modal-btn" data-type="image" data-src="${e(mediaSrc)}">${btnLabel}</button>`;
             const dateLabel = relativeTime(new Date(_cardTs).toISOString());
             html = `<article class="news-card" data-cc-id="${card.id}" data-date="${_cardTs}">
                 <div class="news-card__image-wrapper">
@@ -2523,6 +2553,8 @@
                     const fbCards = raw
                         ? (Array.isArray(raw) ? raw : Object.values(raw))
                         : [];
+                    // Réécrire les anciens médias Discord expirés vers les copies locales.
+                    fbCards.forEach(c => { if (c && c.src) c.src = _resolveLegacyMedia(c.src); });
                     _ccSave(fbCards);
                     const ids = fbCards.map(c => c.id).sort().join(',');
                     if (_ccLastIds === ids) return;
