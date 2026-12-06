@@ -120,6 +120,7 @@
     let _autoGroupCounter = 0;
 
     function _autoCreateGroups(fbCards) {
+        const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
         // Repartir des associations par ID pour éviter les collisions de badge.
         Object.keys(CARD_GROUP_MAP).forEach(id => delete CARD_GROUP_MAP[id]);
         // Nettoyer les anciens groupes auto
