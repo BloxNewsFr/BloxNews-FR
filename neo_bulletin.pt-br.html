@@ -7367,7 +7367,7 @@
 <!-- ── AVANCÉ (admin uniquement) ── -->
 <div class="settings-section is-hidden" id="settingsAdminSection">
 <div class="settings-section-label"><span class="settings-admin-badge">Admin</span> Avançado</div>
-<div class="settings-row" id="settingsRowDeleteMode" data-mod-permission="deleteCards">
+<div class="settings-row" data-mod-permission="deleteCards" id="settingsRowDeleteMode">
 <div class="settings-row-info">
 <div class="settings-row-label">Modo de exclusão</div>
 <div class="settings-row-sub">Mostra o gerenciador de exclusão de cards</div>
@@ -7387,20 +7387,20 @@
 </div>
 <div class="settings-row settings-owner-only" id="settingsModerationRequestsRow">
 <div class="settings-row-info">
-<div class="settings-row-label">Pedidos de exclusão <span class="settings-count-badge" id="settingsModerationRequestsCount" hidden>0</span></div>
-<div class="settings-row-sub">Confirme ou recuse as exclusões pedidas pelos moderadores</div>
+<div class="settings-row-label">Solicitações de exclusão <span class="settings-count-badge" hidden="" id="settingsModerationRequestsCount">0</span></div>
+<div class="settings-row-sub">Confirma ou rejeita as exclusões solicitadas pelos moderadores</div>
 </div>
 <button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openRequests()">
-                        Ver
+                        Veja
                     </button>
 </div>
 <div class="settings-row settings-moderator-only">
 <div class="settings-row-info">
 <div class="settings-row-label">Meus pedidos de exclusão</div>
-<div class="settings-row-sub">Acompanhe o estado dos pedidos enviados ao proprietário</div>
+<div class="settings-row-sub">Acompanha o andamento dos pedidos enviados ao proprietário</div>
 </div>
 <button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openMyRequests()">
-                        Ver
+                        Veja
                     </button>
 </div>
 <div class="settings-row settings-owner-only">
