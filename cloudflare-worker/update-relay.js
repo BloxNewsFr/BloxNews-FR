@@ -13,6 +13,21 @@ const STATS_ADMIN_DISCORD_IDS = new Set([
 // Worker : le client ne fait qu'afficher l'interface correspondante.
 const MODERATORS_PATH = 'site_stats/moderators';
 const MODERATION_REQUESTS_PATH = 'site_stats/moderation_requests';
+const SITE_OWNER_DISCORD_IDS = new Set([...STATS_ADMIN_DISCORD_IDS]);
+const ALLOWED_SITE_ORIGINS = new Set([
+  'https://bloxnewsfr.github.io',
+  'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+  'https://bloxnews.fr',
+]);
+
+function isAllowedSiteOrigin(origin) {
+  return ALLOWED_SITE_ORIGINS.has(origin) ||
+    /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(String(origin || ''));
+}
+
+function isSiteOwner(discordId) {
+  return SITE_OWNER_DISCORD_IDS.has(String(discordId || ''));
+}
 const MODERATOR_PERMISSIONS = Object.freeze([
   'editCards',
   'createCards',
@@ -68,8 +83,10 @@ function sanitizeCardCommentReply(value) {
   const reply = value && typeof value === 'object' ? value : {};
   const id = String(reply.id || '');
   if (!/^[a-zA-Z0-9_-]{6,80}$/.test(id)) throw new Error('Réponse invalide.');
-  const userId = String(reply.userId || '');
-  if (!/^\d{5,30}$/.test(userId)) throw new Error('Auteur de la réponse invalide.');
+  // Les anciennes réponses peuvent ne pas contenir d'identifiant Discord.
+  // On les conserve telles quelles ; la validation stricte de l'auteur est
+  // appliquée uniquement aux nouvelles réponses dans setCardComments.
+  const userId = /^\d{5,30}$/.test(String(reply.userId || '')) ? String(reply.userId) : '';
   const text = cleanCommentText(reply.text, 1000);
   const images = Array.isArray(reply.images)
     ? reply.images.filter(image => typeof image === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(image)).slice(0, 4)
@@ -95,8 +112,7 @@ function sanitizeCardComment(value) {
   const comment = value && typeof value === 'object' ? value : {};
   const id = String(comment.id || '');
   if (!/^[a-zA-Z0-9_-]{6,80}$/.test(id)) throw new Error('Commentaire invalide.');
-  const userId = String(comment.userId || '');
-  if (!/^\d{5,30}$/.test(userId)) throw new Error('Auteur du commentaire invalide.');
+  const userId = /^\d{5,30}$/.test(String(comment.userId || '')) ? String(comment.userId) : '';
   const images = Array.isArray(comment.images)
     ? comment.images.filter(image => typeof image === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(image)).slice(0, 4)
     : [];
@@ -1349,12 +1365,7 @@ export default {
     if (input?.action === 'translateComment' || input?.action === 'translateDynamicContent') {
       const isDynamicContent = input.action === 'translateDynamicContent';
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096) {
         return json({ error: 'Connecte-toi avec Discord pour traduire ce commentaire.' }, 401);
       }
@@ -1440,12 +1451,7 @@ export default {
 
     if (input?.action === 'getAnnouncementDmConsent' || input?.action === 'setAnnouncementDmConsent') {
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
           (input.action === 'setAnnouncementDmConsent' && typeof input.consent !== 'boolean')) {
         return json({ error: 'Choix de notification invalide.' }, 400);
@@ -1534,12 +1540,7 @@ export default {
     // toutes les cards, pas seulement sur les cards Actus.
     if (input?.action === 'setCardComments') {
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
           typeof input.cardId !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(input.cardId) ||
           !Array.isArray(input.comments) || input.comments.length > 300) {
@@ -1568,6 +1569,9 @@ export default {
         for (const [id, comment] of incomingById) {
           const previousEntry = existingById.get(id);
           if (!previousEntry) {
+            if (!/^\d{5,30}$/.test(String(comment.userId))) {
+              throw new Error('Reconnecte-toi avec Discord pour publier un commentaire.');
+            }
             if (String(comment.userId) !== String(user.id) && !isModerator) {
               throw new Error('Tu ne peux pas publier un commentaire au nom d’un autre membre.');
             }
@@ -1604,12 +1608,7 @@ export default {
     // uniquement dans card_comments/<id> avec le jeton Firebase du Worker.
     if (input?.action === 'createActusComment') {
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
           typeof input.cardId !== 'string' || !/^cc_[a-zA-Z0-9_-]{1,80}$/.test(input.cardId) ||
           typeof input.commentId !== 'string' || !/^[a-zA-Z0-9_-]{6,80}$/.test(input.commentId) ||
@@ -1670,12 +1669,7 @@ export default {
     // L’écriture reste limitée au sous-arbre prévu dans site_stats.
     if (input?.action === 'registerPushToken') {
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       const token = input.token;
       if (typeof token !== 'string' || token.length < 100 || token.length > 4096) {
         return json({ error: 'Jeton de notification invalide.' }, 400);
@@ -1783,12 +1777,7 @@ export default {
 
     if (input?.action === 'statsGetLanguage' || input?.action === 'statsSetLanguage') {
       const origin = request.headers.get('Origin') || '';
-      const allowedOrigins = new Set([
-        'https://bloxnewsfr.github.io',
-        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
-        'https://bloxnews.fr',
-      ]);
-      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (!isAllowedSiteOrigin(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
       if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096) {
         return json({ error: 'Reconnecte-toi avec Discord pour synchroniser la langue.' }, 401);
       }

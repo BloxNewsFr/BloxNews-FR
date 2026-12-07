@@ -889,9 +889,7 @@
         const db = _actusCommentsDB[cardId] || [];
         const c = db.find(x => x.id === cid); if (!c) return;
         c.pinned = true;
-        const ref = FB_DB.ref('card_comments/' + cardId);
-        ref.set(db.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
-            .catch(e => console.error('[actus-comments] pin error:', e));
+        _actusFirebaseSave(cardId);
         _actusRenderComments(cardId);
     }
 
@@ -899,9 +897,7 @@
         const db = _actusCommentsDB[cardId] || [];
         const c = db.find(x => x.id === cid); if (!c) return;
         c.pinned = false;
-        const ref = FB_DB.ref('card_comments/' + cardId);
-        ref.set(db.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
-            .catch(e => console.error('[actus-comments] unpin error:', e));
+        _actusFirebaseSave(cardId);
         _actusRenderComments(cardId);
     }
 
