@@ -154,7 +154,7 @@ async function notifyModerationRequest(env, idToken, request) {
     title: '🗑️ Demande de suppression',
     body: `${requester} demande à supprimer « ${title} ». Ouvre l’application pour confirmer ou refuser.`.slice(0, 500),
     url,
-  });
+  }, { audience: 'owners' });
   const embed = discordEmbed({
     type: 'moderation',
     title: `Suppression demandée : ${title}`,
@@ -890,12 +890,17 @@ async function fcmAccessToken(env) {
   finally { cachedFcmAuth.pending = null; }
 }
 
-async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyToken = null) {
+async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyToken = null, options = {}) {
   if (typeof title !== 'string' || !title.trim() || title.length > 200) throw new Error('Titre de notification invalide.');
   const tokens = await firebaseRequest(env, 'site_stats/push_tokens', idToken, 'GET');
   let entries = Object.entries(tokens || {}).filter(([, token]) =>
     (typeof token === 'string' && token.length > 10) || (token && token.v === 1 && token.ciphertext)
   );
+  if (options.audience === 'owners') {
+    entries = entries.filter(([, token]) =>
+      token && typeof token === 'object' && SITE_OWNER_DISCORD_IDS.has(String(token.discordId || ''))
+    );
+  }
   if (onlyToken) {
     const key = await sha256Hex(onlyToken);
     if (!tokens || !tokens[key]) {
@@ -944,8 +949,8 @@ async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyTok
   return { sent, failed: failures.length };
 }
 
-async function sendPushBestEffort(env, idToken, notification) {
-  try { return await sendPushToSubscribers(env, idToken, notification); }
+async function sendPushBestEffort(env, idToken, notification, options = {}) {
+  try { return await sendPushToSubscribers(env, idToken, notification, null, options); }
   catch (error) {
     console.error('Automatic push notification failure:', error?.message || error);
     return { sent: 0, error: error?.message || 'Échec de l’envoi push.' };
@@ -1976,7 +1981,18 @@ export default {
         const idToken = await firebaseToken(env);
         const key = await sha256Hex(token);
         const encryptedToken = await encryptPushToken(env, token);
-        await firebaseRequest(env, `site_stats/push_tokens/${key}`, idToken, 'PUT', encryptedToken);
+        // L'identité Discord permet d'envoyer certaines alertes (demandes de
+        // suppression) uniquement au propriétaire et pas à tous les abonnés.
+        let discordId = '';
+        if (typeof input.discordAccessToken === 'string' && input.discordAccessToken.length >= 10) {
+          const user = await discordUserFromToken(input.discordAccessToken);
+          if (user) discordId = String(user.id);
+        }
+        await firebaseRequest(env, `site_stats/push_tokens/${key}`, idToken, 'PUT', {
+          ...encryptedToken,
+          discordId,
+          updatedAt: Date.now(),
+        });
         return json({ ok: true });
       } catch (error) {
         console.error('Push token registration failure:', error);

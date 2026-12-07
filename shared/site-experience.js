@@ -856,10 +856,15 @@
       // Réenregistre le jeton à chaque activation : cela répare aussi un ancien
       // jeton resté uniquement dans le stockage local après une erreur réseau.
       localStorage.setItem(FCM_STORAGE_KEY, token);
+      const discordAuth = getDiscordAuth();
       const registerResponse = await fetch(PUSH_RELAY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'registerPushToken', token })
+          body: JSON.stringify({
+            action: 'registerPushToken',
+            token,
+            ...(discordAuth.token ? { discordAccessToken: discordAuth.token } : {}),
+          })
       });
       const registerResult = await registerResponse.json().catch(() => ({}));
       if (!registerResponse.ok || !registerResult.ok) throw new Error(registerResult.error || 'Le serveur n’a pas enregistré cet appareil.');
@@ -1020,6 +1025,15 @@
     initBulletinReadingSettings();
     initCommentTranslation();
     initNotifications();
+    // Une connexion Discord après l'activation des alertes doit rattacher
+    // l'appareil au compte pour recevoir les notifications du propriétaire.
+    window.addEventListener('blox-discord-authenticated', () => {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        initPushNotifications().catch(error => {
+          console.warn('[PWA] Push re-registration after login failed:', error.message);
+        });
+      }
+    });
     setTimeout(() => {
       const widget = document.querySelector('.site-notification');
       if (widget) {
