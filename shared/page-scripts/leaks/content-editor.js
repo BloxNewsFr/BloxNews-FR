@@ -602,6 +602,16 @@
     const FB_CC_REF      = typeof FB_DB !== 'undefined' ? FB_DB.ref('custom_cards')      : null;
     const FB_DELETED_REF = typeof FB_DB !== 'undefined' ? FB_DB.ref('deleted_static_ids') : null;
 
+    // Cards statiques restaurées côté site.
+    // Ces IDs peuvent encore figurer dans `deleted_static_ids` (écrit par
+    // l'ancien mode suppression) : on les ignore ici pour ne pas dépendre
+    // d'une écriture Firebase pour réafficher une card. Le prochain passage
+    // du mode suppression pourra nettoyer la base sans re-cacher ces cards.
+    const RESTORED_STATIC_IDS = new Set([
+        'cat_fruit_celestial_fruit__2'
+    ]);
+    window.BLOX_RESTORED_STATIC_IDS = RESTORED_STATIC_IDS;
+
     // ── IDs statiques ──────────────────────────────────────────────
     // On assigne un data-static-id à chaque card statique au chargement
     function _assignStaticIds() {
@@ -2532,6 +2542,7 @@
                     ? deletedIds
                     : Object.keys(deletedIds).filter(sid => deletedIds[sid]);
                 deletedList.forEach(sid => {
+                    if (RESTORED_STATIC_IDS.has(sid)) return;
                     const el = document.querySelector(`[data-static-id="${sid}"]`);
                     if (el) el.remove();
                     _removeGroupStaticItem(sid);

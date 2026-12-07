@@ -7,6 +7,240 @@ const STATS_ADMIN_DISCORD_IDS = new Set([
   '965365062334308412', // bryanbg
 ]);
 
+// ── Modérateurs & permissions ─────────────────────────────────────────
+// Les modérateurs sont stockés dans Firebase sous
+// site_stats/moderators/<discordId>. Les permissions sont vérifiées côté
+// Worker : le client ne fait qu'afficher l'interface correspondante.
+const MODERATORS_PATH = 'site_stats/moderators';
+const MODERATION_REQUESTS_PATH = 'site_stats/moderation_requests';
+const MODERATOR_PERMISSIONS = Object.freeze([
+  'editCards',
+  'createCards',
+  'deleteCards',
+  'moderateComments',
+  'manageUpdates',
+  'viewStats',
+]);
+const MODERATOR_PERMISSION_LABELS = Object.freeze({
+  editCards: 'Modifier les cards existantes',
+  createCards: 'Créer et publier de nouvelles cards',
+  deleteCards: 'Demander la suppression de cards (validation du propriétaire)',
+  moderateComments: 'Modérer les commentaires (épingler, supprimer)',
+  manageUpdates: 'Créer, modifier et demander la suppression des updates',
+  viewStats: 'Consulter les statistiques du site',
+});
+
+function normalizeModeratorPermissions(value) {
+  const input = value && typeof value === 'object' ? value : {};
+  const out = {};
+  for (const permission of MODERATOR_PERMISSIONS) out[permission] = input[permission] === true;
+  return out;
+}
+
+async function getModeratorRecord(env, idToken, discordId) {
+  if (!/^\d{5,30}$/.test(String(discordId || ''))) return null;
+  const record = await firebaseRequest(env, `${MODERATORS_PATH}/${encodeFirebaseKey(discordId)}`, idToken, 'GET');
+  if (!record || typeof record !== 'object') return null;
+  return {
+    ...record,
+    id: String(record.id || discordId),
+    permissions: normalizeModeratorPermissions(record.permissions),
+  };
+}
+
+async function moderatorCan(env, idToken, discordId, permission) {
+  if (ADMIN_DISCORD_IDS.has(String(discordId))) return true;
+  const record = await getModeratorRecord(env, idToken, discordId);
+  return record?.permissions?.[permission] === true;
+}
+
+const CARD_COMMENT_REACTIONS = new Set(['❤️', '😂', '😮', '🔥', '👍', '💀']);
+const CARD_COMMENT_IGNORED_FIELDS = new Set(['author', 'timestamp']);
+
+function cleanCommentText(value, maxLength) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function sanitizeCardCommentReply(value) {
+  const reply = value && typeof value === 'object' ? value : {};
+  const id = String(reply.id || '');
+  if (!/^[a-zA-Z0-9_-]{6,80}$/.test(id)) throw new Error('Réponse invalide.');
+  const userId = String(reply.userId || '');
+  if (!/^\d{5,30}$/.test(userId)) throw new Error('Auteur de la réponse invalide.');
+  const text = cleanCommentText(reply.text, 1000);
+  const images = Array.isArray(reply.images)
+    ? reply.images.filter(image => typeof image === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(image)).slice(0, 4)
+    : [];
+  if (!text && !images.length) throw new Error('Réponse vide.');
+  const time = cleanCommentText(reply.time, 40) || new Date().toISOString();
+  return {
+    id,
+    userId,
+    username: cleanCommentText(reply.username, 80),
+    discordUsername: cleanCommentText(reply.discordUsername, 80),
+    avatar: cleanCommentText(reply.avatar, 500),
+    text,
+    images,
+    time,
+    timestamp: Number(reply.timestamp) || Date.parse(time) || Date.now(),
+    likes: Math.max(0, Math.min(1_000_000, Math.floor(Number(reply.likes) || 0))),
+    author: cleanCommentText(reply.author || reply.username, 80),
+  };
+}
+
+function sanitizeCardComment(value) {
+  const comment = value && typeof value === 'object' ? value : {};
+  const id = String(comment.id || '');
+  if (!/^[a-zA-Z0-9_-]{6,80}$/.test(id)) throw new Error('Commentaire invalide.');
+  const userId = String(comment.userId || '');
+  if (!/^\d{5,30}$/.test(userId)) throw new Error('Auteur du commentaire invalide.');
+  const images = Array.isArray(comment.images)
+    ? comment.images.filter(image => typeof image === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(image)).slice(0, 4)
+    : [];
+  const text = cleanCommentText(comment.text, 1000);
+  if (!text && !images.length) throw new Error('Commentaire vide.');
+  const replies = Array.isArray(comment.replies) ? comment.replies.slice(0, 100).map(sanitizeCardCommentReply) : [];
+  const reactions = {};
+  if (comment.reactions && typeof comment.reactions === 'object') {
+    for (const emoji of CARD_COMMENT_REACTIONS) {
+      const count = Math.max(0, Math.min(1_000_000, Math.floor(Number(comment.reactions[emoji]) || 0)));
+      if (count) reactions[emoji] = count;
+    }
+  }
+  const time = cleanCommentText(comment.time, 40) || new Date().toISOString();
+  return {
+    id,
+    userId,
+    username: cleanCommentText(comment.username, 80),
+    discordUsername: cleanCommentText(comment.discordUsername, 80),
+    avatar: cleanCommentText(comment.avatar, 500),
+    text,
+    images,
+    time,
+    timestamp: Number(comment.timestamp) || Date.parse(time) || Date.now(),
+    likes: Math.max(0, Math.min(1_000_000, Math.floor(Number(comment.likes) || 0))),
+    pinned: comment.pinned === true,
+    reactions,
+    replies,
+    author: cleanCommentText(comment.author || comment.username, 80),
+  };
+}
+
+function normalizedCardCommentEntries(raw) {
+  const entries = [];
+  if (Array.isArray(raw)) {
+    raw.forEach((comment, index) => {
+      if (!comment || typeof comment !== 'object') return;
+      try { entries.push({ key: String(index), comment: sanitizeCardComment(comment) }); } catch (_) {}
+    });
+    return entries;
+  }
+  if (raw && typeof raw === 'object') {
+    for (const [key, comment] of Object.entries(raw)) {
+      if (!comment || typeof comment !== 'object') continue;
+      try { entries.push({ key, comment: sanitizeCardComment(comment) }); } catch (_) {}
+    }
+  }
+  return entries;
+}
+
+function cardCommentStorageKey() {
+  const inverseTime = String(9999999999999 - Date.now()).padStart(13, '0');
+  const randomSuffix = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+  return `${inverseTime}${randomSuffix}`;
+}
+
+function cardCommentComparable(comment) {
+  const out = {};
+  for (const [key, value] of Object.entries(comment)) {
+    if (CARD_COMMENT_IGNORED_FIELDS.has(key)) continue;
+    out[key] = key === 'replies'
+      ? value.map(reply => {
+          const copy = {};
+          for (const [replyKey, replyValue] of Object.entries(reply)) {
+            if (CARD_COMMENT_IGNORED_FIELDS.has(replyKey)) continue;
+            copy[replyKey] = replyValue;
+          }
+          return copy;
+        })
+      : value;
+  }
+  return out;
+}
+
+function assertReactionDelta(before = {}, after = {}) {
+  const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
+  for (const key of keys) {
+    const delta = Math.floor(Number(after?.[key]) || 0) - Math.floor(Number(before?.[key]) || 0);
+    if (delta < -1 || delta > 1) throw new Error('Réaction invalide.');
+  }
+}
+
+function assertCardCommentMutationAllowed(before, after, { canEdit, isModerator, viewerId }) {
+  if (String(before.userId) !== String(after.userId)) {
+    throw new Error('L’auteur d’un commentaire ne peut pas être modifié.');
+  }
+
+  if (!canEdit) {
+    const beforeComparable = cardCommentComparable(before);
+    const afterComparable = cardCommentComparable(after);
+
+    const beforeLikes = Number(beforeComparable.likes) || 0;
+    const afterLikes = Number(afterComparable.likes) || 0;
+    if (Math.abs(afterLikes - beforeLikes) > 1) throw new Error('Like invalide.');
+    delete beforeComparable.likes;
+    delete afterComparable.likes;
+
+    assertReactionDelta(beforeComparable.reactions, afterComparable.reactions);
+    delete beforeComparable.reactions;
+    delete afterComparable.reactions;
+
+    const beforeReplies = new Map((beforeComparable.replies || []).map(reply => [reply.id, reply]));
+    const afterReplies = new Map((afterComparable.replies || []).map(reply => [reply.id, reply]));
+    delete beforeComparable.replies;
+    delete afterComparable.replies;
+
+    // Tout autre champ (texte, images, épinglage, pseudo…) est protégé.
+    if (!isModerator && JSON.stringify(beforeComparable) !== JSON.stringify(afterComparable)) {
+      throw new Error('Tu ne peux pas modifier le commentaire d’un autre membre.');
+    }
+
+    for (const [id, reply] of afterReplies) {
+      const previous = beforeReplies.get(id);
+      if (!previous) {
+        if (String(reply.userId) !== String(viewerId) && !isModerator) {
+          throw new Error('Tu ne peux pas répondre au nom d’un autre membre.');
+        }
+        continue;
+      }
+      if (String(previous.userId) !== String(reply.userId)) {
+        throw new Error('L’auteur d’une réponse ne peut pas être modifié.');
+      }
+      const previousComparable = { ...previous };
+      const nextComparable = { ...reply };
+      const previousLikes = Number(previousComparable.likes) || 0;
+      const nextLikes = Number(nextComparable.likes) || 0;
+      if (Math.abs(nextLikes - previousLikes) > 1) throw new Error('Like de réponse invalide.');
+      delete previousComparable.likes;
+      delete nextComparable.likes;
+      if (JSON.stringify(previousComparable) !== JSON.stringify(nextComparable) &&
+          String(previous.userId) !== String(viewerId) && !isModerator) {
+        throw new Error('Tu ne peux pas modifier la réponse d’un autre membre.');
+      }
+    }
+
+    for (const [id, reply] of beforeReplies) {
+      if (afterReplies.has(id)) continue;
+      if (String(reply.userId) !== String(viewerId) && !isModerator) {
+        throw new Error('Tu ne peux pas supprimer la réponse d’un autre membre.');
+      }
+    }
+  }
+}
+
 const MAX_REQUEST_BYTES = 3_500_000;
 const MAX_SINGLE_FILE_BYTES = 2_000_000; // limite réelle Workers = 100 Mo ; marge confortable
 const GITHUB_ALLOWED_PREFIXES = [
@@ -1285,6 +1519,84 @@ export default {
       } catch (error) {
         console.error('Reply notification validation failure:', error);
         return json({ error: error?.message || 'Impossible de vérifier cette réponse.' }, 502);
+      }
+    }
+
+    // Remplace/actualise la liste des commentaires d'une card (custom,
+    // statique, groupe, message…). Le Worker vérifie l'identité Discord et
+    // n'autorise que les changements légitimes :
+    //   - un membre peut créer ses propres commentaires/réponses ;
+    //   - il peut aimer/réagir (delta de 1 maximum) ;
+    //   - seul l'auteur (ou un modérateur des commentaires) peut modifier,
+    //     supprimer ou épingler un commentaire.
+    // Les règles Firebase interdisant les écritures anonymes, ce passage par
+    // le relais est indispensable pour que les commentaires fonctionnent sur
+    // toutes les cards, pas seulement sur les cards Actus.
+    if (input?.action === 'setCardComments') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = new Set([
+        'https://bloxnewsfr.github.io',
+        'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
+        'https://bloxnews.fr',
+      ]);
+      if (!allowedOrigins.has(origin)) return json({ error: 'Origine du site non autorisée.' }, 403);
+      if (typeof input.discordAccessToken !== 'string' || input.discordAccessToken.length < 10 || input.discordAccessToken.length > 4096 ||
+          typeof input.cardId !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(input.cardId) ||
+          !Array.isArray(input.comments) || input.comments.length > 300) {
+        return json({ error: 'Données du commentaire invalides.' }, 400);
+      }
+      try {
+        const user = await discordUserFromToken(input.discordAccessToken);
+        if (!user) return json({ error: 'Reconnecte-toi avec Discord.' }, 401);
+        const idToken = await firebaseToken(env);
+        const isModerator = await moderatorCan(env, idToken, user.id, 'moderateComments');
+        const path = `card_comments/${encodeFirebaseKey(input.cardId)}`;
+        const raw = await firebaseRequest(env, path, idToken, 'GET') || {};
+        const existingEntries = normalizedCardCommentEntries(raw);
+        const existingById = new Map(existingEntries.map(entry => [entry.comment.id, entry]));
+        const incoming = [];
+        const seenIds = new Set();
+        for (const value of input.comments) {
+          const comment = sanitizeCardComment(value);
+          if (seenIds.has(comment.id)) throw new Error('Commentaire dupliqué.');
+          seenIds.add(comment.id);
+          incoming.push(comment);
+        }
+        const incomingById = new Map(incoming.map(comment => [comment.id, comment]));
+        const patch = {};
+
+        for (const [id, comment] of incomingById) {
+          const previousEntry = existingById.get(id);
+          if (!previousEntry) {
+            if (String(comment.userId) !== String(user.id) && !isModerator) {
+              throw new Error('Tu ne peux pas publier un commentaire au nom d’un autre membre.');
+            }
+            const key = cardCommentStorageKey();
+            patch[key] = comment;
+            continue;
+          }
+          const before = sanitizeCardComment(previousEntry.comment);
+          const ownership = String(before.userId) === String(user.id);
+          const canEdit = ownership || isModerator;
+          assertCardCommentMutationAllowed(before, comment, { canEdit, isModerator });
+          if (JSON.stringify(before) !== JSON.stringify(comment)) patch[previousEntry.key] = comment;
+        }
+
+        for (const [id, entry] of existingById) {
+          if (incomingById.has(id)) continue;
+          if (String(entry.comment.userId) !== String(user.id) && !isModerator) {
+            throw new Error('Tu ne peux pas supprimer le commentaire d’un autre membre.');
+          }
+          patch[entry.key] = null;
+        }
+
+        if (Object.keys(patch).length) {
+          await firebaseRequest(env, path, idToken, 'PATCH', patch);
+        }
+        return json({ ok: true, comments: incoming });
+      } catch (error) {
+        console.error('Card comment save failure:', error);
+        return json({ error: error?.message || 'Impossible d’enregistrer le commentaire.' }, 400);
       }
     }
 

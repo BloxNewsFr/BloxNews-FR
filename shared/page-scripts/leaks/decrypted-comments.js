@@ -192,11 +192,9 @@
     }
 
     function _dcSave() {
-        _dcRef.set(_dcDB.map(x => {
-            const n = { ...x }; delete n.likedByMe; delete n.myReactions;
-            n.replies = (n.replies||[]).map(r => { const q = { ...r }; delete q.likedByMe; return q; });
-            return n;
-        })).catch(e => console.error('[decrypt-comments] write error:', e));
+        if (!_dcCardId) return Promise.resolve(false);
+        return window._persistCardComments(_dcCardId, _dcDB)
+            .catch(e => { console.error('[decrypt-comments] write error:', e); return false; });
     }
 
     function _dcRenderItem(c) {

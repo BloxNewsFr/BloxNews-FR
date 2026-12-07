@@ -754,3 +754,84 @@ html.blox-reduced-translucency[data-theme="dark"] .mobile-pagination-pill,
 html.blox-reduced-translucency[data-theme="dark"] #ptbr-lang-switch,
 html.blox-reduced-translucency body.dark-mode .mobile-pagination-pill,
 html.blox-reduced-translucency body.dark-mode #ptbr-lang-switch { background-color:#202232 !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CORRECTIFS MOBILES / ANDROID
+   - navbar réellement collante (overflow-x:hidden sur body cassait sticky)
+   - suppression du halo bleu de tap
+   - allègement des effets coûteux sur les appareils tactiles
+   ═══════════════════════════════════════════════════════════════════ */
+html,
+body {
+    /* `clip` ne crée pas de conteneur de défilement, contrairement à hidden :
+       position:sticky continue de fonctionner sur la navbar. */
+    overflow-x: clip !important;
+}
+
+html,
+body,
+a,
+button,
+[role="button"],
+input,
+textarea,
+select,
+label,
+summary {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* La navbar doit rester visible au scroll, y compris dans les pages qui
+   appliquent un overflow local (neo_bulletin, index). */
+.site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000;
+}
+
+@media (max-width: 768px) {
+    .site-header {
+        position: sticky !important;
+        top: 0 !important;
+        /* Un blur de 50 px est très coûteux sur Android : on garde le
+           verre dépoli mais avec un rayon raisonnable. */
+        -webkit-backdrop-filter: blur(14px) saturate(1.5) !important;
+        backdrop-filter: blur(14px) saturate(1.5) !important;
+    }
+
+    /* Évite les repeints inutiles des sections hors écran. */
+    .category-section {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 640px;
+    }
+
+    /* Les effets de survol ne doivent pas rester « collés » après un tap. */
+    .news-card:hover,
+    .group-card:hover,
+    .update-card:hover,
+    .bulletin-card:hover {
+        transform: none !important;
+    }
+}
+
+@media (hover: none) {
+    .news-card:hover,
+    .group-card:hover,
+    .update-card:hover,
+    .bulletin-card:hover,
+    .site-nav a:hover,
+    .leaks-tab:hover,
+    .discord-login-btn:hover {
+        transform: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-background::after,
+    .leaks-banner,
+    .news-card,
+    .group-card,
+    .update-card {
+        animation: none !important;
+    }
+}

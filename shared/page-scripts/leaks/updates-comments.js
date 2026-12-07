@@ -46,7 +46,11 @@
                 _updDeleted.clear();
                 const val = snap.val();
                 const ids = Array.isArray(val) ? val : (val ? Object.values(val) : []);
-                ids.forEach(id => _updDeleted.add(String(id)));
+                ids.forEach(id => {
+                    const sid = String(id);
+                    if (window.BLOX_RESTORED_STATIC_IDS?.has?.(sid)) return;
+                    _updDeleted.add(sid);
+                });
                 _updRenderGrid();
             });
         }

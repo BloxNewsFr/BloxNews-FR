@@ -185,6 +185,32 @@
         _ccCardId = null; _ccDB = [];
     }
 
+    // Le client n'a pas de jeton Firebase : toutes les écritures passent par
+    // le relais sécurisé, qui vérifie l'identité Discord et les droits.
+    window._persistCardComments = async function(cardId, comments) {
+        if (!cardId) throw new Error('Card introuvable.');
+        if (typeof callUpdateRelay !== 'function') throw new Error('Le relais de commentaires n’est pas disponible.');
+        const clean = (Array.isArray(comments) ? comments : []).map(comment => {
+            const copy = { ...comment };
+            delete copy.likedByMe;
+            delete copy.myReactions;
+            copy.replies = (copy.replies || []).map(reply => {
+                const replyCopy = { ...reply };
+                delete replyCopy.likedByMe;
+                delete replyCopy.myReactions;
+                return replyCopy;
+            });
+            return copy;
+        });
+        const result = await callUpdateRelay('setCardComments', { cardId, comments: clean });
+        return result;
+    };
+
+    function _ccPersist() {
+        return window._persistCardComments(_ccCardId, _ccDB)
+            .catch(error => console.error('[card-comments] write error:', error));
+    }
+
     function _ccUpdateLoginState() {
         if (!window.currentUser && typeof _getDiscordUser === 'function') {
             const cached = _getDiscordUser();
@@ -325,7 +351,7 @@
             catch(e) { console.error('[card-comments] image upload error:', e); }
         }
         _ccDB.unshift(c);
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] write error:', e));
         inp.value = ''; inp.style.height = '';
         _ccRender();
@@ -337,7 +363,7 @@
         c.likes = Math.max(0, (c.likes||0) + (c.likedByMe ? 1 : -1));
         btn.className = 'comment-btn' + (c.likedByMe?' comment-btn--liked':'');
         btn.innerHTML = commentIcon('heart',c.likedByMe) + ' <span class="comment-btn__like-count">' + c.likes + '</span>';
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] like error:', e));
     }
 
@@ -346,7 +372,7 @@
         _pendingDelete = () => {
             _imgDelete(c?.images);
             _ccDB = _ccDB.filter(x => x.id !== cid);
-            _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+            _ccPersist()
                 .catch(e => console.error('[card-comments] delete error:', e));
             _ccRender();
         };
@@ -378,7 +404,7 @@
         c.replies.push(r);
         ta.value = ''; ta.style.height = '';
         wrap.style.display = 'none';
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] reply error:', e));
         _ccRender();
     }
@@ -390,7 +416,7 @@
         r.likes = Math.max(0, (r.likes||0) + (r.likedByMe ? 1 : -1));
         btn.className = 'comment-btn' + (r.likedByMe?' comment-btn--liked':'');
         btn.innerHTML = commentIcon('heart',r.likedByMe) + ' <span class="comment-btn__like-count">' + r.likes + '</span>';
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] reply-like error:', e));
     }
 
@@ -398,7 +424,7 @@
         _pendingDelete = () => {
             const c = _ccDB.find(x => x.id === cid); if (!c) return;
             c.replies = (c.replies||[]).filter(r => r.id !== rid);
-            _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+            _ccPersist()
                 .catch(e => console.error('[card-comments] reply-delete error:', e));
             _ccRender();
         };
@@ -417,7 +443,7 @@
             c.reactions[em] = (c.reactions[em]||0) + 1;
             c.myReactions[em] = true;
         }
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] reaction error:', e));
         _ccRender();
     }
@@ -447,7 +473,7 @@
     function _ccPinComment(cid) {
         const c = _ccDB.find(x => x.id === cid); if (!c) return;
         c.pinned = true;
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] pin error:', e));
         _ccRender();
     }
@@ -455,7 +481,7 @@
     function _ccUnpinComment(cid) {
         const c = _ccDB.find(x => x.id === cid); if (!c) return;
         c.pinned = false;
-        _ccRef.set(_ccDB.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions; return n; }))
+        _ccPersist()
             .catch(e => console.error('[card-comments] unpin error:', e));
         _ccRender();
     }
@@ -767,10 +793,8 @@
     };
     // Helper save Firebase
     function _actusFirebaseSave(cardId) {
-        const db = _actusCommentsDB[cardId]; if (!db || !FB_DB) return Promise.resolve(false);
-        return FB_DB.ref('card_comments/' + cardId)
-            .set(db.map(x => { const n={...x}; delete n.likedByMe; delete n.myReactions;
-                n.replies = (n.replies||[]).map(r=>{ const q={...r}; delete q.likedByMe; return q; }); return n; }))
+        const db = _actusCommentsDB[cardId]; if (!db) return Promise.resolve(false);
+        return window._persistCardComments(cardId, db)
             .then(() => true)
             .catch(e => { console.error('[actus] save error:', e); return false; });
     }
