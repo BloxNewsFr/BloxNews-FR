@@ -564,7 +564,35 @@ async function firebaseRequest(env, path, token, method, body) {
 }
 
 const DISCORD_API = 'https://discord.com/api/v10';
-const DISCORD_SITE = 'https://bloxnewsfr.github.io/BloxNews-FR';
+// Le site est désormais servi depuis bloxnews.fr (GitHub Pages redirige
+// l'ancienne URL github.io). On normalise les liens pour que les
+// notifications ouvertes sur mobile retombent sur le bon domaine.
+const SITE_ORIGIN = 'https://bloxnews.fr';
+const KNOWN_SITE_HOSTS = new Set([
+  'bloxnews.fr',
+  'www.bloxnews.fr',
+  'bloxnewsfr.github.io',
+  'bloxnews-fr-neolixxdiamond-8739.vercel.app',
+]);
+
+function normalizeSiteUrl(value, fallbackPath = 'index.html') {
+  const fallback = `${SITE_ORIGIN}/${String(fallbackPath || 'index.html').replace(/^\/+/, '')}`;
+  if (typeof value !== 'string' || !value.trim()) return fallback;
+  try {
+    const url = new URL(value, SITE_ORIGIN);
+    if (url.protocol !== 'https:' || !KNOWN_SITE_HOSTS.has(url.hostname.toLowerCase())) return fallback;
+    if (url.hostname.toLowerCase() === 'www.bloxnews.fr') url.hostname = 'bloxnews.fr';
+    if (url.hostname.toLowerCase() === 'bloxnewsfr.github.io') {
+      url.hostname = 'bloxnews.fr';
+      url.pathname = url.pathname.replace(/^\/BloxNews-FR(?=\/|$)/, '') || '/';
+    }
+    return url.href;
+  } catch {
+    return fallback;
+  }
+}
+
+const DISCORD_SITE = 'https://bloxnews.fr';
 const DISCORD_QUEUE_PATH = 'site_stats/discord_auth/announcement_dm_queue';
 const DISCORD_SUBSCRIPTIONS_PATH = 'site_stats/discord_auth/announcement_dm_subscriptions';
 
@@ -595,8 +623,7 @@ function discordEmbed(event) {
   const isWelcome = event.type === 'welcome';
   const isModeration = event.type === 'moderation';
   const isModerationResult = event.type === 'moderationResult';
-  const url = typeof event.url === 'string' && event.url.startsWith(`${DISCORD_SITE}/`)
-    ? event.url : `${DISCORD_SITE}/index.html`;
+  const url = normalizeSiteUrl(event.url);
   const cleanText = (value, limit) => String(value || '')
     .replace(/\r\n?/g, '\n')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')

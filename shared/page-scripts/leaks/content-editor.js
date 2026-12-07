@@ -2204,6 +2204,19 @@
         const list = document.getElementById('dcmList');
         if (!list) return;
 
+        const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+        const requestMode = _isModeratorRequestMode();
+        const headerTitle = document.querySelector('#deleteCardModal .dcm-header-title');
+        const headerSub = document.querySelector('#deleteCardModal .dcm-header-sub');
+        const headerIcon = document.querySelector('#deleteCardModal .dcm-header-icon');
+        if (headerTitle) headerTitle.textContent = requestMode
+            ? (isPt ? 'Pedir a exclusão de um card' : 'Demander une suppression')
+            : (isPt ? 'Excluir um card' : 'Supprimer une carte');
+        if (headerSub) headerSub.textContent = requestMode
+            ? (isPt ? 'O proprietário confirma antes da exclusão' : 'Le propriétaire confirme avant la suppression')
+            : (isPt ? 'Ação irreversível — é preciso digitar a senha' : 'Action irréversible — mot de passe requis');
+        if (headerIcon) headerIcon.textContent = requestMode ? '📨' : '🗑️';
+
         // Reset search + filtre
         const searchEl = document.getElementById('dcmSearch');
         if (searchEl) searchEl.value = '';
@@ -2395,6 +2408,7 @@
         document.querySelectorAll('.dcm-confirm-zone').forEach(z => z.classList.remove('is-open'));
         const zone = document.getElementById('dcm-confirm-' + uid);
         if (zone) {
+            const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
             zone.classList.add('is-open');
             const status = document.getElementById('dcm-status-' + uid);
             const input = zone.querySelector('.dcm-confirm-pwd');
@@ -2402,34 +2416,48 @@
             const button = zone.querySelector('.dcm-confirm-ok');
             const requestMode = _isModeratorRequestMode();
             if (status) {
-                status.textContent = requestMode ? 'Le propriétaire sera prévenu par notification et sur Discord.' : '';
+                status.textContent = requestMode
+                    ? (isPt ? 'O proprietário será avisado por notificação e no Discord.' : 'Le propriétaire sera prévenu par notification et sur Discord.')
+                    : '';
                 status.style.color = requestMode ? 'rgba(255,208,138,.75)' : '';
             }
             if (input) {
                 input.type = requestMode ? 'text' : 'password';
                 input.value = '';
-                input.placeholder = requestMode ? 'Motif de la suppression (optionnel)…' : 'Entrer le mot de passe…';
+                input.placeholder = requestMode
+                    ? (isPt ? 'Motivo da exclusão (opcional)…' : 'Motif de la suppression (optionnel)…')
+                    : (isPt ? 'Digite a senha…' : 'Entrer le mot de passe…');
             }
             if (label) {
                 const title = label.querySelector('strong')?.outerHTML || '';
                 label.innerHTML = requestMode
-                    ? `📨 Demander la suppression de ${title}`
-                    : `🔒 Mot de passe requis pour supprimer ${title}`;
+                    ? (isPt ? `📨 Pedir a exclusão de ${title}` : `📨 Demander la suppression de ${title}`)
+                    : (isPt ? `🔒 Senha necessária para excluir ${title}` : `🔒 Mot de passe requis pour supprimer ${title}`);
             }
-            if (button) button.textContent = requestMode ? '📨 Demander' : '🗑️ Supprimer';
+            if (button) button.textContent = requestMode
+                ? (isPt ? '📨 Pedir' : '📨 Demander')
+                : (isPt ? '🗑️ Excluir' : '🗑️ Supprimer');
             input?.focus();
         }
     }
     function _dcmCloseConfirm(uid) {
         const zone = document.getElementById('dcm-confirm-' + uid);
         if (zone) {
+            const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
             zone.classList.remove('is-open');
             const p = document.getElementById('dcm-pwd-' + uid); if(p) p.value='';
             const status = document.getElementById('dcm-status-' + uid); if(status) status.textContent='';
-            const button = zone.querySelector('.dcm-confirm-ok'); if(button) { button.disabled = false; button.textContent = '🗑️ Supprimer'; }
+            const button = zone.querySelector('.dcm-confirm-ok');
+            if (button) {
+                button.disabled = false;
+                button.textContent = _isModeratorRequestMode()
+                    ? (isPt ? '📨 Pedir' : '📨 Demander')
+                    : (isPt ? '🗑️ Excluir' : '🗑️ Supprimer');
+            }
         }
     }
     async function _cmdDeleteConfirm(uid, ccId, staticId, updateId) {
+        const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
         const zone = document.getElementById('dcm-confirm-' + uid);
         const status = document.getElementById('dcm-status-' + uid);
         const input = document.getElementById('dcm-pwd-' + uid);
@@ -2438,7 +2466,7 @@
         const requestMode = _isModeratorRequestMode();
         const fail = message => {
             if (status) { status.style.color = '#ff9a9a'; status.textContent = message; }
-            if (button) { button.disabled = false; button.textContent = requestMode ? '📨 Demander' : '🗑️ Supprimer'; }
+            if (button) { button.disabled = false; button.textContent = requestMode ? (isPt ? '📨 Pedir' : '📨 Demander') : (isPt ? '🗑️ Excluir' : '🗑️ Supprimer'); }
         };
         if (status) status.textContent = '';
 
@@ -2447,25 +2475,27 @@
         if (requestMode) {
             const kind = updateId ? 'update' : ccId ? 'custom' : 'static';
             const targetId = updateId || ccId || staticId;
-            const title = zone?.querySelector('.dcm-confirm-label strong')?.textContent?.trim() || 'Card sans titre';
-            if (!targetId) { fail('Cible de suppression introuvable.'); return; }
+            const title = zone?.querySelector('.dcm-confirm-label strong')?.textContent?.trim() || (isPt ? 'Card sem título' : 'Card sans titre');
+            if (!targetId) { fail(isPt ? 'Alvo da exclusão não encontrado.' : 'Cible de suppression introuvable.'); return; }
             if (!window.BloxModerator?.requestDeletion) {
-                fail('Le module de modération n’est pas chargé. Recharge la page.');
+                fail(isPt ? 'O módulo de moderação não foi carregado. Recarrega a página.' : 'Le module de modération n’est pas chargé. Recharge la page.');
                 return;
             }
-            if (button) { button.disabled = true; button.textContent = 'Envoi…'; }
-            if (status) { status.style.color = '#ffd08a'; status.textContent = 'Envoi de la demande…'; }
+            if (button) { button.disabled = true; button.textContent = isPt ? 'Enviando…' : 'Envoi…'; }
+            if (status) { status.style.color = '#ffd08a'; status.textContent = isPt ? 'Enviando o pedido…' : 'Envoi de la demande…'; }
             try {
                 await window.BloxModerator.requestDeletion({ kind, targetId, title, reason: pwd });
                 if (status) {
                     status.style.color = '#7ee2a8';
-                    status.textContent = 'Demande envoyée. Le propriétaire doit la confirmer avant la suppression.';
+                    status.textContent = isPt
+                        ? 'Pedido enviado. O proprietário deve confirmar antes da exclusão.'
+                        : 'Demande envoyée. Le propriétaire doit la confirmer avant la suppression.';
                 }
-                if (button) button.textContent = '✓ Demande envoyée';
+                if (button) button.textContent = isPt ? '✓ Pedido enviado' : '✓ Demande envoyée';
                 setTimeout(() => _dcmCloseConfirm(uid), 3000);
             } catch (error) {
                 editLog('err', 'Demande de suppression refusée : ' + (error?.message || error));
-                fail(error?.message || 'Impossible d’envoyer la demande.');
+                fail(error?.message || (isPt ? 'Não foi possível enviar o pedido.' : 'Impossible d’envoyer la demande.'));
             }
             return;
         }
@@ -2473,11 +2503,11 @@
         if (pwd !== 'N30l!x€') {
             editLog('err', 'Mot de passe incorrect.');
             if (input) { input.style.borderColor='rgba(255,50,50,0.7)'; setTimeout(()=>input.style.borderColor='',1400); input.focus(); }
-            fail('Mot de passe incorrect. Vérifie-le puis réessaie.');
+            fail(isPt ? 'Senha incorreta. Verifique e tente novamente.' : 'Mot de passe incorrect. Vérifie-le puis réessaie.');
             return;
         }
-        if (button) { button.disabled = true; button.textContent = 'Suppression…'; }
-        if (status) { status.style.color = '#ffd08a'; status.textContent = 'Suppression en cours…'; }
+        if (button) { button.disabled = true; button.textContent = isPt ? 'Excluindo…' : 'Suppression…'; }
+        if (status) { status.style.color = '#ffd08a'; status.textContent = isPt ? 'Excluindo…' : 'Suppression en cours…'; }
 
         // ── GESTION SPÉCIFIQUE POUR LES UPDATES ──
         if (updateId) {
