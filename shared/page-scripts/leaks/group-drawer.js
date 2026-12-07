@@ -114,19 +114,197 @@
 
     const CARD_GROUP_MAP = Object.create(null);
 
-    // Les cards Firebase sont désormais toujours affichées individuellement.
-    // On ne garde ici que le nettoyage des anciens groupes automatiques
-    // (fonctionnalité retirée) pour éviter des cards orphelines.
-    function _autoCreateGroups() {
+    // Normalise un badge pour regrouper « VENOM », « Venom » et « venom ».
+    function _normalizeBadgeKey(value) {
+        return String(value == null ? '' : value)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+    const _STATIC_GROUP_BADGES = new Set(
+        Object.keys(GROUP_BADGE_MAP).map(_normalizeBadgeKey)
+    );
+
+    const _AUTO_GROUP_PALETTE = [
+        { hex: '#ff3d81', rgb: '255,61,129' },
+        { hex: '#00c2a8', rgb: '0,194,168' },
+        { hex: '#7a5cff', rgb: '122,92,255' },
+        { hex: '#ff8a00', rgb: '255,138,0' },
+        { hex: '#2f9bff', rgb: '47,155,255' },
+        { hex: '#c74bff', rgb: '199,75,255' },
+    ];
+
+    function _autoGroupColor(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+        return _AUTO_GROUP_PALETTE[Math.abs(hash) % _AUTO_GROUP_PALETTE.length];
+    }
+
+    function _groupEsc(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function _groupSlug(value) {
+        return String(value == null ? '' : value)
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '');
+    }
+
+    /* Regroupe automatiquement les cards Firebase qui partagent le même nom
+       de badge dans une même section (ex. les leaks VENOM). Un badge unique
+       reste affiché comme une card individuelle. */
+    function _autoCreateGroups(fbCards) {
+        const isPtBR = /^pt-br$/i.test(document.documentElement.lang || '');
+        const resolveSrc = src => (typeof _resolveLegacyMedia === 'function'
+            ? _resolveLegacyMedia(src || '')
+            : (src || ''));
+
+        // Repartir d'une base propre à chaque passe.
         Object.keys(CARD_GROUP_MAP).forEach(id => delete CARD_GROUP_MAP[id]);
         Object.keys(GROUP_DATA).forEach(k => {
             if (k.startsWith('auto_')) delete GROUP_DATA[k];
         });
         document.querySelectorAll('[data-auto-group]').forEach(el => el.remove());
+
+        const buckets = new Map();
+        (fbCards || []).forEach(card => {
+            if (!card || !card.id || !card.badge || !card.sectionId) return;
+            // Actus / messages / updates ont leur propre mise en page.
+            if (card.kind === 'actus' || card.kind === 'message' || card.kind === 'update') return;
+            const badgeKey = _normalizeBadgeKey(card.badge);
+            if (!badgeKey) return;
+            // Les badges déjà gérés par un groupe statique (Magnet, Oni…)
+            // ne doivent pas créer un second groupe.
+            if (_STATIC_GROUP_BADGES.has(badgeKey)) return;
+            const bucketKey = `${card.sectionId}::${badgeKey}`;
+            if (!buckets.has(bucketKey)) buckets.set(bucketKey, []);
+            buckets.get(bucketKey).push(card);
+        });
+
+        buckets.forEach((cards, bucketKey) => {
+            if (cards.length < 2) return; // Un badge seul reste une card normale.
+            const first = cards[0];
+            const section = document.getElementById(first.sectionId);
+            if (!section) return;
+            let grid = section.querySelector('.news-grid');
+            if (!grid) {
+                grid = document.createElement('div');
+                grid.className = 'news-grid';
+                const ref = section.querySelector('.secret-bulletin');
+                if (ref) ref.after(grid); else section.appendChild(grid);
+            }
+
+            const displayBadge = String(first.badge).trim();
+            const gid = 'auto_' + _groupSlug(bucketKey).slice(0, 70);
+            const color = _autoGroupColor(bucketKey);
+            const locale = isPtBR ? 'pt-BR' : 'fr-FR';
+            const dateFmt = { day: 'numeric', month: 'short', year: 'numeric' };
+            const groupTitle = isPtBR
+                ? `${displayBadge} — Todos os vazamentos`
+                : `${displayBadge} — Tous les leaks`;
+
+            GROUP_DATA[gid] = {
+                badge: displayBadge,
+                title: groupTitle,
+                hex: color.hex,
+                rgb: color.rgb,
+                items: [],
+            };
+
+            let newestTs = 0;
+            cards.forEach(c => {
+                CARD_GROUP_MAP[c.id] = gid;
+                const ts = c.createdAt
+                    ? new Date(c.createdAt)
+                    : (c.id && c.id.startsWith('cc_') ? new Date(parseInt(c.id.slice(3), 10)) : new Date());
+                const tsMs = isNaN(ts.getTime()) ? 0 : ts.getTime();
+                if (tsMs > newestTs) newestTs = tsMs;
+                GROUP_DATA[gid].items.push({
+                    type: c.mediaType === 'video' ? 'video' : 'image',
+                    src: resolveSrc(c.src),
+                    label: c.title || c.badge,
+                    sub: c.eyebrow || (isPtBR ? 'Vazamento' : 'Leak'),
+                    date: tsMs ? ts.toLocaleDateString(locale, dateFmt) : '',
+                    sourceUrl: c.sourceUrl || '',
+                    verificationStatus: c.verificationStatus || 'unverified',
+                    _fromFirebase: true,
+                    _ccId: c.id,
+                });
+            });
+
+            // Meilleure cover : première image, sinon premier média.
+            const coverCard = cards.find(c => c.src && c.mediaType !== 'video')
+                           || cards.find(c => c.src)
+                           || cards[0];
+            const coverSrc = resolveSrc(coverCard && coverCard.src);
+            const isVideoCover = !!coverCard && coverCard.mediaType === 'video' && !!coverSrc;
+            const videoThumb = isVideoCover ? _getVideoThumb(coverSrc) : null;
+            let coverImg;
+            if (isVideoCover && !videoThumb) {
+                coverImg = `<video src="${_groupEsc(coverSrc)}" class="group-card__image" preload="metadata" muted playsinline></video>`;
+            } else if (coverSrc) {
+                coverImg = `<img src="${_groupEsc(videoThumb || coverSrc)}" class="group-card__image" alt="${_groupEsc(displayBadge)}" loading="lazy"${videoThumb ? ' style="aspect-ratio:16/10;object-fit:cover"' : ''}>`;
+            } else {
+                coverImg = `<div class="group-card__image" style="display:flex;align-items:center;justify-content:center;background:#0d0d18;color:rgba(255,255,255,0.15);font-size:28px">📰</div>`;
+            }
+
+            const countLabel = isPtBR
+                ? `${cards.length} ${cards.length === 1 ? 'vazamento' : 'vazamentos'}`
+                : `${cards.length} leak${cards.length > 1 ? 's' : ''}`;
+            const dateLabel = newestTs
+                ? new Date(newestTs).toLocaleDateString(locale, dateFmt)
+                : '';
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = `<article class="group-card" style="--cat-hex:${color.hex};--cat-rgb:${color.rgb}"
+                data-date="${newestTs || ''}" data-auto-group="${_groupEsc(gid)}"
+                onclick="openGroupDrawer('${_groupEsc(gid)}')">
+                <div class="group-card__image-wrapper">
+                    ${coverImg}
+                    <div class="group-card__badge">${_groupEsc(displayBadge)}</div>
+                    <div class="group-card__count-pill">${countLabel}</div>
+                </div>
+                <div class="group-card__content">
+                    <div class="group-card__eyebrow">${isPtBR ? 'Vazamentos' : 'Leaks'}</div>
+                    <div class="group-card__date">${dateLabel || (isPtBR ? 'Últimos vazamentos' : 'Derniers leaks')}</div>
+                    <h2 class="group-card__title">${_groupEsc(groupTitle)}</h2>
+                    <button class="group-card__open-btn">${isPtBR ? 'Ver todos os vazamentos →' : 'Voir tous les leaks →'}</button>
+                </div>
+                <div class="group-card__bar"></div>
+            </article>`;
+            const groupEl = wrapper.firstChild;
+            grid.prepend(groupEl);
+            groupEl.querySelectorAll('video.group-card__image').forEach(_replaceVideoWithThumb);
+
+            // Retirer les cards individuelles désormais représentées par le groupe.
+            cards.forEach(c => {
+                const el = document.querySelector(`[data-cc-id="${c.id}"]`);
+                if (el) el.remove();
+            });
+        });
+
+        // Si le tiroir ouvert correspond à un groupe reconstruit, le rafraîchir.
+        if (_activeGroupDrawerId) {
+            if (GROUP_DATA[_activeGroupDrawerId]) openGroupDrawer(_activeGroupDrawerId);
+            else closeGroupDrawer();
+        }
     }
 
     function _syncGroupCards(fbCards) {
         const isPtBRGroup = /^pt-br$/i.test(document.documentElement.lang || '');
+        const resolveSrc = src => (typeof _resolveLegacyMedia === 'function'
+            ? _resolveLegacyMedia(src || '')
+            : (src || ''));
         // Réinitialiser les items Firebase de chaque groupe (garder les statiques)
         Object.values(GROUP_DATA).forEach(g => {
             g.items = g.items.filter(it => !it._fromFirebase);
@@ -146,7 +324,7 @@
                 : _cardTs.toLocaleDateString(isPtBRGroup ? 'pt-BR' : 'fr-FR', { day:'numeric', month:'short', year:'numeric' });
             g.items.unshift({
                 type: card.mediaType === 'video' ? 'video' : 'image',
-                src: card.src,
+                src: resolveSrc(card.src),
                 label: card.title || card.badge,
                 sub: card.eyebrow || (isPtBRGroup ? 'Vazamento' : 'Leak'),
                 date: _dateStr,
@@ -265,7 +443,7 @@
             const thumb = item.type === 'video'
                 ? (videoThumb
                     ? `<img src="${videoThumb}" class="group-drawer__item-img" alt="${item.label}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover">`
-                    : `<video src="${isExternal ? item.src : videoSrc}" preload="none" muted playsinline class="group-drawer__item-img"${isExternal ? ' crossorigin="anonymous"' : ''}></video>`)
+                    : `<video src="${isExternal ? item.src : videoSrc}" preload="metadata" muted playsinline class="group-drawer__item-img"${isExternal ? ' crossorigin="anonymous"' : ''}></video>`)
                 : `<img src="${item.src}" class="group-drawer__item-img" alt="${item.label}" loading="lazy">`;
             const likeId = _drawerLikeId(groupId, item, i);
             const local  = _plLoadLocal();

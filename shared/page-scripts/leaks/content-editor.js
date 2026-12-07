@@ -874,12 +874,12 @@
         const displayDesc = update.shortDesc || update.desc || '';
 
         const html = `<article class="update-card" data-update-firebase="true" onclick="openUpdateModal('${e(update.id)}')">
-            <div class="update-card__stripe"></div>
+            <div class="update-card__cover">
+                <span class="update-card__cover-kicker">${isPtBRUpdate ? 'Atualização' : 'Mise à jour'}</span>
+                <span class="update-card__version">${e(update.version)}</span>
+                <span class="update-card__date">${e(update.date)}</span>
+            </div>
             <div class="update-card__body">
-                <div class="update-card__meta">
-                    <span class="update-card__version">${e(update.version)}</span>
-                    <span class="update-card__date">${e(update.date)}</span>
-                </div>
                 <h2 class="update-card__title">${e(update.title)}</h2>
                 <p class="update-card__desc">${e(displayDesc)}</p>
                 ${sourceMarkup}

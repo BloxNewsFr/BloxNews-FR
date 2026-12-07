@@ -100,7 +100,7 @@ html[data-theme="dark"] .bulletin-content .key-info { color:#f2e8b6; background:
 
 /* Standard card depth, category accents and readable surfaces. */
 .news-grid,.updates-grid { grid-auto-rows:auto; align-items:start; }
-.news-card { height:auto; min-height:0; border:1px solid var(--neo-border); border-radius:22px; box-shadow:0 2px 8px rgba(20,30,55,.05),0 12px 28px rgba(20,30,55,.07); }
+.news-card { height:auto; min-height:0; border:1px solid var(--neo-border); border-radius:24px; box-shadow:0 2px 8px rgba(20,30,55,.05),0 12px 28px rgba(20,30,55,.07); }
 .news-card:hover { transform:translateY(-5px); border-color:rgba(var(--cat-rgb),.3); box-shadow:0 12px 30px rgba(var(--cat-rgb),.13),0 4px 12px rgba(20,30,55,.06); }
 .news-card__content { background:var(--neo-surface); box-shadow:none; padding:18px 20px 18px; flex:0 1 auto; }
 .news-card__title { color:var(--neo-text); text-shadow:none; font-family:'LuckiestGuy Regular',cursive; letter-spacing:.15px; line-height:1.3; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-height:0; margin-bottom:12px; overflow:hidden; }
@@ -145,3 +145,306 @@ html[data-theme="dark"] .settings-panel,html[data-theme="dark"] .stats-panel,htm
 @media (max-width:1024px) { .news-card__content { padding:18px; } }
 @media (max-width:768px) { .news-card__content { padding:16px; } }
 @media (max-width:480px) { .news-card__content { padding:12px; } }
+
+/* ═════════════════════════════════════════════════════════════════
+   HARMONISATION DE LA PAGE LEAKS
+   Onglets catégories, titres de section et update cards alignés sur
+   le langage visuel des cards du site (pills, surfaces arrondies,
+   accents de catégorie).
+   ═════════════════════════════════════════════════════════════════ */
+
+/* ── Onglets de catégories ──────────────────────────────────────── */
+.desktop-tabs { gap: 10px; flex-wrap: wrap; }
+
+.desktop-tabs > .leaks-tab {
+    border-radius: 100px;
+    padding: 11px 22px;
+    font-size: 12.5px;
+    letter-spacing: .07em;
+    color: #303247;
+    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(255,255,255,.6);
+    box-shadow: 0 2px 10px rgba(50,0,10,.1);
+    transition:
+        transform .22s cubic-bezier(.34,1.56,.64,1),
+        background .2s, color .2s, box-shadow .2s, border-color .2s;
+}
+.desktop-tabs > .leaks-tab::before,
+.desktop-tabs > .leaks-tab::after { display: none; }
+
+.desktop-tabs > .leaks-tab:hover {
+    transform: translateY(-2px);
+    background: var(--cat-hex);
+    border-color: var(--cat-hex);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(var(--cat-rgb), .38);
+}
+.desktop-tabs > .leaks-tab.active {
+    background: var(--cat-hex);
+    border-color: var(--cat-hex);
+    color: #fff;
+    transform: none;
+    box-shadow:
+        0 6px 20px rgba(var(--cat-rgb), .4),
+        inset 0 1px 0 rgba(255,255,255,.28);
+}
+.desktop-tabs > .leaks-tab[data-target="cat-updates"]:hover,
+.desktop-tabs > .leaks-tab[data-target="cat-updates"].active { color: #201a00; }
+
+/* Garder le même remplissage plein pour ACTUS (la règle historique
+   utilisait un pastel uniquement pour cet onglet). */
+.desktop-tabs > button.leaks-tab[data-target="cat-actus"]:hover,
+.desktop-tabs > button.leaks-tab[data-target="cat-actus"].active {
+    background: var(--cat-hex);
+    border-color: var(--cat-hex);
+    color: #fff;
+}
+
+html[data-theme="dark"] .desktop-tabs > .leaks-tab {
+    background: #191a29;
+    border-color: rgba(255,255,255,.1);
+    color: #dcdff2;
+    box-shadow: 0 2px 10px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] .desktop-tabs > .leaks-tab:hover,
+html[data-theme="dark"] .desktop-tabs > .leaks-tab.active {
+    background: var(--cat-hex);
+    border-color: var(--cat-hex);
+    color: #fff;
+}
+html[data-theme="dark"] .desktop-tabs > .leaks-tab[data-target="cat-updates"]:hover,
+html[data-theme="dark"] .desktop-tabs > .leaks-tab[data-target="cat-updates"].active { color: #201a00; }
+
+/* ── Titres de section ──────────────────────────────────────────── */
+html .category-title,
+html:not([data-theme="dark"]) .category-title,
+html[data-theme="dark"] .category-title {
+    color: #fff;
+    text-shadow: 0 2px 14px rgba(0,0,0,.4);
+    letter-spacing: 1.4px;
+    border-bottom: 0 !important;
+    box-shadow: none;
+}
+.category-title::after {
+    height: 3px;
+    background: linear-gradient(90deg,
+        rgba(255,255,255,.9) 0%,
+        rgba(255,255,255,.28) 55%,
+        transparent 100%);
+    opacity: .95;
+}
+
+/* ── Update cards ───────────────────────────────────────────────── */
+.updates-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 24px;
+}
+
+.update-card {
+    --upd-accent: #ffda00;
+    --upd-accent-2: #ff9f00;
+    --upd-ink: #211a00;
+    background: var(--neo-surface);
+    border: 1px solid var(--neo-border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow:
+        0 2px 8px rgba(20,30,55,.05),
+        0 12px 28px rgba(20,30,55,.08);
+    transition:
+        transform .32s cubic-bezier(.34,1.56,.64,1),
+        box-shadow .3s, border-color .3s;
+}
+.update-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255,200,0,.5);
+    box-shadow:
+        0 18px 44px rgba(20,30,55,.18),
+        0 6px 16px rgba(20,30,55,.08);
+}
+
+.update-card__cover {
+    position: relative;
+    min-height: 112px;
+    padding: 20px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    color: var(--upd-ink);
+    background:
+        radial-gradient(120% 120% at 88% 0%,
+            rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 52%),
+        linear-gradient(135deg, #ffe14d 0%, #ffce00 46%, #ff9f00 100%);
+    overflow: hidden;
+}
+.update-card__cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(70,45,0,.16) 1px, transparent 1.2px);
+    background-size: 15px 15px;
+    opacity: .55;
+    pointer-events: none;
+}
+.update-card__cover::after {
+    content: "";
+    position: absolute;
+    top: -42px;
+    right: -34px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 22px solid rgba(255,255,255,.16);
+    pointer-events: none;
+}
+.update-card__cover-kicker {
+    position: relative;
+    z-index: 1;
+    font: 900 10px/1 Inter, sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    opacity: .62;
+}
+.update-card__version {
+    position: relative;
+    z-index: 1;
+    background: none;
+    color: var(--upd-ink);
+    padding: 0;
+    border-radius: 0;
+    font: 400 30px/1.02 'LuckiestGuy Regular', cursive;
+    letter-spacing: .6px;
+    text-shadow: 0 1px 0 rgba(255,255,255,.35);
+    overflow-wrap: anywhere;
+}
+.update-card__date {
+    position: relative;
+    z-index: 1;
+    font: 700 11.5px/1.3 Inter, sans-serif;
+    color: rgba(33,26,0,.68);
+}
+
+.update-card__body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    background: var(--neo-surface);
+}
+.update-card__title {
+    margin: 0 0 8px;
+    font-family: 'LuckiestGuy Regular', cursive;
+    font-size: 21px;
+    line-height: 1.15;
+    letter-spacing: .3px;
+    color: var(--neo-text);
+}
+.update-card__desc {
+    margin: 0 0 12px;
+    font: 400 13px/1.55 Inter, sans-serif;
+    color: var(--neo-muted);
+}
+.update-card__body .custom-card-source { margin-top: 0; margin-bottom: 12px; }
+
+.update-card__linked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+.update-card__chip {
+    background: color-mix(in srgb, var(--upd-accent) 16%, #fff);
+    border: 1px solid color-mix(in srgb, var(--upd-accent) 40%, #fff);
+    color: #7a5c00;
+    font: 700 11px/1.2 Inter, sans-serif;
+    padding: 3px 9px;
+    border-radius: 20px;
+}
+.update-card__footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 13px;
+    border-top: 1px solid var(--neo-border);
+}
+.update-card__comments-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--neo-muted);
+    font: 600 12px/1 Inter, sans-serif;
+}
+.update-card__open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 100px;
+    background: linear-gradient(135deg, #ffe14d, #ffc200);
+    border: 1.5px solid rgba(0,0,0,.08);
+    color: #1c1600;
+    font: 900 11px/1 Inter, sans-serif;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(255,200,0,.35);
+    transition: transform .2s, box-shadow .2s;
+}
+.update-card:hover .update-card__open-btn {
+    transform: translateX(2px);
+    box-shadow: 0 6px 18px rgba(255,200,0,.5);
+}
+
+html[data-theme="dark"] .update-card {
+    background: #171827;
+    border-color: rgba(255,255,255,.09);
+}
+html[data-theme="dark"] .update-card__body { background: #171827; }
+html[data-theme="dark"] .update-card__title { color: #eef0fa; }
+html[data-theme="dark"] .update-card__desc { color: #9599b0; }
+html[data-theme="dark"] .update-card__date { color: rgba(33,26,0,.68); }
+html[data-theme="dark"] .update-card__comments-pill { color: #9599b0; }
+html[data-theme="dark"] .update-card__open-btn { color: #1c1600; }
+html[data-theme="dark"] .update-card__chip {
+    background: rgba(255,218,0,.1);
+    border-color: rgba(255,218,0,.22);
+    color: #ffd95e;
+}
+html[data-theme="dark"] .custom-card-source { color: #b7bdd4; }
+html[data-theme="dark"] .custom-card-source > span {
+    background: rgba(255,255,255,.07);
+    color: #c6cce2;
+}
+
+/* Ancien markup (modal de création) : garde une bande d'accent. */
+.update-card__stripe {
+    height: 5px;
+    background: linear-gradient(90deg, #ffda00, #ff9900);
+}
+
+/* La section Updates n'avait pas d'accent de catégorie : les cards
+   standard qui y sont rangées (ex. un leak) héritaient de var(--cat-hex)
+   vide, donc d'un badge et d'un bouton invisibles. */
+#cat-updates {
+    --cat-hex: #ffda00;
+    --cat-rgb: 255, 218, 0;
+}
+#cat-updates .news-card__badge { color: #201a00; }
+#cat-updates .news-card__eyebrow { color: #8a6a00; }
+#cat-updates .news-card__button { color: #201a00; }
+html[data-theme="dark"] #cat-updates .news-card__eyebrow { color: #ffd95e; }
+
+@media (max-width: 768px) {
+    .update-card__cover { min-height: 96px; padding: 16px 18px 14px; }
+    .update-card__version { font-size: 26px; }
+    .update-card__body { padding: 16px 18px; }
+    .update-card__title { font-size: 19px; }
+}
+
+/* ── Tiroir de groupe ───────────────────────────────────────────── */
+/* Sans cela, les lignes de la grille sont étirées pour remplir le
+   tiroir et le bas des fiches (source, like) se retrouve rogné. */
+.group-drawer__grid { align-content: start; }
+
