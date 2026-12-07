@@ -6130,7 +6130,7 @@
 
 </style>
     <link rel="stylesheet" href="./shared/neo-theme.css?v=20261206-groups">
-    <link rel="stylesheet" href="./shared/site-experience.css?v=20261204-deepl-comments">
+    <link rel="stylesheet" href="./shared/site-experience.css?v=20261207-notifications">
     <link rel="stylesheet" href="./shared/admin-glass.css?v=20261204-delete-dialog">
     <link rel="stylesheet" href="./shared/discord-stats.css">
     <link rel="stylesheet" href="./shared/profile-preferences.css">
@@ -7307,7 +7307,7 @@
     <script src="./shared/discord-stats-ui.js"></script>
     <script src="shared/page-scripts/leaks/group-drawer.js?v=20261206-groups"></script>
 
-    <script src="shared/page-scripts/leaks/decrypted-comments.js"></script>
+    <script src="shared/page-scripts/leaks/decrypted-comments.js?v=20261207-comments"></script>
 
 
     <!-- ── Modal TOUS LES COMMENTAIRES — hors du main pour éviter le clip fixed ── -->
@@ -7336,7 +7336,7 @@
     </div>
 
     <!-- LOGIQUE COMMENTAIRES -->
-    <script src="shared/page-scripts/leaks/comment-rendering.js"></script>
+    <script src="shared/page-scripts/leaks/comment-rendering.js?v=20261207-comments"></script>
 
     <!-- Pilule switcher mobile — navigation directe sans JS interception -->
     <div class="mobile-switcher-pill" aria-label="Navigation">
@@ -7361,10 +7361,10 @@
 
     
         <!--- ═════════COMMAND EDITOR — Ctrl+Shift+E pour activer ══════════════════════════════════════════════════════════════ -->
-    <script src="shared/page-scripts/leaks/content-editor.js?v=20261206-design"></script>
-    <script src="shared/page-scripts/leaks/discord-login.js"></script>
+    <script src="shared/page-scripts/leaks/content-editor.js?v=20261207-moderation"></script>
+    <script src="shared/page-scripts/leaks/discord-login.js?v=20261207-comments"></script>
 
-    <script src="shared/page-scripts/leaks/settings.js"></script>
+    <script src="shared/page-scripts/leaks/settings.js?v=20261207-moderation"></script>
     <script src="shared/moderators.js?v=20261207-moderation"></script>
     <!-- Palette de couleurs surlignage — directement dans body pour éviter tout overflow -->
     <input type="color" id="fmtHlColorInput" value="#ffd000">
@@ -7750,7 +7750,7 @@
         </section>
     </div>
 
-    <script src="shared/page-scripts/leaks/updates-comments.js"></script>
+    <script src="shared/page-scripts/leaks/updates-comments.js?v=20261207-comments"></script>
 
     <!-- Sonde mémoire (diagnostic) — activer avec #memdebug dans l'URL -->
     <script src="shared/page-scripts/leaks/memory-debug.js"></script>
@@ -7834,7 +7834,7 @@
 
     <script src="shared/page-scripts/leaks/comment-image-cache.js"></script>
 
-    <script src="./shared/site-experience.js?v=20261204-deepl-comments"></script>
+    <script src="./shared/site-experience.js?v=20261207-notifications"></script>
     <script src="shared/language-switcher.js?v=20261204-deepl-comments" defer></script>
     <script src="shared/page-scripts/inline-actions.js"></script>
 </body>

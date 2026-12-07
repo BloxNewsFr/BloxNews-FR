@@ -468,43 +468,236 @@
   }
   function initNotifications() {
     const icons = document.querySelector('.site-header__icons');
-    if (!icons || icons.querySelector('.site-notification')) return;
+    if (!icons || document.querySelector('.site-notification')) return;
+    const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+    const locale = isPt ? 'pt-BR' : 'fr-FR';
+    const copy = {
+      title: isPt ? 'Notificações' : 'Notifications',
+      eyebrow: isPt ? 'Centro de atividade' : 'Centre d’activité',
+      all: isPt ? 'Todas' : 'Toutes',
+      unread: isPt ? 'Não lidas' : 'Non lues',
+      close: isPt ? 'Fechar' : 'Fermer',
+      markAll: isPt ? 'Marcar tudo como lido' : 'Tout marquer comme lu',
+      manage: isPt ? 'Preferências' : 'Préférences',
+      emptyAll: isPt ? 'Nenhuma novidade por enquanto. Os novos conteúdos aparecerão aqui.' : 'Aucune nouveauté pour le moment. Les nouveaux contenus apparaîtront ici.',
+      emptyUnread: isPt ? 'Tudo em dia. Você leu todas as notificações.' : 'Tu es à jour. Tu as lu toutes les notifications.',
+      markRead: isPt ? 'Marcar como lida' : 'Marquer comme lue',
+    };
+
     const widget = document.createElement('div');
     widget.className = 'site-notification';
-    const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
-    widget.innerHTML = `<button class="site-notification__trigger" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="siteNotificationPanel" title="Notifications" style="all:unset;position:relative;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;transition:background .2s;flex-shrink:0;box-sizing:border-box"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px;line-height:1;padding:0;transform:none;display:block">notifications</span><span class="site-notification__badge" hidden></span></button><section class="site-notification__panel" id="siteNotificationPanel" aria-label="${isPt ? 'Notificações' : 'Notifications'}"><div class="site-notification__head"><strong>${isPt ? 'Novidades recentes' : 'Dernières nouveautés'}</strong><button class="site-notification__read" type="button">${isPt ? 'Marcar todas como lidas' : 'Tout marquer comme lu'}</button></div><div class="site-notification__list"></div></section>`;
+    widget.innerHTML = `<button class="site-notification__trigger" type="button" aria-label="${copy.title}" aria-expanded="false" aria-controls="siteNotificationPanel" title="${copy.title}" style="all:unset;position:relative;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;transition:background .2s;flex-shrink:0;box-sizing:border-box"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px;line-height:1;padding:0;transform:none;display:block">notifications</span><span class="site-notification__badge" hidden></span></button>`;
     icons.prepend(widget);
-    const trigger = widget.querySelector('button');
-    const panel = widget.querySelector('.site-notification__panel');
-    if (document.getElementById('settingsToggle')) {
-      const manage = document.createElement('button');
-      manage.type = 'button';
-      manage.className = 'site-notification__manage';
-      manage.textContent = isPt ? 'Gerenciar preferências' : 'Gérer mes préférences';
-      manage.addEventListener('click', () => {
-        widget.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
-        document.getElementById('settingsToggle')?.click();
-        setTimeout(() => document.getElementById('settingsAnnouncementDmToggle')?.focus(), 120);
-      });
-      panel.append(manage);
+    const trigger = widget.querySelector('.site-notification__trigger');
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'site-notification__backdrop';
+    backdrop.hidden = true;
+
+    const panel = document.createElement('section');
+    panel.className = 'site-notification__panel';
+    panel.id = 'siteNotificationPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', copy.title);
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML = `
+      <div class="site-notification__grab" aria-hidden="true"></div>
+      <header class="site-notification__head">
+        <div class="site-notification__heading">
+          <span class="site-notification__eyebrow">${copy.eyebrow}</span>
+          <strong class="site-notification__title">${copy.title}</strong>
+        </div>
+        <div class="site-notification__head-actions">
+          <span class="site-notification__unread-pill" hidden></span>
+          <button class="site-notification__close" type="button" aria-label="${copy.close}" title="${copy.close}">✕</button>
+        </div>
+      </header>
+      <div class="site-notification__tabs" role="tablist" aria-label="${copy.title}">
+        <button class="site-notification__tab is-active" type="button" role="tab" aria-selected="true" data-notif-filter="all">${copy.all}<span class="site-notification__tab-count" data-notif-count="all"></span></button>
+        <button class="site-notification__tab" type="button" role="tab" aria-selected="false" data-notif-filter="unread">${copy.unread}<span class="site-notification__tab-count" data-notif-count="unread"></span></button>
+      </div>
+      <div class="site-notification__tools"></div>
+      <div class="site-notification__list" role="tabpanel"></div>
+      <footer class="site-notification__footer">
+        <button class="site-notification__read" type="button">${copy.markAll}</button>
+        <button class="site-notification__manage" type="button">${copy.manage}</button>
+      </footer>`;
+    document.body.append(backdrop, panel);
+
+    let filter = 'all';
+    let isOpen = false;
+    const isMobile = () => window.matchMedia('(max-width: 640px)').matches;
+
+    const isUnread = (state, item) => Number(item.created || 0) > Number(state.seen || 0) &&
+      !(Array.isArray(state.readIds) && state.readIds.includes(item.id));
+
+    function relativeTime(timestamp) {
+      const diff = Math.max(0, Date.now() - Number(timestamp || 0));
+      if (diff < 60_000) return isPt ? 'agora mesmo' : 'à l’instant';
+      if (diff < 3_600_000) {
+        const minutes = Math.round(diff / 60_000);
+        return isPt ? `há ${minutes} min` : `il y a ${minutes} min`;
+      }
+      if (diff < 86_400_000) {
+        const hours = Math.round(diff / 3_600_000);
+        return isPt ? `há ${hours} h` : `il y a ${hours} h`;
+      }
+      return new Date(Number(timestamp)).toLocaleDateString(locale, { day: '2-digit', month: 'short' });
     }
+
+    function itemMarkup(item, unread) {
+      const icon = /leaks/i.test(item.source) ? 'local_fire_department' : 'newspaper';
+      return `<a class="site-notification__item${unread ? ' is-unread' : ''}" href="${safe(item.href)}" data-notif-item="${safe(item.id)}">
+        <span class="site-notification__item-icon" aria-hidden="true"><span class="material-symbols-outlined">${icon}</span></span>
+        <span class="site-notification__item-content">
+          <b>${safe(item.title)}</b>
+          <small><span>${safe(item.source)}</span><span class="site-notification__dot" aria-hidden="true"></span>${relativeTime(item.created)}</small>
+        </span>
+        ${unread ? `<span class="site-notification__item-unread" aria-label="${copy.markRead}"></span>` : ''}
+      </a>`;
+    }
+
     const render = () => {
       const state = getState();
-      const unread = Math.max(0, state.items.filter(item => item.created > state.seen).length);
+      state.readIds = Array.isArray(state.readIds) ? state.readIds.slice(-400) : [];
+      const items = Array.isArray(state.items) ? state.items : [];
+      const unreadItems = items.filter(item => isUnread(state, item));
+      const unread = unreadItems.length;
+
       const badge = widget.querySelector('.site-notification__badge');
       badge.hidden = !unread;
       badge.textContent = unread > 9 ? '9+' : String(unread);
-      const locale = isPt ? 'pt-BR' : 'fr-FR';
-      const list = widget.querySelector('.site-notification__list');
-      list.innerHTML = state.items.length ? state.items.slice(0,12).map(item => `<a class="site-notification__item" href="${safe(item.href)}"><b>${safe(item.title)}</b><small>${safe(item.source)} · ${new Date(item.created).toLocaleDateString(locale)}</small></a>`).join('') : `<div class="site-notification__empty">${isPt ? 'Tudo em dia. As novidades aparecerão aqui.' : 'Tu es à jour. Les nouveaux contenus apparaîtront ici.'}</div>`;
-      const triggerLabel = isPt ? `${unread} notificações não lidas` : `${unread} notifications non lues`;
-      trigger.setAttribute('aria-label', triggerLabel);
+      trigger.setAttribute('aria-label', unread
+        ? (isPt ? `${unread} notificações não lidas` : `${unread} notifications non lues`)
+        : copy.title);
+      trigger.classList.toggle('has-unread', unread > 0);
+
+      const pill = panel.querySelector('.site-notification__unread-pill');
+      pill.hidden = !unread;
+      pill.textContent = isPt ? `${unread} nova${unread > 1 ? 's' : ''}` : `${unread} nouvelle${unread > 1 ? 's' : ''}`;
+
+      panel.querySelector('[data-notif-count="all"]').textContent = items.length ? String(Math.min(items.length, 99)) : '';
+      panel.querySelector('[data-notif-count="unread"]').textContent = unread ? String(Math.min(unread, 99)) : '';
+
+      const visible = filter === 'unread' ? unreadItems : items;
+      const emptyMessage = filter === 'unread' ? copy.emptyUnread : copy.emptyAll;
+      const list = panel.querySelector('.site-notification__list');
+      list.innerHTML = visible.length
+        ? visible.slice(0, 30).map(item => itemMarkup(item, isUnread(state, item))).join('')
+        : `<div class="site-notification__empty">
+            <span class="site-notification__empty-icon material-symbols-outlined" aria-hidden="true">${filter === 'unread' ? 'task_alt' : 'notifications_none'}</span>
+            <p>${emptyMessage}</p>
+          </div>`;
+      panel.querySelector('.site-notification__read').hidden = unread === 0;
+      const tabs = panel.querySelectorAll('[data-notif-filter]');
+      tabs.forEach(tab => {
+        const active = tab.dataset.notifFilter === filter;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
     };
-    trigger.addEventListener('click', event => { event.stopPropagation(); const open = widget.classList.toggle('is-open'); trigger.setAttribute('aria-expanded',String(open)); if (open) { render(); widget.querySelector('.site-notification__read').focus(); } });
-    widget.querySelector('.site-notification__read').addEventListener('click', () => { const state=getState(); state.seen=Date.now(); saveState(state); render(); });
-    document.addEventListener('click', event => { if (!widget.contains(event.target)) { widget.classList.remove('is-open'); trigger.setAttribute('aria-expanded','false'); } });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && widget.classList.contains('is-open')) { widget.classList.remove('is-open'); trigger.setAttribute('aria-expanded','false'); trigger.focus(); } });
+
+    function positionPanel() {
+      if (isMobile()) {
+        panel.style.removeProperty('--notif-top');
+        panel.style.removeProperty('--notif-right');
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      panel.style.setProperty('--notif-top', `${Math.round(rect.bottom + 10)}px`);
+      panel.style.setProperty('--notif-right', `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`);
+    }
+
+    function openPanel() {
+      isOpen = true;
+      render();
+      positionPanel();
+      backdrop.hidden = false;
+      panel.classList.add('is-open');
+      backdrop.classList.add('is-visible');
+      widget.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('notif-open');
+      if (!isMobile()) panel.querySelector('.site-notification__close')?.focus();
+      else panel.querySelector('.site-notification__tab.is-active')?.focus({ preventScroll: true });
+    }
+
+    function closePanel({ restoreFocus = true } = {}) {
+      if (!isOpen) return;
+      isOpen = false;
+      panel.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      widget.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      panel.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('notif-open');
+      if (restoreFocus) trigger.focus({ preventScroll: true });
+      setTimeout(() => { if (!isOpen) backdrop.hidden = true; }, 200);
+    }
+
+    trigger.addEventListener('click', event => {
+      event.stopPropagation();
+      isOpen ? closePanel() : openPanel();
+    });
+    panel.querySelector('.site-notification__close').addEventListener('click', () => closePanel());
+    backdrop.addEventListener('click', () => closePanel());
+    panel.querySelectorAll('[data-notif-filter]').forEach(tab => {
+      tab.addEventListener('click', () => { filter = tab.dataset.notifFilter === 'unread' ? 'unread' : 'all'; render(); });
+    });
+    panel.querySelector('.site-notification__read').addEventListener('click', () => {
+      const state = getState();
+      state.seen = Date.now();
+      state.readIds = [];
+      saveState(state);
+      render();
+    });
+    panel.querySelector('.site-notification__list').addEventListener('click', event => {
+      const link = event.target.closest('[data-notif-item]');
+      if (!link) return;
+      const state = getState();
+      state.readIds = [...new Set([...(state.readIds || []), link.dataset.notifItem])].slice(-400);
+      saveState(state);
+      render();
+    });
+    panel.querySelector('.site-notification__manage').addEventListener('click', () => {
+      closePanel({ restoreFocus: false });
+      const toggle = document.getElementById('settingsToggle');
+      if (toggle) {
+        toggle.click();
+        setTimeout(() => document.getElementById('settingsAnnouncementDmToggle')?.focus(), 160);
+      } else {
+        location.href = 'neo_bulletin.html';
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!isOpen) return;
+      if (panel.contains(event.target) || trigger.contains(event.target)) return;
+      closePanel({ restoreFocus: false });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && isOpen) {
+        event.preventDefault();
+        closePanel();
+      }
+      if (event.key === 'Tab' && isOpen && isMobile()) {
+        const focusables = [...panel.querySelectorAll('button, a[href]')].filter(el => !el.hidden && el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (!isOpen) return;
+      if (isMobile()) closePanel({ restoreFocus: false });
+      else positionPanel();
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (isOpen && !isMobile()) positionPanel();
+    }, { passive: true });
+
     let state = getState();
     if (state.readModeVersion !== 2) {
       state.seen = 0;
@@ -746,7 +939,7 @@
   function injectPushTestButton(widget) {
     if (!isFullAdmin() || Notification.permission !== 'granted') return;
     if (!localStorage.getItem(FCM_STORAGE_KEY)) return;
-    const panel = widget.querySelector('.site-notification__panel');
+    const panel = document.getElementById('siteNotificationPanel') || widget?.querySelector('.site-notification__panel');
     if (!panel || panel.querySelector('.site-notif-test-btn')) return;
 
     const btn = document.createElement('button');
@@ -777,14 +970,14 @@
         }, 6000);
       }
     });
-    panel.querySelector('.site-notification__list').before(btn);
+    (panel.querySelector('.site-notification__tools') || panel.querySelector('.site-notification__list')).append(btn);
   }
 
   // Action discrète pour activer les notifications push
   function injectPushToggle(widget) {
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted' && localStorage.getItem(FCM_REGISTERED_KEY) === '1') return;
-    const panel = widget.querySelector('.site-notification__panel');
+    const panel = document.getElementById('siteNotificationPanel') || widget?.querySelector('.site-notification__panel');
     if (!panel) return;
     panel.querySelector('.site-notif-test-btn')?.remove();
     if (panel.querySelector('.site-notif-push-btn')) return;
@@ -810,7 +1003,7 @@
         setTimeout(() => { if (label?.isConnected) label.textContent = originalLabel; }, 8000);
       }
     });
-    panel.querySelector('.site-notification__list').before(btn);
+    (panel.querySelector('.site-notification__tools') || panel.querySelector('.site-notification__list')).append(btn);
     if (isIOSDevice() && !isStandaloneApp()) {
       const note = document.createElement('div');
       note.className = 'site-notif-ios-note';
