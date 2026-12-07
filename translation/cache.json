@@ -118,7 +118,7 @@
       "output": "index.pt-br.html"
     },
     "neo_bulletin.html": {
-      "hash": "90375ade5abcbc1f9758c648d3abf6f9ae81a24468fc78a187126ff84e9ba05d",
+      "hash": "e1c3c79d29248e46183d4e38e9877778c481fe60b0dda31bbbdad6e02f9047fc",
       "output": "neo_bulletin.pt-br.html"
     },
     "privacy.html": {
@@ -547,6 +547,7 @@
     "3b24a178633b9af710eab3404688ecfcfc2e2e3583a8f47a2f5ae16dd86978b4": "A barraca de poções",
     "3b3a1d7e715715456507448201ed772c6964a5600965103c9871ed7380a1517d": "Boletim DC nº 005 – Blox Frutas",
     "3b4744134457ec2c3d5f81ddc3d8390b4491e3d099c0163a2121d6c91b27ba70": "\n<a href=\"./index.html\" onclick=\"event.preventDefault();window.location.href='./index.html'\">Notícias e</a>\n\n<a class=\"active\" href=\"./neo_bulletin.html\">vazamentos</a>\n",
+    "3b8b0bd0752988d0e9a73227e4eb2c3b0a6d85a4cd4105da0d8155031631c332": "\n<span class=\"update-card__cover-kicker\">Atualização de</span>\n<span class=\"update-card__version\" id=\"ncmUpdateVersionPreview\">28</span>\n\n<span class=\"update-card__date\" id=\"ncmUpdateDatePreview\">de julho de 2026</span>\n",
     "3b9a2d99c2d7dbb6efca80910be728e58b30230ca1f5448240196248d314cee7": "Uma Temporada de Amor Ainda Maior",
     "3b9a864b23f74d2cd1b5d3fe980e7dd23a187d6fec74f194528e801aec40fb14": "O Gacha de Verão já tá no ar!",
     "3bbb2ad373cd7a3a0fdcc1ee0ef9ba98bd5441b223f4d7caeaf21dd247b74d44": "Apagar a pesquisa",
