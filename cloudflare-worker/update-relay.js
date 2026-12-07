@@ -897,9 +897,7 @@ async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyTok
     (typeof token === 'string' && token.length > 10) || (token && token.v === 1 && token.ciphertext)
   );
   if (options.audience === 'owners') {
-    entries = entries.filter(([, token]) =>
-      token && typeof token === 'object' && SITE_OWNER_DISCORD_IDS.has(String(token.discordId || ''))
-    );
+    entries = entries.filter(([, token]) => token && typeof token === 'object' && token.owner === true);
   }
   if (onlyToken) {
     const key = await sha256Hex(onlyToken);
@@ -1983,14 +1981,15 @@ export default {
         const encryptedToken = await encryptPushToken(env, token);
         // L'identité Discord permet d'envoyer certaines alertes (demandes de
         // suppression) uniquement au propriétaire et pas à tous les abonnés.
-        let discordId = '';
+        // On ne stocke qu'un indicateur, jamais l'identifiant en clair.
+        let owner = false;
         if (typeof input.discordAccessToken === 'string' && input.discordAccessToken.length >= 10) {
           const user = await discordUserFromToken(input.discordAccessToken);
-          if (user) discordId = String(user.id);
+          if (user) owner = isSiteOwner(user.id);
         }
         await firebaseRequest(env, `site_stats/push_tokens/${key}`, idToken, 'PUT', {
           ...encryptedToken,
-          discordId,
+          owner,
           updatedAt: Date.now(),
         });
         return json({ ok: true });

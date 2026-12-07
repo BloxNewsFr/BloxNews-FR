@@ -26,6 +26,7 @@
         if (MODERATORS.includes(window.currentUser.username)) return true;
         return window.BloxModerator?.canModerateComments?.() === true;
     }
+    window._isCommentModerator = _isCommentModerator;
 
     function _profileCommentFields(user = window.currentUser) {
         if (!user) return {};

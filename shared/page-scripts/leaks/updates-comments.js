@@ -465,7 +465,7 @@
     // ── Render item — identique à _actusRenderItem ───────────────
     function _updRenderItem(c, updId) {
         const db      = _updCommentsDB[updId] || [];
-        const _isMod  = window.currentUser && MODERATORS.includes(window.currentUser.username);
+        const _isMod  = window.currentUser && (window._isCommentModerator?.() === true);
         const _canDel = window.currentUser && (_isMod || _profileOwns(c));
         const pfx     = 'up-' + updId + '-';
         const isPinned = !!c.pinned;

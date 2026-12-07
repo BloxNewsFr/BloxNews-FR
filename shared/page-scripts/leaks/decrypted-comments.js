@@ -200,7 +200,7 @@
     }
 
     function _dcRenderItem(c) {
-        const _isMod  = window.currentUser && MODERATORS.includes(window.currentUser.username);
+        const _isMod  = window.currentUser && (window._isCommentModerator?.() === true);
         const _canDel = window.currentUser && (_isMod || _profileOwns(c));
         const isPinned = !!c.pinned;
         const isFirst  = _dcDB.length > 0 && _dcDB.reduce((oldest, x) =>
