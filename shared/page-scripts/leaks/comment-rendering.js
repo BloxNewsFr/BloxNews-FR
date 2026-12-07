@@ -214,7 +214,9 @@
     function _ccUpdateLoginState() {
         if (!window.currentUser && typeof _getDiscordUser === 'function') {
             const cached = _getDiscordUser();
-            if (cached) window.currentUser = { username: cached.username, avatar: _discordAvatarUrl(cached) };
+            if (cached) window.currentUser = typeof _commentUserFromDiscord === 'function'
+                ? _commentUserFromDiscord(cached)
+                : { id: cached.id, username: cached.username, avatar: _discordAvatarUrl(cached) };
         }
         const banner = document.getElementById('cardCommentLoginBanner');
         const box    = document.getElementById('cardCommentWriteBox');
