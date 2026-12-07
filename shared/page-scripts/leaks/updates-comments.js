@@ -48,7 +48,7 @@
                 const ids = Array.isArray(val) ? val : (val ? Object.values(val) : []);
                 ids.forEach(id => {
                     const sid = String(id);
-                    if (window.BLOX_RESTORED_STATIC_IDS?.has?.(sid)) return;
+                    if (window.BLOX_RESTORED_STATIC_IDS?.has?.(sid) && !window.BLOX_DELETED_STATIC_META?.[sid]) return;
                     _updDeleted.add(sid);
                 });
                 _updRenderGrid();

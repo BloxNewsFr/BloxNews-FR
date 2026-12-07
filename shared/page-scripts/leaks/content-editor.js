@@ -612,6 +612,14 @@
     ]);
     window.BLOX_RESTORED_STATIC_IDS = RESTORED_STATIC_IDS;
 
+    // `deleted_static_meta` date les suppressions effectuées par le nouveau
+    // mode suppression. Une card listée dans RESTORED_STATIC_IDS mais absente
+    // de ce nœud provient de l'ancien mode (sans date) : on la réaffiche.
+    // Si elle est supprimée à nouveau, la date est écrite et la suppression
+    // redevient effective pour tout le monde.
+    const _deletedStaticMeta = {};
+    window.BLOX_DELETED_STATIC_META = _deletedStaticMeta;
+
     // ── IDs statiques ──────────────────────────────────────────────
     // On assigne un data-static-id à chaque card statique au chargement
     function _assignStaticIds() {
@@ -2378,14 +2386,38 @@
             if (item && item.style.display === 'none') z.classList.remove('is-open');
         });
     }
+    function _isModeratorRequestMode() {
+        const access = window.BloxModerator?.access;
+        return !!(access?.isModerator && !access?.isOwner);
+    }
+
     function _dcmOpenConfirm(uid) {
         document.querySelectorAll('.dcm-confirm-zone').forEach(z => z.classList.remove('is-open'));
         const zone = document.getElementById('dcm-confirm-' + uid);
         if (zone) {
             zone.classList.add('is-open');
             const status = document.getElementById('dcm-status-' + uid);
-            if (status) { status.textContent = ''; status.style.color = ''; }
-            zone.querySelector('.dcm-confirm-pwd')?.focus();
+            const input = zone.querySelector('.dcm-confirm-pwd');
+            const label = zone.querySelector('.dcm-confirm-label');
+            const button = zone.querySelector('.dcm-confirm-ok');
+            const requestMode = _isModeratorRequestMode();
+            if (status) {
+                status.textContent = requestMode ? 'Le propriétaire sera prévenu par notification et sur Discord.' : '';
+                status.style.color = requestMode ? 'rgba(255,208,138,.75)' : '';
+            }
+            if (input) {
+                input.type = requestMode ? 'text' : 'password';
+                input.value = '';
+                input.placeholder = requestMode ? 'Motif de la suppression (optionnel)…' : 'Entrer le mot de passe…';
+            }
+            if (label) {
+                const title = label.querySelector('strong')?.outerHTML || '';
+                label.innerHTML = requestMode
+                    ? `📨 Demander la suppression de ${title}`
+                    : `🔒 Mot de passe requis pour supprimer ${title}`;
+            }
+            if (button) button.textContent = requestMode ? '📨 Demander' : '🗑️ Supprimer';
+            input?.focus();
         }
     }
     function _dcmCloseConfirm(uid) {
@@ -2403,11 +2435,41 @@
         const input = document.getElementById('dcm-pwd-' + uid);
         const button = zone?.querySelector('.dcm-confirm-ok');
         const pwd = input?.value || '';
+        const requestMode = _isModeratorRequestMode();
         const fail = message => {
             if (status) { status.style.color = '#ff9a9a'; status.textContent = message; }
-            if (button) { button.disabled = false; button.textContent = '🗑️ Supprimer'; }
+            if (button) { button.disabled = false; button.textContent = requestMode ? '📨 Demander' : '🗑️ Supprimer'; }
         };
         if (status) status.textContent = '';
+
+        // Un modérateur ne supprime pas directement : sa demande part au
+        // propriétaire (notification push + MP Discord) pour confirmation.
+        if (requestMode) {
+            const kind = updateId ? 'update' : ccId ? 'custom' : 'static';
+            const targetId = updateId || ccId || staticId;
+            const title = zone?.querySelector('.dcm-confirm-label strong')?.textContent?.trim() || 'Card sans titre';
+            if (!targetId) { fail('Cible de suppression introuvable.'); return; }
+            if (!window.BloxModerator?.requestDeletion) {
+                fail('Le module de modération n’est pas chargé. Recharge la page.');
+                return;
+            }
+            if (button) { button.disabled = true; button.textContent = 'Envoi…'; }
+            if (status) { status.style.color = '#ffd08a'; status.textContent = 'Envoi de la demande…'; }
+            try {
+                await window.BloxModerator.requestDeletion({ kind, targetId, title, reason: pwd });
+                if (status) {
+                    status.style.color = '#7ee2a8';
+                    status.textContent = 'Demande envoyée. Le propriétaire doit la confirmer avant la suppression.';
+                }
+                if (button) button.textContent = '✓ Demande envoyée';
+                setTimeout(() => _dcmCloseConfirm(uid), 3000);
+            } catch (error) {
+                editLog('err', 'Demande de suppression refusée : ' + (error?.message || error));
+                fail(error?.message || 'Impossible d’envoyer la demande.');
+            }
+            return;
+        }
+
         if (pwd !== 'N30l!x€') {
             editLog('err', 'Mot de passe incorrect.');
             if (input) { input.style.borderColor='rgba(255,50,50,0.7)'; setTimeout(()=>input.style.borderColor='',1400); input.focus(); }
@@ -2542,12 +2604,26 @@
                     ? deletedIds
                     : Object.keys(deletedIds).filter(sid => deletedIds[sid]);
                 deletedList.forEach(sid => {
-                    if (RESTORED_STATIC_IDS.has(sid)) return;
+                    // Les anciennes suppressions de cards restaurées n'ont pas
+                    // de date dans deleted_static_meta : on les ignore.
+                    if (RESTORED_STATIC_IDS.has(sid) && !_deletedStaticMeta[sid]) return;
                     const el = document.querySelector(`[data-static-id="${sid}"]`);
                     if (el) el.remove();
                     _removeGroupStaticItem(sid);
                 });
             });
+            // Charge les dates de suppression et retire les cards restaurées
+            // qui ont été supprimées à nouveau depuis le déploiement.
+            FB_DB.ref('deleted_static_meta').on('value', snap => {
+                Object.keys(_deletedStaticMeta).forEach(key => delete _deletedStaticMeta[key]);
+                Object.assign(_deletedStaticMeta, snap.val() || {});
+                RESTORED_STATIC_IDS.forEach(sid => {
+                    if (!_deletedStaticMeta[sid]) return;
+                    const el = document.querySelector(`[data-static-id="${sid}"]`);
+                    if (el) el.remove();
+                    _removeGroupStaticItem(sid);
+                });
+            }, err => console.warn('[deleted-static-meta] lecture impossible:', err));
         }
 
         // 3. Firebase est la source de vérité pour les cards custom

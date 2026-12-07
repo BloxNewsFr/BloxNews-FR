@@ -63,10 +63,278 @@ async function getModeratorRecord(env, idToken, discordId) {
   };
 }
 
+async function getModeratorAccess(env, idToken, user) {
+  if (isSiteOwner(user?.id)) {
+    const permissions = normalizeModeratorPermissions(
+      Object.fromEntries(MODERATOR_PERMISSIONS.map(permission => [permission, true]))
+    );
+    return {
+      isOwner: true,
+      isModerator: false,
+      permissions,
+      record: null,
+    };
+  }
+  const record = await getModeratorRecord(env, idToken, user?.id);
+  return {
+    isOwner: false,
+    isModerator: !!record,
+    permissions: record?.permissions || normalizeModeratorPermissions({}),
+    record,
+  };
+}
+
 async function moderatorCan(env, idToken, discordId, permission) {
-  if (ADMIN_DISCORD_IDS.has(String(discordId))) return true;
+  if (isSiteOwner(discordId)) return true;
   const record = await getModeratorRecord(env, idToken, discordId);
   return record?.permissions?.[permission] === true;
+}
+
+function publicModeratorRecord(record) {
+  if (!record) return null;
+  return {
+    id: String(record.id || ''),
+    username: String(record.username || 'Modérateur').slice(0, 80),
+    avatar: typeof record.avatar === 'string' ? record.avatar.slice(0, 500) : '',
+    permissions: normalizeModeratorPermissions(record.permissions),
+    addedAt: Number(record.addedAt) || 0,
+    updatedAt: Number(record.updatedAt) || 0,
+    addedBy: String(record.addedBy || '').slice(0, 30),
+  };
+}
+
+async function listModerators(env, idToken) {
+  const raw = await firebaseRequest(env, MODERATORS_PATH, idToken, 'GET') || {};
+  return Object.entries(raw)
+    .map(([id, record]) => publicModeratorRecord({ ...record, id: record?.id || id }))
+    .filter(Boolean)
+    .sort((a, b) => b.addedAt - a.addedAt);
+}
+
+async function performModerationDeletion(env, idToken, request) {
+  const kind = request?.target?.kind;
+  const targetId = String(request?.target?.id || '');
+  if (kind === 'custom') {
+    if (!/^cc_[a-zA-Z0-9_-]{1,80}$/.test(targetId)) throw new Error('Carte invalide.');
+    const cards = await firebaseRequest(env, 'custom_cards', idToken, 'GET');
+    const entries = Object.entries(cards || {}).filter(([, card]) => card?.id === targetId);
+    if (!entries.length) throw new Error('Carte introuvable.');
+    await Promise.all(entries.map(([key]) => firebaseRequest(env, `custom_cards/${encodeFirebaseKey(key)}`, idToken, 'DELETE')));
+    return;
+  }
+  if (kind === 'static') {
+    if (typeof targetId !== 'string' || targetId.length > 120 || !/^[a-zA-Z0-9_-]+$/.test(targetId)) {
+      throw new Error('Identifiant de carte invalide.');
+    }
+    const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
+    const ids = Array.isArray(current) ? current : [];
+    if (!ids.includes(targetId)) ids.push(targetId);
+    await Promise.all([
+      firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids),
+      firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(targetId)}`, idToken, 'PUT', { at: Date.now() }),
+    ]);
+    return;
+  }
+  if (kind === 'update') {
+    if (!/^upd_[a-zA-Z0-9_-]{1,80}$/.test(targetId)) throw new Error('Identifiant d’update invalide.');
+    await Promise.all([
+      firebaseRequest(env, `updates/${encodeURIComponent(targetId)}`, idToken, 'DELETE'),
+      firebaseRequest(env, `update_comments/${encodeURIComponent(targetId)}`, idToken, 'DELETE'),
+    ]);
+    return;
+  }
+  throw new Error('Type de suppression inconnu.');
+}
+
+async function notifyModerationRequest(env, idToken, request) {
+  const requester = String(request?.requester?.username || 'Un modérateur');
+  const title = String(request?.target?.title || 'une card');
+  const url = `${DISCORD_SITE}/neo_bulletin.html?moderation=${encodeURIComponent(request.id)}`;
+  await sendPushBestEffort(env, idToken, {
+    title: '🗑️ Demande de suppression',
+    body: `${requester} demande à supprimer « ${title} ». Ouvre l’application pour confirmer ou refuser.`.slice(0, 500),
+    url,
+  });
+  const embed = discordEmbed({
+    type: 'moderation',
+    title: `Suppression demandée : ${title}`,
+    description: `**${requester}** demande la suppression de « ${title} ».\n\n${request.reason ? `Motif : ${request.reason}` : 'Aucun motif fourni.'}`,
+    url,
+  });
+  await Promise.all([...SITE_OWNER_DISCORD_IDS].map(async ownerId => {
+    try {
+      await sendDiscordDm(env, ownerId, embed);
+    } catch (error) {
+      console.error(`Moderation DM failed for ${ownerId}:`, error?.message || error);
+    }
+  }));
+}
+
+async function notifyModerationResult(env, request, decision, resolverName) {
+  const recipientId = String(request?.requester?.id || '');
+  if (!/^\d{5,30}$/.test(recipientId)) return;
+  const approved = decision === 'approve';
+  const embed = discordEmbed({
+    type: 'moderationResult',
+    title: approved ? '✅ Suppression approuvée' : '❌ Suppression refusée',
+    description: `Ta demande de suppression de « ${String(request?.target?.title || 'une card')} » a été ${approved ? 'approuvée' : 'refusée'}${resolverName ? ` par ${resolverName}` : ''}.`,
+    url: `${DISCORD_SITE}/neo_bulletin.html`,
+  });
+  try {
+    await sendDiscordDm(env, recipientId, embed);
+  } catch (error) {
+    console.error('Moderation result DM failed:', error?.message || error);
+  }
+}
+
+async function handleModerationAction(env, input, idToken, user, access) {
+  const action = input?.action;
+
+  if (action === 'getModeratorAccess') {
+    let recentRequests = [];
+    if (!access.isOwner) {
+      const requests = await firebaseRequest(env, MODERATION_REQUESTS_PATH, idToken, 'GET') || {};
+      recentRequests = Object.entries(requests)
+        .map(([id, request]) => ({ ...request, id: request?.id || id }))
+        .filter(request => request?.requester?.id === String(user.id))
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+        .slice(0, 8);
+    }
+    return {
+      ok: true,
+      isOwner: access.isOwner,
+      isModerator: access.isModerator,
+      permissions: access.permissions,
+      labels: MODERATOR_PERMISSION_LABELS,
+      profile: publicModeratorRecord(access.record),
+      recentRequests,
+    };
+  }
+
+  if (!access.isOwner && !access.isModerator) {
+    throw new Error('Ton compte n’a pas accès à la modération.');
+  }
+
+  if (action === 'listModerators') {
+    if (!access.isOwner) throw new Error('Réservé au propriétaire du site.');
+    return { ok: true, moderators: await listModerators(env, idToken) };
+  }
+
+  if (action === 'saveModerator') {
+    if (!access.isOwner) throw new Error('Réservé au propriétaire du site.');
+    const id = String(input.moderatorId || '');
+    if (!/^\d{5,30}$/.test(id)) throw new Error('Identifiant Discord invalide.');
+    if (id === String(user.id)) throw new Error('Tu es déjà propriétaire du site.');
+    const previous = await getModeratorRecord(env, idToken, id);
+    const permissions = normalizeModeratorPermissions(input.permissions);
+    if (!Object.values(permissions).some(Boolean)) throw new Error('Sélectionne au moins une permission.');
+    const record = {
+      id,
+      username: String(input.username || previous?.username || 'Modérateur').slice(0, 80),
+      avatar: String(input.avatar || previous?.avatar || '').slice(0, 500),
+      permissions,
+      addedBy: previous?.addedBy || String(user.id),
+      addedAt: previous?.addedAt || Date.now(),
+      updatedAt: Date.now(),
+    };
+    await firebaseRequest(env, `${MODERATORS_PATH}/${encodeFirebaseKey(id)}`, idToken, 'PUT', record);
+    return { ok: true, moderator: publicModeratorRecord(record) };
+  }
+
+  if (action === 'removeModerator') {
+    if (!access.isOwner) throw new Error('Réservé au propriétaire du site.');
+    const id = String(input.moderatorId || '');
+    if (!/^\d{5,30}$/.test(id)) throw new Error('Identifiant Discord invalide.');
+    await firebaseRequest(env, `${MODERATORS_PATH}/${encodeFirebaseKey(id)}`, idToken, 'DELETE');
+    return { ok: true };
+  }
+
+  if (action === 'requestCardDeletion') {
+    if (!access.isOwner && access.permissions.deleteCards !== true) {
+      throw new Error('Tu n’as pas la permission de demander une suppression.');
+    }
+    const kind = String(input.kind || '');
+    const targetId = String(input.targetId || '');
+    const title = String(input.title || 'Card sans titre').slice(0, 200);
+    const reason = String(input.reason || '').slice(0, 500);
+    if (!['custom', 'static', 'update'].includes(kind)) throw new Error('Type de cible invalide.');
+    if (kind === 'custom' && !/^cc_[a-zA-Z0-9_-]{1,80}$/.test(targetId)) throw new Error('Carte invalide.');
+    if (kind === 'static' && (targetId.length > 120 || !/^[a-zA-Z0-9_-]+$/.test(targetId))) throw new Error('Carte invalide.');
+    if (kind === 'update' && !/^upd_[a-zA-Z0-9_-]{1,80}$/.test(targetId)) throw new Error('Update invalide.');
+
+    const requests = await firebaseRequest(env, MODERATION_REQUESTS_PATH, idToken, 'GET') || {};
+    const ownPending = Object.entries(requests)
+      .map(([id, request]) => ({ ...request, id: request?.id || id }))
+      .filter(request => request?.status === 'pending' &&
+        request?.requester?.id === String(user.id) &&
+        request?.target?.kind === kind &&
+        request?.target?.id === targetId);
+    if (ownPending.length) {
+      return { ok: true, duplicate: true, request: ownPending[0] };
+    }
+    const totalPending = Object.values(requests).filter(request => request?.status === 'pending').length;
+    if (totalPending >= 40) throw new Error('Trop de demandes en attente. Réessaie plus tard.');
+
+    const now = Date.now();
+    const request = {
+      id: `req_${now.toString(36)}_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`,
+      status: 'pending',
+      target: { kind, id: targetId, title },
+      reason,
+      requester: {
+        id: String(user.id),
+        username: String(user.global_name || user.username || 'Modérateur').slice(0, 80),
+        discordUsername: String(user.username || '').slice(0, 80),
+        avatar: discordAvatarUrl(user),
+      },
+      createdAt: now,
+      updatedAt: now,
+    };
+    await firebaseRequest(env, `${MODERATION_REQUESTS_PATH}/${encodeFirebaseKey(request.id)}`, idToken, 'PUT', request);
+    await notifyModerationRequest(env, idToken, request);
+    return { ok: true, request };
+  }
+
+  if (action === 'listModerationRequests') {
+    if (!access.isOwner) throw new Error('Réservé au propriétaire du site.');
+    const requests = await firebaseRequest(env, MODERATION_REQUESTS_PATH, idToken, 'GET') || {};
+    const list = Object.entries(requests)
+      .map(([id, request]) => ({ ...request, id: request?.id || id }))
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    return {
+      ok: true,
+      pending: list.filter(request => request?.status === 'pending'),
+      resolved: list.filter(request => request?.status !== 'pending').slice(0, 30),
+    };
+  }
+
+  if (action === 'resolveModerationRequest') {
+    if (!access.isOwner) throw new Error('Réservé au propriétaire du site.');
+    const requestId = String(input.requestId || '');
+    const decision = input.decision === 'approve' ? 'approve' : input.decision === 'reject' ? 'reject' : '';
+    if (!/^req_[a-zA-Z0-9_-]{20,80}$/.test(requestId) || !decision) throw new Error('Demande invalide.');
+    const path = `${MODERATION_REQUESTS_PATH}/${encodeFirebaseKey(requestId)}`;
+    const request = await firebaseRequest(env, path, idToken, 'GET');
+    if (!request) throw new Error('Demande introuvable.');
+    if (request.status !== 'pending') throw new Error('Cette demande a déjà été traitée.');
+    if (decision === 'approve') {
+      await performModerationDeletion(env, idToken, request);
+    }
+    const resolved = {
+      ...request,
+      status: decision === 'approve' ? 'approved' : 'rejected',
+      resolvedAt: Date.now(),
+      resolvedBy: {
+        id: String(user.id),
+        username: String(user.global_name || user.username || 'Propriétaire').slice(0, 80),
+      },
+    };
+    await firebaseRequest(env, path, idToken, 'PUT', resolved);
+    await notifyModerationResult(env, request, decision, resolved.resolvedBy.username);
+    return { ok: true, request: resolved };
+  }
+
+  throw new Error('Action de modération inconnue.');
 }
 
 const CARD_COMMENT_REACTIONS = new Set(['❤️', '😂', '😮', '🔥', '👍', '💀']);
@@ -325,6 +593,8 @@ function discordEmbed(event) {
   const isCard = event.type === 'card';
   const isReply = event.type === 'reply';
   const isWelcome = event.type === 'welcome';
+  const isModeration = event.type === 'moderation';
+  const isModerationResult = event.type === 'moderationResult';
   const url = typeof event.url === 'string' && event.url.startsWith(`${DISCORD_SITE}/`)
     ? event.url : `${DISCORD_SITE}/index.html`;
   const cleanText = (value, limit) => String(value || '')
@@ -334,9 +604,16 @@ function discordEmbed(event) {
     .slice(0, limit);
   let title = cleanText(event.title, 220);
   let description = cleanText(event.description, 1000);
-  let color = isBulletin ? 0x3978e8 : isCard ? 0xe94b5a : 0x5865f2;
+  let color = isBulletin ? 0x3978e8 : isCard ? 0xe94b5a : isModeration ? 0xff9f1c : isModerationResult ? 0x35c46a : 0x5865f2;
 
-  if (isWelcome) {
+  if (isModeration) {
+    title = cleanText(event.title, 220) || '🗑️ Demande de suppression';
+    description = cleanText(event.description, 1200) || 'Un modérateur demande la suppression d’une card.';
+  } else if (isModerationResult) {
+    title = cleanText(event.title, 220) || 'Demande de suppression traitée';
+    description = cleanText(event.description, 1000) || 'Ta demande de suppression a été traitée.';
+    if (title.startsWith('❌')) color = 0xe94b5a;
+  } else if (isWelcome) {
     title = '🔔 Annonces BloxNews activées';
     const username = cleanText(event.username, 80);
     description = `Salut${username ? ` ${username}` : ''} !\n\nJe t’enverrai ici les nouvelles cards et les nouveaux bulletins. Tu peux arrêter les MP à tout moment dans les paramètres de ton profil.`;
@@ -392,10 +669,14 @@ async function queueDiscordAnnouncement(env, event, idToken) {
   if (existing) return { sent: true, duplicate: true, queued: existing.status !== 'done' };
 
   const subscriptions = await firebaseRequest(env, DISCORD_SUBSCRIPTIONS_PATH, idToken, 'GET') || {};
-  const recipientIds = Object.entries(subscriptions)
-    .filter(([id, record]) => /^\d{5,30}$/.test(id) && record?.enabled === true)
-    .map(([id]) => id)
-    .slice(0, 500);
+  // Les propriétaires reçoivent toujours l'annonce en MP, même s'ils ne se
+  // sont jamais abonnés depuis les paramètres du profil.
+  const recipientIds = [...new Set([
+    ...Object.entries(subscriptions)
+      .filter(([id, record]) => /^\d{5,30}$/.test(id) && record?.enabled === true)
+      .map(([id]) => id),
+    ...SITE_OWNER_DISCORD_IDS,
+  ])].slice(0, 500);
   const job = {
     event: {
       type: event.type,
@@ -467,7 +748,7 @@ async function processDiscordAnnouncementQueue(env) {
   const embed = discordEmbed(job.event || {});
   while (cursor < batchEnd) {
     const recipientId = String(recipientIds[cursor]);
-    if (subscriptions[recipientId]?.enabled === true) {
+    if (subscriptions[recipientId]?.enabled === true || SITE_OWNER_DISCORD_IDS.has(recipientId)) {
       try {
         await sendDiscordDm(env, recipientId, embed);
       } catch (error) {
@@ -901,8 +1182,25 @@ async function handleAdminAction(env, input, idToken) {
     const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
     const ids = Array.isArray(current) ? current : [];
     if (!ids.includes(staticId)) ids.push(staticId);
-    await firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids);
+    await Promise.all([
+      firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids),
+      firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(staticId)}`, idToken, 'PUT', { at: Date.now() }),
+    ]);
     return;
+  }
+  if (action === 'restoreStaticCard') {
+    const requested = Array.isArray(input.staticIds) ? input.staticIds : [input.staticId];
+    const staticIds = [...new Set(requested)]
+      .filter(staticId => typeof staticId === 'string' && staticId.length <= 120 && /^[a-zA-Z0-9_-]+$/.test(staticId));
+    if (!staticIds.length) throw new Error('Identifiant de carte invalide.');
+    const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
+    const ids = Array.isArray(current) ? current : [];
+    const remaining = ids.filter(id => !staticIds.includes(id));
+    await Promise.all([
+      ...(remaining.length !== ids.length ? [firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', remaining)] : []),
+      ...staticIds.map(id => firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(id)}`, idToken, 'DELETE')),
+    ]);
+    return { ok: true, restored: staticIds.filter(id => ids.includes(id)) };
   }
   if (action === 'sendPush') {
     const { title, body, url } = input;
@@ -1971,17 +2269,54 @@ export default {
       });
       if (!discordResponse.ok) return json({ error: 'La connexion Discord a expiré. Reconnecte-toi.' }, 401);
       const user = await discordResponse.json();
-      const canManage = ADMIN_DISCORD_IDS.has(String(user.id));
-      const canReadStats = input.action === 'getDiscordStats' && STATS_ADMIN_DISCORD_IDS.has(String(user.id));
-      if (!canManage && !canReadStats) return json({ error: 'Ce compte Discord ne peut pas gérer les updates.' }, 403);
+      const idToken = await firebaseToken(env);
+      const access = await getModeratorAccess(env, idToken, user);
 
       const updateActions = new Set(['create', 'editField', 'delete']);
-      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'updateCard', 'deleteCard', 'deleteStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
+      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'updateCard', 'deleteCard', 'deleteStaticCard', 'restoreStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
       const gitActions = new Set(['createBulletin', 'deleteBulletin', 'gitBase', 'gitBlob', 'gitCommit', 'gitCheck', 'gitDeleteCommit']);
       const importActions = new Set(['fetchBulletinPage', 'translateBulletin']);
+      const moderationActions = new Set(['getModeratorAccess', 'listModerators', 'saveModerator', 'removeModerator', 'requestCardDeletion', 'listModerationRequests', 'resolveModerationRequest']);
+      const actionPermissions = {
+        create: 'manageUpdates',
+        editField: 'manageUpdates',
+        delete: 'manageUpdates',
+        saveContentEdits: 'editCards',
+        createCard: 'createCards',
+        updateCard: 'editCards',
+        getDiscordStats: 'viewStats',
+      };
+      const ownerOnlyActions = new Set([
+        'resetContentEdits', 'deleteCard', 'deleteStaticCard', 'restoreStaticCard', 'sendPush', 'pushStatus', 'pushTest',
+        ...gitActions, ...importActions,
+      ]);
+
+      if (moderationActions.has(input.action)) {
+        try {
+          return json(await handleModerationAction(env, input, idToken, user, access));
+        } catch (error) {
+          console.error('Moderation action failure:', error);
+          return json({ error: error?.message || 'Action de modération impossible.' }, 400);
+        }
+      }
+
       if (!updateActions.has(input.action) && !adminActions.has(input.action) && !gitActions.has(input.action) && !importActions.has(input.action)) {
         return json({ error: 'Action inconnue.' }, 400);
       }
+      if (ownerOnlyActions.has(input.action) && !access.isOwner) {
+        return json({ error: 'Cette action est réservée au propriétaire du site.' }, 403);
+      }
+      const requiredPermission = actionPermissions[input.action];
+      if (requiredPermission && !access.isOwner && access.permissions[requiredPermission] !== true) {
+        return json({ error: 'Tu n’as pas la permission nécessaire pour cette action.' }, 403);
+      }
+      if ((gitActions.has(input.action) || importActions.has(input.action)) && !access.isOwner) {
+        return json({ error: 'Cette action est réservée au propriétaire du site.' }, 403);
+      }
+      if (!access.isOwner && !access.isModerator) {
+        return json({ error: 'Ce compte Discord ne peut pas gérer les updates.' }, 403);
+      }
+
       const updateId = input.action === 'create' ? input.update?.id : input.updateId;
       if (updateActions.has(input.action) && (typeof updateId !== 'string' || !/^upd_[a-zA-Z0-9_-]{1,80}$/.test(updateId))) {
         return json({ error: 'Identifiant d’update invalide.' }, 400);
@@ -2179,7 +2514,6 @@ export default {
         return json({ error: 'Action Git inconnue.' }, 400);
       }
 
-      const idToken = await firebaseToken(env);
       if (adminActions.has(input.action)) {
         const result = await handleAdminAction(env, input, idToken);
         if (input.action === 'getDiscordStats' || input.action === 'pushStatus' || input.action === 'pushTest') return json(result);
