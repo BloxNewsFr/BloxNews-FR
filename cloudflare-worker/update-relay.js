@@ -937,8 +937,12 @@ async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyTok
   const account = JSON.parse(env.FCM_SERVICE_ACCOUNT_JSON || '{}');
   const accessToken = await fcmAccessToken(env);
   const endpoint = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`;
-  const targetUrl = typeof url === 'string' && url.startsWith('https://bloxnewsfr.github.io/BloxNews-FR/')
-    ? url : 'https://bloxnewsfr.github.io/BloxNews-FR/index.html';
+  const targetUrl = normalizeSiteUrl(url);
+  // Les icônes doivent être en URL absolue : les notifications data-only
+  // arrivent aussi depuis le domaine canonique bloxnews.fr (l'ancien chemin
+  // /BloxNews-FR/... n'existe plus racine => icône cassée sur Android).
+  const iconUrl = `${SITE_ORIGIN}/icons/icon-192x192.png`;
+  const badgeUrl = `${SITE_ORIGIN}/icons/icon-96x96.png`;
   const results = await Promise.allSettled(entries.map(async ([key, token]) => {
     const registrationToken = await decryptPushToken(env, token);
     if (!registrationToken) throw new Error('Jeton push chiffré invalide.');
