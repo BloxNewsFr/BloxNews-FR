@@ -39,12 +39,45 @@
     });
 
     // ── Profil ───────────────────────────────────────────────────
+    function _settingsApplyModeratorAccess(user) {
+        const adminEl = document.getElementById('settingsAdminSection');
+        if (!adminEl) return;
+        const access = window.BloxModerator?.access;
+        const isOwner = !!user && (!!access?.isOwner || SETTINGS_ADMIN_IDS.includes(String(user.id)));
+        const isModerator = !!user && !!access?.isModerator;
+        const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+
+        adminEl.classList.toggle('is-hidden', !(isOwner || isModerator));
+        const badge = adminEl.querySelector('.settings-admin-badge');
+        if (badge) badge.textContent = isOwner ? 'Admin' : (isPt ? 'Moderador' : 'Modérateur');
+
+        adminEl.querySelectorAll('.settings-owner-only').forEach(el => {
+            el.classList.toggle('is-hidden', !isOwner);
+        });
+        adminEl.querySelectorAll('.settings-moderator-only').forEach(el => {
+            el.classList.toggle('is-hidden', !isModerator || isOwner);
+        });
+        adminEl.querySelectorAll('[data-mod-permission]').forEach(el => {
+            const permission = el.dataset.modPermission;
+            const allowed = isOwner || access?.permissions?.[permission] === true;
+            el.classList.toggle('is-hidden', !allowed);
+        });
+
+        const deleteLabel = document.querySelector('#settingsRowDeleteMode .settings-row-label');
+        const deleteSub = document.querySelector('#settingsRowDeleteMode .settings-row-sub');
+        if (deleteLabel) deleteLabel.textContent = isOwner
+            ? (isPt ? 'Modo de exclusão' : 'Mode suppression')
+            : (isPt ? 'Pedir uma exclusão' : 'Demander une suppression');
+        if (deleteSub) deleteSub.textContent = isOwner
+            ? (isPt ? 'Mostra o gerenciador de exclusão de cards' : 'Affiche le gestionnaire de suppression des cards')
+            : (isPt ? 'A exclusão será enviada ao proprietário para confirmação' : 'La suppression sera envoyée au propriétaire pour confirmation');
+    }
+
     function _settingsRefreshProfile() {
         let user = null;
         try { user = JSON.parse(localStorage.getItem('bloxbulletin_discord_user') || 'null'); } catch(e) {}
         const guestEl = document.getElementById('settingsGuest');
         const userEl  = document.getElementById('settingsUser');
-        const adminEl = document.getElementById('settingsAdminSection');
 
         if (user) {
             document.getElementById('settingsAvatar').src = _discordAvatarUrl(user);
@@ -52,14 +85,16 @@
             document.getElementById('settingsTag').textContent = '@' + user.username;
             guestEl.classList.add('is-hidden');
             userEl.classList.remove('is-hidden');
-            adminEl.classList.toggle('is-hidden', !SETTINGS_ADMIN_IDS.includes(user.id));
         } else {
             guestEl.classList.remove('is-hidden');
             userEl.classList.add('is-hidden');
-            adminEl.classList.add('is-hidden');
         }
+        _settingsApplyModeratorAccess(user);
         window.BloxProfile?.renderSettings();
     }
+
+    window.addEventListener('blox-moderator-access', () => _settingsRefreshProfile());
+    window.addEventListener('blox-discord-authenticated', () => setTimeout(_settingsRefreshProfile, 250));
 
     // ── Toggles — état initial ───────────────────────────────────
     function _settingsRefreshToggles() {

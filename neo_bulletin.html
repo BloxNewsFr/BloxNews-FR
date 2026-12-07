@@ -7364,7 +7364,9 @@
     <script src="shared/page-scripts/leaks/content-editor.js?v=20261206-design"></script>
     <script src="shared/page-scripts/leaks/discord-login.js"></script>
 
-    <script src="shared/page-scripts/leaks/settings.js"></script>    <!-- Palette de couleurs surlignage — directement dans body pour éviter tout overflow -->
+    <script src="shared/page-scripts/leaks/settings.js"></script>
+    <script src="shared/moderators.js?v=20261207-moderation"></script>
+    <!-- Palette de couleurs surlignage — directement dans body pour éviter tout overflow -->
     <input type="color" id="fmtHlColorInput" value="#ffd000">
     <input type="color" id="fmtTextColorInput" value="#ff5252">
 
@@ -7498,7 +7500,7 @@
             <div class="settings-section is-hidden" id="settingsAdminSection">
                 <div class="settings-section-label">Avancé <span class="settings-admin-badge">Admin</span></div>
 
-                <div class="settings-row">
+                <div class="settings-row" id="settingsRowDeleteMode" data-mod-permission="deleteCards">
                     <div class="settings-row-info">
                         <div class="settings-row-label">Mode suppression</div>
                         <div class="settings-row-sub">Affiche le gestionnaire de suppression des cards</div>
@@ -7508,7 +7510,37 @@
                     </button>
                 </div>
 
-                <div class="settings-row">
+                <div class="settings-row settings-owner-only">
+                    <div class="settings-row-info">
+                        <div class="settings-row-label">Modération & permissions</div>
+                        <div class="settings-row-sub">Nomme des modérateurs et choisis les actions qu'ils peuvent effectuer</div>
+                    </div>
+                    <button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openManager()">
+                        Gérer
+                    </button>
+                </div>
+
+                <div class="settings-row settings-owner-only" id="settingsModerationRequestsRow">
+                    <div class="settings-row-info">
+                        <div class="settings-row-label">Demandes de suppression <span class="settings-count-badge" id="settingsModerationRequestsCount" hidden>0</span></div>
+                        <div class="settings-row-sub">Confirme ou refuse les suppressions demandées par les modérateurs</div>
+                    </div>
+                    <button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openRequests()">
+                        Voir
+                    </button>
+                </div>
+
+                <div class="settings-row settings-moderator-only">
+                    <div class="settings-row-info">
+                        <div class="settings-row-label">Mes demandes de suppression</div>
+                        <div class="settings-row-sub">Suis l'état des demandes envoyées au propriétaire</div>
+                    </div>
+                    <button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openMyRequests()">
+                        Voir
+                    </button>
+                </div>
+
+                <div class="settings-row settings-owner-only">
                     <div class="settings-row-info">
                         <div class="settings-row-label">Afficher les IDs Firebase</div>
                         <div class="settings-row-sub">Ajoute l'ID technique sous chaque card</div>
@@ -7518,7 +7550,7 @@
                     </button>
                 </div>
 
-                <div class="settings-row">
+                <div class="settings-row" data-mod-permission="viewStats">
                     <div class="settings-row-info">
                         <div class="settings-row-label">📊 Statistiques du site</div>
                         <div class="settings-row-sub">Nombre de visiteurs en temps réel, commentaires, likes…</div>
@@ -7528,7 +7560,7 @@
                     </button>
                 </div>
 
-                <div class="settings-row">
+                <div class="settings-row" data-mod-permission="editCards">
                     <div class="settings-row-info">
                         <div class="settings-row-label">Mode édition</div>
                         <div class="settings-row-sub">Clique sur un texte pour le modifier (publication via le relais sécurisé)</div>
@@ -7538,7 +7570,7 @@
                     </button>
                 </div>
 
-                <div class="settings-row">
+                <div class="settings-row" data-mod-permission="createCards">
                     <div class="settings-row-info">
                         <div class="settings-row-label">Nouvelle carte</div>
                         <div class="settings-row-sub">Assistant de création (envoyé par le relais sécurisé)</div>
@@ -7548,7 +7580,7 @@
                     </button>
                 </div>
 
-                <div class="settings-row">
+                <div class="settings-row settings-owner-only">
                     <div class="settings-row-info">
                         <div class="settings-row-label">Réinitialiser les modifications</div>
                         <div class="settings-row-sub">Demande au relais d'effacer les contenus modifiés</div>

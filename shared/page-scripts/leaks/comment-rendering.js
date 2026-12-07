@@ -19,6 +19,14 @@
     /* ─── Modérateurs ─── */
     const MODERATORS = ["fn_n0klip", "neolixx", "bryanbg"];
 
+    // Les modérateurs nommés reçoivent la permission `moderateComments` via
+    // le relais. La liste historique reste acceptée en secours.
+    function _isCommentModerator() {
+        if (!window.currentUser) return false;
+        if (MODERATORS.includes(window.currentUser.username)) return true;
+        return window.BloxModerator?.canModerateComments?.() === true;
+    }
+
     function _profileCommentFields(user = window.currentUser) {
         if (!user) return {};
         return window.BloxProfile?.commentIdentity(user) || { userId: user.id || null, username: user.username, discordUsername: user.username, avatar: user.avatar || '' };
@@ -264,7 +272,7 @@
     }
 
     function _ccRenderItem(c) {
-        const _isMod  = window.currentUser && MODERATORS.includes(window.currentUser.username);
+        const _isMod  = _isCommentModerator();
         const _canDel = window.currentUser && (_isMod || _profileOwns(c));
         const isPinned = !!c.pinned;
         const isFirst  = _ccDB.length > 0 && _ccDB.reduce((oldest, x) =>
@@ -593,7 +601,7 @@
 
     function _actusRenderItem(c, cardId) {
         const db       = _actusCommentsDB[cardId] || [];
-        const _isMod   = window.currentUser && MODERATORS.includes(window.currentUser.username);
+        const _isMod   = _isCommentModerator();
         const _canDel  = window.currentUser && (_isMod || _profileOwns(c));
         const pfx      = 'ac-' + (cardId || 'x') + '-';
         const isPinned = !!c.pinned;
@@ -943,9 +951,9 @@
     };
 
     /* ─── Droits ─── */
-    function canDelete(c)      { if (!window.currentUser) return false; return MODERATORS.includes(window.currentUser.username) || _profileOwns(c); }
-    function canDeleteReply(r) { if (!window.currentUser) return false; return MODERATORS.includes(window.currentUser.username) || _profileOwns(r); }
-    function isMod()           { return window.currentUser && MODERATORS.includes(window.currentUser.username); }
+    function canDelete(c)      { if (!window.currentUser) return false; return _isCommentModerator() || _profileOwns(c); }
+    function canDeleteReply(r) { if (!window.currentUser) return false; return _isCommentModerator() || _profileOwns(r); }
+    function isMod()           { return _isCommentModerator(); }
 
     /* ─── Helpers avatar / discord ─── */
     const COLORS = ["#ff1a1a","#5865F2","#00c278","#ff9500","#a200ff","#0099ff","#ff6b00"];

@@ -7244,7 +7244,9 @@
 <!--- ═════════COMMAND EDITOR — Ctrl+Shift+E pour activer ══════════════════════════════════════════════════════════════ -->
 <script src="shared/page-scripts/leaks/content-editor.js?v=20261206-design"></script>
 <script src="shared/page-scripts/leaks/discord-login.js"></script>
-<script src="shared/page-scripts/leaks/settings.js"></script> <!-- Palette de couleurs surlignage — directement dans body pour éviter tout overflow -->
+<script src="shared/page-scripts/leaks/settings.js"></script>
+<script src="shared/moderators.js?v=20261207-moderation"></script>
+<!-- Palette de couleurs surlignage — directement dans body pour éviter tout overflow -->
 <input id="fmtHlColorInput" type="color" value="#ffd000"/>
 <input id="fmtTextColorInput" type="color" value="#ff5252"/>
 <!-- ═══════════════════════════════════════════════
@@ -7365,7 +7367,7 @@
 <!-- ── AVANCÉ (admin uniquement) ── -->
 <div class="settings-section is-hidden" id="settingsAdminSection">
 <div class="settings-section-label"><span class="settings-admin-badge">Admin</span> Avançado</div>
-<div class="settings-row">
+<div class="settings-row" id="settingsRowDeleteMode" data-mod-permission="deleteCards">
 <div class="settings-row-info">
 <div class="settings-row-label">Modo de exclusão</div>
 <div class="settings-row-sub">Mostra o gerenciador de exclusão de cards</div>
@@ -7374,7 +7376,34 @@
                         Abrir
                     </button>
 </div>
-<div class="settings-row">
+<div class="settings-row settings-owner-only">
+<div class="settings-row-info">
+<div class="settings-row-label">Moderação e permissões</div>
+<div class="settings-row-sub">Nomeie moderadores e escolha as ações que eles podem realizar</div>
+</div>
+<button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openManager()">
+                        Gerenciar
+                    </button>
+</div>
+<div class="settings-row settings-owner-only" id="settingsModerationRequestsRow">
+<div class="settings-row-info">
+<div class="settings-row-label">Pedidos de exclusão <span class="settings-count-badge" id="settingsModerationRequestsCount" hidden>0</span></div>
+<div class="settings-row-sub">Confirme ou recuse as exclusões pedidas pelos moderadores</div>
+</div>
+<button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openRequests()">
+                        Ver
+                    </button>
+</div>
+<div class="settings-row settings-moderator-only">
+<div class="settings-row-info">
+<div class="settings-row-label">Meus pedidos de exclusão</div>
+<div class="settings-row-sub">Acompanhe o estado dos pedidos enviados ao proprietário</div>
+</div>
+<button class="settings-btn settings-btn--secondary" onclick="window.BloxModerator?.openMyRequests()">
+                        Ver
+                    </button>
+</div>
+<div class="settings-row settings-owner-only">
 <div class="settings-row-info">
 <div class="settings-row-label">Mostrar os IDs do Firebase</div>
 <div class="settings-row-sub">Adiciona o ID técnico embaixo de cada cartão</div>
@@ -7383,7 +7412,7 @@
 <span class="settings-toggle-knob"></span>
 </button>
 </div>
-<div class="settings-row">
+<div class="settings-row" data-mod-permission="viewStats">
 <div class="settings-row-info">
 <div class="settings-row-label">📊 Estatísticas do site</div>
 <div class="settings-row-sub">Número de visitantes em tempo real, comentários, Curtir…</div>
@@ -7392,7 +7421,7 @@
                         Abrir
                     </button>
 </div>
-<div class="settings-row">
+<div class="settings-row" data-mod-permission="editCards">
 <div class="settings-row-info">
 <div class="settings-row-label">Modo de edição</div>
 <div class="settings-row-sub">Clique em um texto para editá-lo (publicação por meio do canal seguro)</div>
@@ -7401,7 +7430,7 @@
                         Editar
                     </button>
 </div>
-<div class="settings-row">
+<div class="settings-row" data-mod-permission="createCards">
 <div class="settings-row-info">
 <div class="settings-row-label">Novo cartão</div>
 <div class="settings-row-sub">Assistente de criação (enviado pelo canal seguro)</div>
@@ -7410,7 +7439,7 @@
                         Criar
                     </button>
 </div>
-<div class="settings-row">
+<div class="settings-row settings-owner-only">
 <div class="settings-row-info">
 <div class="settings-row-label">Reverter as alterações</div>
 <div class="settings-row-sub">Pede ao servidor de cache para apagar os conteúdos alterados</div>
