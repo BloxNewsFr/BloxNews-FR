@@ -83,6 +83,19 @@
         return res.json();
     }
 
+    // Objet utilisateur minimal mais complet : l'identifiant Discord est
+    // indispensable pour signer les commentaires côté relais.
+    function _commentUserFromDiscord(user, avatarUrl) {
+        return {
+            id: user.id,
+            username: user.username,
+            global_name: user.global_name || user.username,
+            discriminator: user.discriminator || '0',
+            avatar: avatarUrl || _discordAvatarUrl(user),
+        };
+    }
+    window._commentUserFromDiscord = _commentUserFromDiscord;
+
     // ── Construire l'URL de l'avatar Discord ────────────────────
     function _discordAvatarUrl(user) {
         if (user.avatar) {
@@ -126,7 +139,8 @@
         document.addEventListener('click', () => pill.classList.remove('dropdown-open'), { once: false });
 
         // ── Auto-connecter le système de commentaires ──────────────
-        window.currentUser = { username: user.username, avatar: avatarUrl };
+        window.currentUser = _commentUserFromDiscord(user, avatarUrl);
+        window.discordCurrentUser = window.currentUser;
         if (typeof discordLogin === 'function') {
             discordLogin(window.currentUser);
         } else {
@@ -157,7 +171,7 @@
         // Helper: afficher l'utilisateur dans la navbar (sans casser si erreur)
         function showUserInNavbar(user) {
             console.log('showUserInNavbar called with:', user);
-            window.currentUser = { username: user.username, avatar: _discordAvatarUrl(user) };
+            window.currentUser = _commentUserFromDiscord(user);
             window.discordCurrentUser = window.currentUser;
             try {
                 const avatarUrl = _discordAvatarUrl(user);
@@ -212,7 +226,8 @@
                         window.dispatchEvent(new Event('blox-discord-authenticated'));
                         setTimeout(() => window.BloxStats?.recordVisit(), 0);
                         showUserInNavbar(user);
-                        window.currentUser = { username: user.username, avatar: _discordAvatarUrl(user) };
+                        window.currentUser = _commentUserFromDiscord(user);
+                        window.discordCurrentUser = window.currentUser;
                         if (typeof discordLogin === 'function') discordLogin(window.currentUser);
                         if (bulletinReturn) {
                             window.location.replace(pendingPage);
