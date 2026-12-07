@@ -156,6 +156,7 @@
     function _discordLogout() {
         localStorage.removeItem(DISCORD_TOKEN_KEY);
         localStorage.removeItem(DISCORD_USER_KEY);
+        window.currentUser = null;
         window.discordCurrentUser = null;
         document.getElementById('discordUserPill').classList.remove('is-visible', 'dropdown-open');
         document.getElementById('discordLoginBtn').style.display = '';
@@ -266,7 +267,8 @@
                 }
                 // Sync comment system
                 console.log('Navbar sync: calling discordLogin with cached user', cachedUser.username);
-                window.currentUser = { username: cachedUser.username, avatar: _discordAvatarUrl(cachedUser) };
+                window.currentUser = _commentUserFromDiscord(cachedUser);
+                window.discordCurrentUser = window.currentUser;
                 if (typeof discordLogin === 'function') discordLogin(window.currentUser);
                 else window.addEventListener('load', () => { if (typeof discordLogin === 'function') discordLogin(window.currentUser); });
                 return;
