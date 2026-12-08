@@ -28,6 +28,11 @@
         ov.setAttribute('aria-hidden', 'false');
         ov.classList.add('is-open');
         document.body.style.overflow = 'hidden';
+        // Remove focus from element that might be inside the overlay to avoid aria-hidden blocked warning
+        const focused = document.activeElement;
+        if (focused && !ov.contains(focused)) {
+            focused.blur();
+        }
     }
 
     function closeSettings(e) {
