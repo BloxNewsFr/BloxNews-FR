@@ -5045,6 +5045,41 @@
         html[data-theme="dark"] .settings-close { background: rgba(255,255,255,0.08); color: #aaa; }
         html[data-theme="dark"] .settings-close:hover { background: rgba(255,255,255,0.14); }
 
+        /* Onglets du panneau paramètres */
+        .settings-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        html[data-theme="dark"] .settings-tabs { border-bottom-color: rgba(255,255,255,0.06); }
+        .settings-tabs button {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color .15s, border-color .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .settings-tabs button:hover { color: var(--color-text); }
+        .settings-tabs button[aria-selected="true"] {
+            color: var(--color-primary, #ffda00);
+            border-bottom-color: var(--color-primary, #ffda00);
+        }
+        html[data-theme="dark"] .settings-tabs button { color: #8a8ea0; }
+        html[data-theme="dark"] .settings-tabs button:hover { color: #eef0fa; }
+        html[data-theme="dark"] .settings-tabs button[aria-selected="true"] { color: #ffda00; }
+
+        /* Sections par onglet — seule l'active est visible */
+        .settings-section[data-settings-tab] { display: none; }
+        .settings-section[data-settings-tab].settings-section--active { display: block; }
+
         /* Section */
         .settings-section {
             padding: 18px 24px;
@@ -7378,11 +7413,16 @@
 
             <div class="settings-header">
                 <span class="settings-title">⚙️ Paramètres</span>
+                <nav class="settings-tabs" role="tablist" aria-label="Catégories de paramètres">
+                    <button role="tab" aria-selected="true" aria-controls="tabpanel-account" data-settings-tab="tab-account">Profil &amp; Compte</button>
+                    <button role="tab" aria-selected="false" aria-controls="tabpanel-appearance" data-settings-tab="tab-appearance">Apparence</button>
+                    <button role="tab" aria-selected="false" aria-controls="settingsAdminSection" data-settings-tab="tab-advanced">Avancé</button>
+                </nav>
                 <button class="settings-close" data-blox-click-handler="5a9699ccf05235e7">✕</button>
             </div>
 
             <!-- ── PROFIL & COMPTE ── -->
-            <div class="settings-section">
+            <div class="settings-section settings-section--active" data-settings-tab="tab-account" id="tabpanel-account">
                 <div class="settings-section-label">Profil &amp; Compte</div>
 
                 <!-- État non connecté -->
@@ -7441,7 +7481,7 @@
             </div>
 
             <!-- ── APPARENCE ── -->
-            <div class="settings-section">
+            <div class="settings-section" data-settings-tab="tab-appearance" id="tabpanel-appearance">
                 <div class="settings-section-label">Apparence</div>
 
                 <div class="settings-row">
@@ -7497,7 +7537,7 @@
             </div>
 
             <!-- ── AVANCÉ (admin uniquement) ── -->
-            <div class="settings-section is-hidden" id="settingsAdminSection">
+            <div class="settings-section is-hidden" id="settingsAdminSection" data-settings-tab="tab-advanced">
                 <div class="settings-section-label">Avancé <span class="settings-admin-badge">Admin</span></div>
 
                 <div class="settings-row" id="settingsRowDeleteMode" data-mod-permission="deleteCards">

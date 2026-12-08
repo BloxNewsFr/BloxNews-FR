@@ -43,6 +43,49 @@
         }
     });
 
+    // ── Onglets du panneau paramètres ────────────────────────────
+    function _settingsIsAdminOrMod(user) {
+        if (!user) return false;
+        const access = window.BloxModerator?.access;
+        return !!access?.isOwner || !!access?.isModerator || SETTINGS_ADMIN_IDS.includes(String(user.id));
+    }
+
+    function _settingsSwitchTab(tabId) {
+        const user = _getDiscordUser();
+        const allowed = _settingsIsAdminOrMod(user);
+
+        // onglet Avancé réservé aux admin/modo
+        if (tabId === 'tab-advanced' && !allowed) return;
+
+        // Désactiver tous les onglets
+        document.querySelectorAll('.settings-tabs button[role="tab"]').forEach(btn => {
+            btn.setAttribute('aria-selected', 'false');
+        });
+        const activeBtn = document.querySelector(`.settings-tabs button[data-settings-tab="${tabId}"]`);
+        if (activeBtn) activeBtn.setAttribute('aria-selected', 'true');
+
+        // Masquer toutes les sections d'onglet, puis afficher la cible
+        document.querySelectorAll('.settings-section[data-settings-tab]').forEach(sec => {
+            sec.classList.remove('settings-section--active');
+            if (sec.id === 'settingsAdminSection') sec.classList.add('is-hidden');
+        });
+        const target = document.querySelector(`.settings-section[data-settings-tab="${tabId}"]`);
+        if (!target) return;
+
+        target.classList.remove('is-hidden');
+        target.classList.add('settings-section--active');
+    }
+
+    // Binding des clics sur les onglets (capture pour intercepter avant d'autres handlers)
+    document.addEventListener('click', e => {
+        const tabBtn = e.target.closest('.settings-tabs button[role="tab"]');
+        if (!tabBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const tabId = tabBtn.getAttribute('data-settings-tab');
+        if (tabId) _settingsSwitchTab(tabId);
+    }, true);
+
     // ── Profil ───────────────────────────────────────────────────
     function _settingsRefreshProfile() {
         const user    = _getDiscordUser();
