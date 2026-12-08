@@ -25,14 +25,20 @@
         if (window._refreshAnnouncementDmConsentControl) window._refreshAnnouncementDmConsentControl();
         _settingsApplyModeratorAccess(_getDiscordUser());
         const ov = document.getElementById('settingsOverlay');
-        ov.setAttribute('aria-hidden', 'false');
+        // Use inert attribute instead of aria-hidden to properly prevent interaction
+        // while allowing the panel to be focused. This also avoids the "descendant focus" blocking.
+        ov.setAttribute('inert', '');
         ov.classList.add('is-open');
         document.body.style.overflow = 'hidden';
-        // Always remove focus from any element to prevent aria-hidden blocked warning
+        // Remove any focus from the document entirely
         const focused = document.activeElement;
-        if (focused) {
+        if (focused && focused !== ov) {
             focused.blur();
+            // Try to focus the body or a safe element
+            try { document.body.focus(); } catch (e) { /* ignore */ }
         }
+        // Reset aria-hidden after setting inert
+        ov.setAttribute('aria-hidden', 'false');
     }
 
     function closeSettings(e) {
