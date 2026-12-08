@@ -255,7 +255,7 @@ var result=(function(event){
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:52b5337129729dda"]=function(event){
 var result=(function(event){
-  "BulletinCreator.preview()"
+  window.BulletinCreator?.preview?.()
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:56fb118a18a68e17"]=function(event){
 var result=(function(event){
@@ -603,7 +603,7 @@ var result=(function(event){
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:d7f8508c0d16647a"]=function(event){
 var result=(function(event){
-  "BulletinCreator.publish()"
+  window.BulletinCreator?.publish?.()
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:d9aff3097b692bc8"]=function(event){
 var result=(function(event){
