@@ -548,10 +548,9 @@
 
         .settings-header {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 20px 24px 16px; border-bottom: 1px solid rgba(0,0,0,0.07);
+            padding: 20px 24px 12px;
             position: sticky; top: 0; background: inherit; z-index: 1; border-radius: 20px 20px 0 0;
         }
-        html[data-theme="dark"] .settings-header { border-bottom-color: rgba(255,255,255,0.07); }
         .settings-title { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 17px; color: var(--color-text); }
         .settings-close {
             background: rgba(0,0,0,0.06); border: none; cursor: pointer;
@@ -561,20 +560,21 @@
         .settings-close:hover { background: rgba(0,0,0,0.12); }
         html[data-theme="dark"] .settings-close { background: rgba(255,255,255,0.08); color: #aaa; }
 
-        /* Onglets du panneau paramètres */
+        /* Onglets du panneau paramètres (sous le titre) */
         .settings-tabs {
             display: flex;
             gap: 0;
             border-bottom: 1px solid rgba(0,0,0,0.06);
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            padding: 0 24px;
         }
         html[data-theme="dark"] .settings-tabs { border-bottom-color: rgba(255,255,255,0.06); }
         .settings-tabs button {
             background: transparent;
             border: none;
             border-bottom: 2px solid transparent;
-            padding: 10px 16px;
+            padding: 12px 16px;
             font-size: 13px;
             font-weight: 600;
             color: #888;
@@ -585,12 +585,12 @@
         }
         .settings-tabs button:hover { color: var(--color-text); }
         .settings-tabs button[aria-selected="true"] {
-            color: var(--color-primary, #ffda00);
-            border-bottom-color: var(--color-primary, #ffda00);
+            color: var(--color-text);
+            border-bottom-color: var(--color-text);
         }
         html[data-theme="dark"] .settings-tabs button { color: #8a8ea0; }
         html[data-theme="dark"] .settings-tabs button:hover { color: #eef0fa; }
-        html[data-theme="dark"] .settings-tabs button[aria-selected="true"] { color: #ffda00; }
+        html[data-theme="dark"] .settings-tabs button[aria-selected="true"] { color: #eef0fa; }
 
         /* Sections par onglet — seule l'active est visible */
         .settings-section[data-settings-tab] { display: none; }
@@ -2391,14 +2391,14 @@
 <div aria-label="Parâmetros" aria-modal="true" class="settings-panel" role="dialog">
 <div class="settings-header">
 <span class="settings-title">⚙️ Paramètres</span>
+<button class="settings-close" data-blox-click-handler="5a9699ccf05235e7">✕</button>
+</div>
 <nav aria-label="Categorias de parâmetros" class="settings-tabs" role="tablist">
 <button aria-controls="tabpanel-account" aria-selected="true" data-settings-tab="tab-account" role="tab">Perfil e conta</button>
 <button aria-controls="tabpanel-appearance" aria-selected="false" data-settings-tab="tab-appearance" role="tab">Aparência</button>
 <button aria-controls="tabpanel-display" aria-selected="false" data-settings-tab="tab-display" role="tab">Exibição</button>
 <button aria-controls="settingsAdminSection" aria-selected="false" data-settings-tab="tab-advanced" role="tab">Avançado</button>
 </nav>
-<button class="settings-close" data-blox-click-handler="5a9699ccf05235e7">✕</button>
-</div>
 <!-- ── PROFIL & COMPTE ── -->
 <div class="settings-section settings-section--active" data-settings-tab="tab-account" id="tabpanel-account">
 <div class="settings-section-label">Perfil e conta</div>
