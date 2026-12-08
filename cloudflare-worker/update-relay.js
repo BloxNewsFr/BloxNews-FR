@@ -618,6 +618,7 @@ async function discordApi(env, path, body) {
   if (!response.ok) {
     const error = new Error(result.message || `Discord a refusé l’envoi (${response.status}).`);
     error.status = response.status;
+    error.code = Number(result.code) || 0;
     error.retryAfter = Number(result.retry_after) || 0;
     throw error;
   }
@@ -775,7 +776,9 @@ async function processDiscordAnnouncementQueue(env) {
         });
         channelSent = true;
       } catch (error) {
-        if ([401, 403, 429].includes(error.status) || !error.status || error.status >= 500) throw error;
+        // 401 (token invalide), 429 et 5xx : on réessaie plus tard. Une erreur
+        // de permission sur le salon (403/404) ne doit pas empêcher les MP.
+        if (error.status === 401 || error.status === 429 || !error.status || error.status >= 500) throw error;
         console.error('Discord channel announcement failed:', error.message);
         channelSent = true;
       }
@@ -786,6 +789,7 @@ async function processDiscordAnnouncementQueue(env) {
   const recipientIds = Array.isArray(job.recipientIds) ? job.recipientIds : [];
   const batchEnd = Math.min(recipientIds.length, cursor + 12);
   const embed = discordEmbed(job.event || {});
+  let lastError = job.lastError || null;
   while (cursor < batchEnd) {
     const recipientId = String(recipientIds[cursor]);
     if (subscriptions[recipientId]?.enabled === true || SITE_OWNER_DISCORD_IDS.has(recipientId)) {
@@ -793,10 +797,22 @@ async function processDiscordAnnouncementQueue(env) {
         await sendDiscordDm(env, recipientId, embed);
       } catch (error) {
         if (error.status === 429 || !error.status || error.status >= 500) {
-          await firebaseRequest(env, jobPath, idToken, 'PATCH', { cursor, channelSent, lastAttemptAt: Date.now() });
+          await firebaseRequest(env, jobPath, idToken, 'PATCH', { cursor, channelSent, lastAttemptAt: Date.now(), lastError });
           throw error;
         }
-        console.error(`Announcement DM failed for ${recipientId}:`, error.message);
+        // Le code 50007 signifie que l'utilisateur refuse les MP du bot
+        // (ou ne partage aucun serveur avec lui). On le remonte pour le
+        // diagnostic plutôt que de le perdre dans les logs.
+        lastError = {
+          at: Date.now(),
+          recipientId,
+          code: Number(error.code) || Number(error.status) || 0,
+          message: String(error.message || '').slice(0, 200),
+          hint: Number(error.code) === 50007
+            ? 'Ce compte refuse les MP du bot ou ne partage aucun serveur avec lui.'
+            : '',
+        };
+        console.error(`Announcement DM failed for ${recipientId} (${error.code || error.status || '?'}):`, error.message);
       }
     }
     cursor += 1;
@@ -809,6 +825,7 @@ async function processDiscordAnnouncementQueue(env) {
     status: complete ? 'done' : 'pending',
     ...(complete ? { completedAt: Date.now() } : {}),
     lastAttemptAt: Date.now(),
+    lastError,
   });
 }
 
@@ -1294,9 +1311,63 @@ async function handleAdminAction(env, input, idToken) {
     const result = await sendPushToSubscribers(env, idToken, {
       title: '🔔 Test Blox Leaks Network',
       body: 'Les notifications push fonctionnent sur cet appareil.',
-      url: 'https://bloxnewsfr.github.io/BloxNews-FR/index.html',
+      url: `${SITE_ORIGIN}/index.html`,
     }, token);
     return { ok: true, ...result };
+  }
+  if (action === 'discordStatus') {
+    const queue = await firebaseRequest(env, DISCORD_QUEUE_PATH, idToken, 'GET') || {};
+    const subscriptions = await firebaseRequest(env, DISCORD_SUBSCRIPTIONS_PATH, idToken, 'GET') || {};
+    const jobs = Object.entries(queue).map(([id, job]) => ({
+      id,
+      status: String(job?.status || ''),
+      type: String(job?.event?.type || ''),
+      title: String(job?.event?.title || '').slice(0, 120),
+      createdAt: Number(job?.createdAt) || 0,
+      cursor: Number(job?.cursor) || 0,
+      recipients: Array.isArray(job?.recipientIds) ? job.recipientIds.length : 0,
+      channelSent: job?.channelSent === true,
+      lastError: job?.lastError || null,
+    })).sort((a, b) => b.createdAt - a.createdAt).slice(0, 10);
+    return {
+      ok: true,
+      botTokenConfigured: !!env.DISCORD_BOT_TOKEN,
+      cardChannelConfigured: /^\d{5,30}$/.test(String(env.DISCORD_CARD_CHANNEL_ID || '')),
+      bulletinChannelConfigured: /^\d{5,30}$/.test(String(env.DISCORD_BULLETIN_CHANNEL_ID || '')),
+      ownerIds: [...SITE_OWNER_DISCORD_IDS],
+      subscriberCount: Object.values(subscriptions || {}).filter(record => record?.enabled === true).length,
+      pendingJobs: jobs.filter(job => job.status === 'pending').length,
+      jobs,
+    };
+  }
+  if (action === 'discordTest') {
+    if (!env.DISCORD_BOT_TOKEN) {
+      return { ok: false, error: 'DISCORD_BOT_TOKEN manquant dans les secrets Cloudflare.' };
+    }
+    const viewer = await discordUserFromToken(input.discordAccessToken);
+    if (!viewer) return { ok: false, error: 'Connexion Discord expirée. Reconnecte-toi.' };
+    try {
+      await sendDiscordDm(env, viewer.id, discordEmbed({
+        type: 'welcome',
+        recipientId: viewer.id,
+        username: String(viewer.global_name || viewer.username || ''),
+      }));
+      return { ok: true, message: 'MP de test envoyé. Vérifie tes messages privés Discord.' };
+    } catch (error) {
+      const code = Number(error.code) || Number(error.status) || 0;
+      return {
+        ok: false,
+        code,
+        error: String(error.message || 'Échec de l’envoi du MP.'),
+        hint: code === 50007
+          ? 'Discord bloque les MP : active « Autoriser les messages privés provenant des membres du serveur » pour le serveur où le bot est présent.'
+          : code === 401
+            ? 'Le token du bot Discord est invalide ou a été réinitialisé.'
+            : code === 403
+              ? 'Le bot n’a pas les intentions (intents) ou permissions nécessaires.'
+              : '',
+      };
+    }
   }
   throw new Error('Action admin inconnue.');
 }
@@ -2347,7 +2418,7 @@ export default {
       const access = await getModeratorAccess(env, idToken, user);
 
       const updateActions = new Set(['create', 'editField', 'delete']);
-      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'updateCard', 'deleteCard', 'deleteStaticCard', 'restoreStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats']);
+      const adminActions = new Set(['saveContentEdits', 'resetContentEdits', 'createCard', 'updateCard', 'deleteCard', 'deleteStaticCard', 'restoreStaticCard', 'sendPush', 'pushStatus', 'pushTest', 'getDiscordStats', 'discordStatus', 'discordTest']);
       const gitActions = new Set(['createBulletin', 'deleteBulletin', 'gitBase', 'gitBlob', 'gitCommit', 'gitCheck', 'gitDeleteCommit']);
       const importActions = new Set(['fetchBulletinPage', 'translateBulletin']);
       const moderationActions = new Set(['getModeratorAccess', 'listModerators', 'saveModerator', 'removeModerator', 'requestCardDeletion', 'listModerationRequests', 'resolveModerationRequest']);
@@ -2362,6 +2433,7 @@ export default {
       };
       const ownerOnlyActions = new Set([
         'resetContentEdits', 'deleteCard', 'deleteStaticCard', 'restoreStaticCard', 'sendPush', 'pushStatus', 'pushTest',
+        'discordStatus', 'discordTest',
         ...gitActions, ...importActions,
       ]);
 
@@ -2573,15 +2645,16 @@ export default {
           });
           const idToken = await firebaseToken(env);
           const bulletinNum = typeof num === 'string' && /^\d{3}$/.test(num) ? num : '';
+          const bulletinUrl = bulletinNum ? normalizeSiteUrl(`/${bulletinNum}/bulletin-${bulletinNum}.html`) : '';
           const notification = bulletinNum ? await sendPushBestEffort(env, idToken, {
             title: `📰 Bulletin #${bulletinNum} disponible`,
             body: 'Le nouveau numéro du Blox Bulletin est en ligne. Découvre les dernières actus et nouveautés de Blox Fruits !',
-            url: `https://bloxnewsfr.github.io/BloxNews-FR/${bulletinNum}/bulletin-${bulletinNum}.html`,
+            url: bulletinUrl,
           }) : { sent: 0 };
           const discordNotification = bulletinNum ? await notifyDiscordBestEffort(env, {
             type: 'bulletin', eventId: `bulletin:${bulletinNum}`, number: bulletinNum,
             title: `Bulletin #${bulletinNum}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
-            url: `https://bloxnewsfr.github.io/BloxNews-FR/${bulletinNum}/bulletin-${bulletinNum}.html`,
+            url: bulletinUrl,
           }) : { sent: false, skipped: true };
           return json({ ok: true, commit: commit.sha, tree: tree.sha, notification, discordNotification });
         }
@@ -2590,22 +2663,24 @@ export default {
 
       if (adminActions.has(input.action)) {
         const result = await handleAdminAction(env, input, idToken);
-        if (input.action === 'getDiscordStats' || input.action === 'pushStatus' || input.action === 'pushTest') return json(result);
+        if (input.action === 'getDiscordStats' || input.action === 'pushStatus' || input.action === 'pushTest' ||
+            input.action === 'discordStatus' || input.action === 'discordTest') return json(result);
       } else if (input.action === 'create') {
         const update = input.update;
         if (!update || update.id !== updateId || typeof update.title !== 'string' || update.title.length > 300 || typeof update.fullDesc !== 'string' || update.fullDesc.length > 30000) {
           return json({ error: 'Contenu de l’update invalide.' }, 400);
         }
         await firebaseRequest(env, `updates/${encodeURIComponent(updateId)}`, idToken, 'PUT', update);
+        const updateUrl = normalizeSiteUrl(`/neo_bulletin.html#${encodeURIComponent(updateId)}`);
         await sendPushBestEffort(env, idToken, {
           title: '✨ Nouvelle card sur BloxNews FR',
           body: `${String(update.title).trim()}${update.version || update.date ? ` · ${String(update.version || update.date).trim()}` : ' · Une nouvelle info Blox Fruits vient de paraître.'}`.slice(0, 500),
-          url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(updateId)}`,
+          url: updateUrl,
         });
         await notifyDiscordBestEffort(env, {
           type: 'card', eventId: `update:${updateId}`, title: update.title,
           description: String(update.version || update.date || 'Une nouvelle actualité vient d’être publiée.'),
-          url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(updateId)}`,
+          url: updateUrl,
         });
       } else if (input.action === 'editField') {
         const fields = new Set(['title', 'version', 'date', 'fullDesc']);
