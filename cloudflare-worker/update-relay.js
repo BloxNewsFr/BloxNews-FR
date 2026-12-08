@@ -559,7 +559,15 @@ async function firebaseRequest(env, path, token, method, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.error || `Firebase a refusé l’opération (${response.status}).`);
+  if (!response.ok) {
+    const errorMsg = result?.error || `Firebase error ${response.status}`;
+    const fullLog = `[Firebase Error] Path: ${path} | Method: ${method} | Error: ${errorMsg}`;
+    console.error(fullLog);
+    const err = new Error(errorMsg);
+    err.path = path;
+    err.status = response.status;
+    throw err;
+  }
   return result;
 }
 
@@ -730,8 +738,8 @@ async function notifyDiscordBot(env, event) {
     return { sent: true };
   }
   if (!['card', 'bulletin'].includes(event.type)) throw new Error('Type de notification Discord inconnu.');
-  const channelId = event.type === 'bulletin' ? env.DISCORD_BULLETIN_CHANNEL_ID : env.DISCORD_CARD_CHANNEL_ID;
-  if (!/^\d{5,30}$/.test(String(channelId || ''))) throw new Error('Identifiant de salon Discord manquant ou invalide dans Cloudflare.');
+  // Les MP ne doivent pas dépendre de la configuration du salon : on met
+  // toujours l'annonce en file d'attente, le salon est envoyé par le cron.
   const idToken = await firebaseToken(env);
   return queueDiscordAnnouncement(env, event, idToken);
 }
@@ -756,16 +764,21 @@ async function processDiscordAnnouncementQueue(env) {
   let channelSent = job.channelSent === true;
   if (!channelSent) {
     const channelId = job.event?.type === 'bulletin' ? env.DISCORD_BULLETIN_CHANNEL_ID : env.DISCORD_CARD_CHANNEL_ID;
-    try {
-      if (!/^\d{5,30}$/.test(String(channelId || ''))) throw new Error('Identifiant de salon Discord manquant ou invalide dans Cloudflare.');
-      await discordApi(env, `/channels/${channelId}/messages`, {
-        embeds: [discordEmbed(job.event || {})], allowed_mentions: { parse: [] },
-      });
+    if (!/^\d{5,30}$/.test(String(channelId || ''))) {
+      // Salon non configuré : on n'annule pas les MP pour autant.
+      console.warn('Discord channel ID missing, skipping channel announcement. DMs will still be sent.');
       channelSent = true;
-    } catch (error) {
-      if ([401, 403, 429].includes(error.status) || !error.status || error.status >= 500) throw error;
-      console.error('Discord channel announcement failed:', error.message);
-      channelSent = true;
+    } else {
+      try {
+        await discordApi(env, `/channels/${channelId}/messages`, {
+          embeds: [discordEmbed(job.event || {})], allowed_mentions: { parse: [] },
+        });
+        channelSent = true;
+      } catch (error) {
+        if ([401, 403, 429].includes(error.status) || !error.status || error.status >= 500) throw error;
+        console.error('Discord channel announcement failed:', error.message);
+        channelSent = true;
+      }
     }
   }
 
@@ -1170,15 +1183,30 @@ async function handleAdminAction(env, input, idToken) {
         typeof card.sectionId !== 'string' || card.sectionId.length > 100 ||
         JSON.stringify(card).length > 90_000) throw new Error('Carte invalide.');
     await firebaseRequest(env, `custom_cards/${encodeFirebaseKey(card.id)}`, idToken, 'PUT', card);
-    const notification = await sendPushBestEffort(env, idToken, {
-      title: '✨ Nouvelle card sur BloxNews FR',
-      body: `${String(card.title).trim()}${card.excerpt || card.status ? ` · ${String(card.excerpt || card.status).trim()}` : ' · Une nouvelle info Blox Fruits vient de paraître.'}`.slice(0, 500),
-      url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`,
-    });
-    const discordNotification = await notifyDiscordBestEffort(env, {
-      type: 'card', eventId: `card:${card.id}`, title: card.title, description: card.excerpt || card.status || 'Une nouvelle card vient d’être publiée.',
-      url: `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`,
-    });
+    const cardUrl = normalizeSiteUrl(`/neo_bulletin.html?category=${encodeURIComponent(card.sectionId)}&card=${encodeURIComponent(card.id)}`);
+    let notification;
+    // Une panne d'un canal (push ou Discord) ne doit jamais faire échouer la
+    // création de la card : les deux envois sont indépendants.
+    try {
+      notification = await sendPushBestEffort(env, idToken, {
+        title: '✨ Nouvelle card sur BloxNews FR',
+        body: `${String(card.title).trim()}${card.excerpt || card.status ? ` · ${String(card.excerpt || card.status).trim()}` : ' · Une nouvelle info Blox Fruits vient de paraître.'}`.slice(0, 500),
+        url: cardUrl,
+      });
+    } catch (error) {
+      console.error('Push on card creation failed:', error?.message || error);
+      notification = { sent: false, error: error?.message || 'Échec du push.' };
+    }
+    let discordNotification;
+    try {
+      discordNotification = await notifyDiscordBot(env, {
+        type: 'card', eventId: `card:${card.id}`, title: card.title, description: card.excerpt || card.status || 'Une nouvelle card vient d’être publiée.',
+        url: cardUrl,
+      });
+    } catch (error) {
+      console.error('Discord on card creation failed:', error?.message || error);
+      discordNotification = { sent: false, error: error?.message || 'Échec de la notification Discord.' };
+    }
     return { notification, discordNotification };
   }
   if (action === 'updateCard') {
