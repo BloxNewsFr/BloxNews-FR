@@ -115,7 +115,8 @@
         function _statsIsAdmin() {
             try {
                 const u = JSON.parse(localStorage.getItem('bloxbulletin_discord_user') || 'null');
-                return !!u && SETTINGS_ADMIN_IDS.includes(u.id);
+                // Admin ou modérateur having site stats access
+                return !!u && (SETTINGS_ADMIN_IDS.includes(u.id) || (window.BloxModerator?.access?.isModerator));
             } catch(e) { return false; }
         }
 
