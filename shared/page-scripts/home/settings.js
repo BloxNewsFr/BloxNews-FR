@@ -23,6 +23,7 @@
         _settingsRefreshToggles();
         if (window._refreshVisitConsentControl) window._refreshVisitConsentControl();
         if (window._refreshAnnouncementDmConsentControl) window._refreshAnnouncementDmConsentControl();
+        _settingsApplyModeratorAccess(_getDiscordUser());
         const ov = document.getElementById('settingsOverlay');
         ov.setAttribute('aria-hidden', 'false');
         ov.classList.add('is-open');
@@ -48,6 +49,30 @@
         if (!user) return false;
         const access = window.BloxModerator?.access;
         return !!access?.isOwner || !!access?.isModerator || SETTINGS_ADMIN_IDS.includes(String(user.id));
+    }
+
+function _settingsApplyModeratorAccess(user) {
+        const adminEl = document.getElementById('settingsAdminSection');
+        if (!adminEl) return;
+        const access = window.BloxModerator?.access;
+        const isOwner = !!user && (!!access?.isOwner || SETTINGS_ADMIN_IDS.includes(String(user.id)));
+        const isModerator = !!user && !!access?.isModerator;
+        const isPt = /^pt-br$/i.test(document.documentElement.lang || '');
+        adminEl.classList.toggle('is-hidden', !(isOwner || isModerator));
+        const badge = adminEl.querySelector('.settings-admin-badge');
+        if (badge) badge.textContent = isOwner ? 'Admin' : (isPt ? 'Moderador' : 'Modérateur');
+        adminEl.querySelectorAll('.settings-owner-only').forEach(el => {
+            el.classList.toggle('is-hidden', !isOwner);
+        });
+        adminEl.querySelectorAll('.settings-moderator-only').forEach(el => {
+            el.classList.toggle('is-hidden', !isModerator || isOwner);
+        });
+        adminEl.querySelectorAll('[data-mod-permission]').forEach(el => {
+            const permission = el.dataset.modPermission;
+            const hasPermission = access?.permissions?.[permission] === true;
+            const allowed = isOwner || (isModerator && hasPermission) || SETTINGS_ADMIN_IDS.includes(String(user?.id || ''));
+            el.classList.toggle('is-hidden', !allowed);
+        });
     }
 
     function _settingsSwitchTab(tabId) {
