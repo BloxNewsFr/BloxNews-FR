@@ -18,6 +18,7 @@ const ALLOWED_SITE_ORIGINS = new Set([
   'https://bloxnewsfr.github.io',
   'https://bloxnews-fr-neolixxdiamond-8739.vercel.app',
   'https://bloxnews.fr',
+  'https://www.bloxnews.fr',
 ]);
 
 function isAllowedSiteOrigin(origin) {
@@ -129,10 +130,12 @@ async function performModerationDeletion(env, idToken, request) {
     const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
     const ids = Array.isArray(current) ? current : [];
     if (!ids.includes(targetId)) ids.push(targetId);
-    await Promise.all([
-      firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids),
-      firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(targetId)}`, idToken, 'PUT', { at: Date.now() }),
-    ]);
+    await firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids);
+    try {
+      await firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(targetId)}`, idToken, 'PUT', { at: Date.now() });
+    } catch (error) {
+      console.warn('deleted_static_meta write skipped:', error?.message || error);
+    }
     return;
   }
   if (kind === 'update') {
@@ -986,8 +989,8 @@ async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyTok
             title: title.trim(),
             body: String(body || 'Une nouveauté est disponible.').slice(0, 500),
             url: targetUrl,
-            icon: '/BloxNews-FR/icons/icon-192x192.png',
-            badge: '/BloxNews-FR/icons/icon-96x96.png',
+            icon: iconUrl,
+            badge: badgeUrl,
           },
           webpush: { headers: { Urgency: 'high' } },
         },
@@ -1261,10 +1264,15 @@ async function handleAdminAction(env, input, idToken) {
     const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
     const ids = Array.isArray(current) ? current : [];
     if (!ids.includes(staticId)) ids.push(staticId);
-    await Promise.all([
-      firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids),
-      firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(staticId)}`, idToken, 'PUT', { at: Date.now() }),
-    ]);
+    await firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', ids);
+    // La date de suppression est un simple marqueur pour l'interface. Si sa
+    // branche n'est pas encore autorisée dans les règles Firebase, la card
+    // doit quand même être masquée : on ne bloque donc pas la suppression.
+    try {
+      await firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(staticId)}`, idToken, 'PUT', { at: Date.now() });
+    } catch (error) {
+      console.warn('deleted_static_meta write skipped:', error?.message || error);
+    }
     return;
   }
   if (action === 'restoreStaticCard') {
@@ -1275,10 +1283,14 @@ async function handleAdminAction(env, input, idToken) {
     const current = await firebaseRequest(env, 'deleted_static_ids', idToken, 'GET');
     const ids = Array.isArray(current) ? current : [];
     const remaining = ids.filter(id => !staticIds.includes(id));
-    await Promise.all([
-      ...(remaining.length !== ids.length ? [firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', remaining)] : []),
-      ...staticIds.map(id => firebaseRequest(env, `deleted_static_meta/${encodeFirebaseKey(id)}`, idToken, 'DELETE')),
-    ]);
+    if (remaining.length !== ids.length) {
+      await firebaseRequest(env, 'deleted_static_ids', idToken, 'PUT', remaining);
+    }
+    // Nettoyage best-effort : une branche deleted_static_meta absente ou
+    // refusée par les règles ne doit plus empêcher la restauration.
+    await Promise.allSettled(staticIds.map(id => firebaseRequest(
+      env, `deleted_static_meta/${encodeFirebaseKey(id)}`, idToken, 'DELETE'
+    )));
     return { ok: true, restored: staticIds.filter(id => ids.includes(id)) };
   }
   if (action === 'sendPush') {
@@ -1944,13 +1956,14 @@ export default {
         const recipientId = String(comment.userId || '');
         if (!/^\d{5,30}$/.test(recipientId) || recipientId === String(author.id)) return json({ ok: true, skipped: true });
         const title = input.kind === 'bulletin' ? `Bulletin #${input.bulletinId}` : String(input.updateId);
+        const replyUrl = input.kind === 'bulletin'
+          ? normalizeSiteUrl(`/${input.bulletinId}/bulletin-${input.bulletinId}.html`)
+          : normalizeSiteUrl(`/neo_bulletin.html#${encodeURIComponent(input.updateId)}`);
         const discordNotification = await notifyDiscordBestEffort(env, {
           type: 'reply', eventId: `reply:${input.kind}:${input.updateId || input.bulletinId}:${input.commentId}:${input.replyId}`,
           recipientId, authorName: String(author.global_name || author.username).slice(0, 80),
           excerpt: String(reply.text || '').slice(0, 500), title,
-          url: input.kind === 'bulletin'
-            ? `https://bloxnewsfr.github.io/BloxNews-FR/${input.bulletinId}/bulletin-${input.bulletinId}.html`
-            : `https://bloxnewsfr.github.io/BloxNews-FR/neo_bulletin.html#${encodeURIComponent(input.updateId)}`,
+          url: replyUrl,
         });
         return json({ ok: true, discordNotification });
       } catch (error) {
@@ -2019,19 +2032,34 @@ export default {
 
         for (const [id, entry] of existingById) {
           if (incomingById.has(id)) continue;
-          if (String(entry.comment.userId) !== String(user.id) && !isModerator) {
-            throw new Error('Tu ne peux pas supprimer le commentaire d’un autre membre.');
-          }
+          // Une liste cliente peut être légèrement en retard (un autre membre
+          // vient d'écrire). On ne supprime que les commentaires de l'auteur
+          // ou ceux qu'un modérateur retire explicitement ; les entrées des
+          // autres membres absentes de la liste sont simplement ignorées.
+          if (String(entry.comment.userId) !== String(user.id) && !isModerator) continue;
           patch[entry.key] = null;
         }
 
         if (Object.keys(patch).length) {
-          await firebaseRequest(env, path, idToken, 'PATCH', patch);
+          // Les règles Firebase autorisent l'écriture au niveau de chaque
+          // commentaire (`card_comments/<card>/<comment>`), pas forcément sur
+          // le parent complet. On écrit donc enfant par enfant : c'est aussi
+          // ce qui permet aux validate rules de s'appliquer correctement.
+          await Promise.all(Object.entries(patch).map(([key, value]) => firebaseRequest(
+            env,
+            `${path}/${encodeFirebaseKey(key)}`,
+            idToken,
+            value === null ? 'DELETE' : 'PUT',
+            value === null ? undefined : value,
+          )));
         }
         return json({ ok: true, comments: incoming });
       } catch (error) {
-        console.error('Card comment save failure:', error);
-        return json({ error: error?.message || 'Impossible d’enregistrer le commentaire.' }, 400);
+        console.error('Card comment save failure:', error, { path: error?.path || null });
+        const detail = String(error?.message || '').toLowerCase().includes('permission')
+          ? ' Les règles Firebase refusent encore cette écriture : vérifie la branche card_comments.'
+          : '';
+        return json({ error: `${error?.message || 'Impossible d’enregistrer le commentaire.'}${detail}`, path: error?.path || null }, 400);
       }
     }
 
@@ -2112,12 +2140,16 @@ export default {
         // L'identité Discord permet d'envoyer certaines alertes (demandes de
         // suppression) uniquement au propriétaire et pas à tous les abonnés.
         // On ne stocke qu'un indicateur, jamais l'identifiant en clair.
-        let owner = false;
+        const tokenPath = `site_stats/push_tokens/${key}`;
+        const previous = await firebaseRequest(env, tokenPath, idToken, 'GET');
+        let owner = previous?.owner === true;
         if (typeof input.discordAccessToken === 'string' && input.discordAccessToken.length >= 10) {
           const user = await discordUserFromToken(input.discordAccessToken);
+          // Un jeton Discord expiré ne doit pas retirer le statut propriétaire
+          // déjà enregistré pour cet appareil.
           if (user) owner = isSiteOwner(user.id);
         }
-        await firebaseRequest(env, `site_stats/push_tokens/${key}`, idToken, 'PUT', {
+        await firebaseRequest(env, tokenPath, idToken, 'PUT', {
           ...encryptedToken,
           owner,
           updatedAt: Date.now(),
@@ -2480,15 +2512,16 @@ export default {
           const payload = validateBulletinFiles(input);
           const result = await createBulletinOnGitHub(env, payload);
           const idToken = await firebaseToken(env);
+          const bulletinUrl = normalizeSiteUrl(`/${payload.num}/bulletin-${payload.num}.html`);
           const notification = await sendPushBestEffort(env, idToken, {
             title: `📰 Bulletin #${payload.num} disponible`,
             body: 'Le nouveau numéro du Blox Bulletin est en ligne. Découvre les dernières actus et nouveautés de Blox Fruits !',
-            url: `https://bloxnewsfr.github.io/BloxNews-FR/${payload.num}/bulletin-${payload.num}.html`,
+            url: bulletinUrl,
           });
           const discordNotification = await notifyDiscordBestEffort(env, {
             type: 'bulletin', eventId: `bulletin:${payload.num}`, number: payload.num,
             title: `Bulletin #${payload.num}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
-            url: `https://bloxnewsfr.github.io/BloxNews-FR/${payload.num}/bulletin-${payload.num}.html`,
+            url: bulletinUrl,
           });
           return json({ ok: true, commit: result.commit, num: payload.num, notification, discordNotification });
         }

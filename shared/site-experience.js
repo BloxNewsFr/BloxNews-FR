@@ -1,4 +1,21 @@
 (() => {
+  // Android ouvre le clavier dès qu'un champ porte `autofocus`, même quand
+  // l'utilisateur veut juste lire la page. On neutralise cet autofocus
+  // uniquement sur Android : les autres plateformes gardent le confort de la
+  // recherche pré-remplie.
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  function clearAndroidAutofocus() {
+    if (!IS_ANDROID) return;
+    document.querySelectorAll('[autofocus]').forEach(el => el.removeAttribute('autofocus'));
+    const active = document.activeElement;
+    if (active && active !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) {
+      active.blur();
+    }
+  }
+  clearAndroidAutofocus();
+  document.addEventListener('DOMContentLoaded', clearAndroidAutofocus, { once: true });
+  window.addEventListener('load', () => setTimeout(clearAndroidAutofocus, 50), { once: true });
+
   const page = location.pathname.split('/').pop() || 'index.html';
   const routes = [
     { file: 'index.html', label: 'Actualités' },
@@ -844,7 +861,12 @@
     try {
       // Enregistre le service worker
       const basePath = appBasePath();
-      const reg = await navigator.serviceWorker.register(`${basePath}firebase-messaging-sw.js`, { scope: basePath });
+      const reg = await navigator.serviceWorker.register(`${basePath}firebase-messaging-sw.js`, { scope: basePath, updateViaCache: 'none' });
+      // Sur Android, getToken peut échouer si le service worker est encore en
+      // cours d'installation : on attend qu'il soit actif avant de demander le jeton.
+      if (navigator.serviceWorker.ready) {
+        try { await navigator.serviceWorker.ready; } catch (_) {}
+      }
 
       const messaging = window.firebaseMessaging || await loadFirebaseMessaging();
       window.firebaseMessaging = messaging;
@@ -909,8 +931,10 @@
     try {
       const rawToken = localStorage.getItem('bloxbulletin_discord_token');
       const rawUser = localStorage.getItem('bloxbulletin_discord_user');
+      let parsedToken = null;
+      try { parsedToken = rawToken ? JSON.parse(rawToken) : null; } catch { parsedToken = rawToken; }
       return {
-        token: rawToken ? JSON.parse(rawToken).token : null,
+        token: typeof parsedToken === 'string' ? parsedToken : parsedToken?.token || null,
         user: rawUser ? JSON.parse(rawUser) : null
       };
     } catch {

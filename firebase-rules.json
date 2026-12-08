@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "comments": {
+      ".read": true,
+      ".write": true,
+      "$commentId": {
+        ".validate": "newData.hasChild('text') && newData.child('text').isString() && newData.child('text').val().length <= 1000"
+      }
+    },
+
+    "card_comments": {
+      ".read": true,
+      "$cardId": {
+        ".write": "$cardId.matches(/^bulletin-[0-9]{3}$/) || auth != null",
+        "$commentId": {
+          ".validate": "newData.hasChild('id') && newData.hasChild('time') && newData.child('id').isString() && newData.child('time').isString() && ((newData.hasChild('text') && newData.child('text').isString() && newData.child('text').val().length <= 1000) || (newData.hasChild('images') && newData.child('images').hasChildren()))"
+        }
+      }
+    },
+
+    "update_comments": {
+      ".read": true,
+      ".write": true
+    },
+
+    "updates": {
+      ".read": true,
+      "$updateId": {
+        ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+      }
+    },
+
+    "content_edits": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    },
+
+    "custom_cards": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    },
+
+    "deleted_static_ids": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    },
+
+    "deleted_static_meta": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    },
+
+    "site_preferences": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    },
+
+    "comment_images": {
+      ".read": true,
+      "$imageId": {
+        ".write": true,
+        ".validate": "newData.isString() && newData.val().length < 700000"
+      }
+    },
+
+    "post_likes": {
+      ".read": true,
+      "$postId": {
+        ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+
+    "site_stats": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '8cCYqOrqWzLzDwd7WTE1EJvh6MV2'"
+    }
+  }
+}

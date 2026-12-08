@@ -9,6 +9,7 @@
   "background_color": "#0d0d1c",
   "theme_color": "#e20000",
   "lang": "fr",
+  "gcm_sender_id": "103953800507",
   "categories": ["games", "news"],
   "icons": [
     { "src": "./icons/icon-72x72.png",   "sizes": "72x72",   "type": "image/png" },

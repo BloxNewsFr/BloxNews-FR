@@ -19,7 +19,7 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
    - `GEMINI_MODEL` (optionnel) : modèle à utiliser en priorité (défaut : `gemini-2.5-flash`, avec repli automatique sur d’autres modèles Flash).
    Les actions `fetchBulletinPage` (téléchargement de la page gamerrobot.com) et `translateBulletin` (traduction Gemini) sont réservées aux admins Discord. Aucune clé n’est exposée au navigateur.
 8. Pour traduire les commentaires directement dans la page avec DeepL, ajoute aussi le secret `DEEPL_API_KEY`. La clé reste côté Worker; chaque requête exige une connexion Discord vérifiée et passe par la limite `DEEPL_RATE_LIMITER` déclarée dans `wrangler.toml`. Le workflow qui retraduit les pages portugaises utilise le même nom de secret dans GitHub Actions, mais les secrets Cloudflare et GitHub doivent être renseignés séparément.
-9. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Remplace les branches `updates`, `content_edits`, `custom_cards` et `deleted_static_ids` par celles-ci, en remplaçant la valeur par cet UID :
+9. Dans les règles Realtime Database, réserve les écritures des branches protégées à l’UID Firebase du compte technique. Le fichier `firebase-rules.json` à la racine du dépôt contient la version complète à coller dans la console Firebase. Elle ajoute notamment les branches utilisées par les commentaires et les préférences (`card_comments`, `update_comments`, `comments`, `comment_images`, `deleted_static_meta`, `site_preferences`). Remplace la valeur `UID_FIREBASE_DU_COMPTE_TECHNIQUE` par cet UID avant de publier :
 
 ```json
 "updates": {
@@ -37,6 +37,10 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
   ".write": "auth != null && auth.uid === 'UID_FIREBASE_DU_COMPTE_TECHNIQUE'"
 },
 "deleted_static_ids": {
+  ".read": true,
+  ".write": "auth != null && auth.uid === 'UID_FIREBASE_DU_COMPTE_TECHNIQUE'"
+},
+"deleted_static_meta": {
   ".read": true,
   ".write": "auth != null && auth.uid === 'UID_FIREBASE_DU_COMPTE_TECHNIQUE'"
 }

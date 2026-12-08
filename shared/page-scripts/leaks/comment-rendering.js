@@ -362,10 +362,17 @@
             catch(e) { console.error('[card-comments] image upload error:', e); }
         }
         _ccDB.unshift(c);
-        _ccPersist()
-            .catch(e => console.error('[card-comments] write error:', e));
-        inp.value = ''; inp.style.height = '';
         _ccRender();
+        inp.value = ''; inp.style.height = '';
+        _ccPersist()
+            .catch(e => {
+                // On retire immédiatement le commentaire optimiste : sans cela
+                // il disparaît au rechargement et l'utilisateur croit l'avoir publié.
+                _ccDB = _ccDB.filter(x => x.id !== c.id);
+                _ccRender();
+                console.error('[card-comments] write error:', e);
+                _showCommentWarning(e?.message || 'Impossible d’enregistrer le commentaire.');
+            });
     }
 
     function _ccLikeComment(cid, btn) {
