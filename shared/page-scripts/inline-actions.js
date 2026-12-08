@@ -63,7 +63,7 @@ var result=(function(event){
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:065ac36b1ed1b4a6"]=function(event){
 var result=(function(event){
-  "BulletinCreator.importFromUrl()"
+  window.BulletinCreator?.importFromUrl?.()
 }).call(this,event);if(result===false)event.preventDefault();};
 actions["click:081779e5eabf0121"]=function(event){
 var result=(function(event){
