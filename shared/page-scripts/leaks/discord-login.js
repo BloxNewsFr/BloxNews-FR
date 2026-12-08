@@ -17,10 +17,12 @@
     const DISCORD_USER_KEY     = 'bloxbulletin_discord_user';
     const DISCORD_PENDING_KEY  = 'bloxbulletin_oauth_pending_page';
     const ADMIN_DISCORD_IDS = ['1503444854410317984', '775096691240992798'];
+// IDs Discord des modérateurs ayant accès aux fonctions admin/modo
+const MODERATOR_DISCORD_IDS = [];
     // URL du Worker Cloudflare gratuit, à renseigner après son déploiement.
     const UPDATE_RELAY_ENDPOINT = 'https://blox-update-relay.c9yz5m8pw6.workers.dev';
     function _isDiscordEditor(user = _getDiscordUser()) {
-        return !!user && ADMIN_DISCORD_IDS.includes(String(user.id));
+        return !!user && (ADMIN_DISCORD_IDS.includes(String(user.id)) || (window.BloxModerator?.access?.isModerator));
     }
     async function callUpdateRelay(action, payload = {}) {
         if (UPDATE_RELAY_ENDPOINT.includes('YOUR-WORKER')) {
@@ -57,7 +59,7 @@
         const isAdmin = _isDiscordEditor(user);
         const btn = document.getElementById('editModeToggle');
         if (btn) btn.style.display = isAdmin ? '' : 'none';
-        // Si le mode édition est actif et l'utilisateur n'est plus admin → désactiver
+        // Si le mode édition est actif et l'utilisateur n'est plus admin/modo → désactiver
         if (!isAdmin && _editMode) toggleEditMode();
     }
 

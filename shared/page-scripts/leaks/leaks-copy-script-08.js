@@ -17,13 +17,15 @@
     const DISCORD_USER_KEY     = 'bloxbulletin_discord_user';
     const DISCORD_PENDING_KEY  = 'bloxbulletin_oauth_pending_page';
     const ADMIN_DISCORD_USERS = ['fn_n0klip', 'neolixx'];
+// Modérateurs admins (ceux ayant accès via la système de permissions Discord)
+const MODERATOR_DISCORD_USERS = []; // Peut être complété si besoin
 
     function _updateEditModeVisibility() {
         const user = _getDiscordUser();
-        const isAdmin = user && ADMIN_DISCORD_USERS.includes(user.username);
+        const isAdmin = user && (ADMIN_DISCORD_USERS.includes(user.username) || (window.BloxModerator?.access?.isModerator || MODERATOR_DISCORD_USERS.includes(user.username)));
         const btn = document.getElementById('editModeToggle');
         if (btn) btn.style.display = isAdmin ? '' : 'none';
-        // Si le mode édition est actif et l'utilisateur n'est plus admin → désactiver
+        // Si le mode édition est actif et l'utilisateur n'est plus admin/modo → désactiver
         if (!isAdmin && _editMode) toggleEditMode();
     }
 
