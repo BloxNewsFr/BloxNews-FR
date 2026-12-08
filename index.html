@@ -590,6 +590,10 @@
             color: var(--color-text);
             border-bottom-color: var(--color-text);
         }
+        /* Mode clair */
+        :not([data-theme="dark"]) .settings-tabs button:hover { color: var(--color-text); }
+        :not([data-theme="dark"]) .settings-tabs button[aria-selected="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
+        /* Mode sombre */
         html[data-theme="dark"] .settings-tabs button { color: #8a8ea0; }
         html[data-theme="dark"] .settings-tabs button:hover { color: #eef0fa; }
         html[data-theme="dark"] .settings-tabs button[aria-selected="true"] { color: #eef0fa; }
