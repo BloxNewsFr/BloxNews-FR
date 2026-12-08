@@ -92,13 +92,17 @@ function _settingsApplyModeratorAccess(user) {
         // Masquer toutes les sections d'onglet, puis afficher la cible
         document.querySelectorAll('.settings-section[data-settings-tab]').forEach(sec => {
             sec.classList.remove('settings-section--active');
-            if (sec.id === 'settingsAdminSection') sec.classList.add('is-hidden');
         });
         const target = document.querySelector(`.settings-section[data-settings-tab="${tabId}"]`);
         if (!target) return;
 
         target.classList.remove('is-hidden');
         target.classList.add('settings-section--active');
+        
+        // S'assurer que la section Avancé est visible pour les modérateurs/owners
+        if (tabId === 'tab-advanced' && user) {
+            _settingsApplyModeratorAccess(user);
+        }
     }
 
     // Binding des clics sur les onglets (capture pour intercepter avant d'autres handlers)
