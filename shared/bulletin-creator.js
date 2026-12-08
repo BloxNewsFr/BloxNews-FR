@@ -1535,6 +1535,38 @@ ${body}
             setStatus('');
         },
 
+        importFromUrl() {
+            if (API._importing) return;
+            if (!isAdminForImport()) {
+                setImportStatus('Connexion admin Discord requise.', 'err');
+                return;
+            }
+
+            const urlInput = document.getElementById('bcImportUrl');
+            const btn = document.getElementById('bcImportBtn');
+            let url;
+            try { url = normalizeImportUrl(urlInput ? urlInput.value : ''); }
+            catch (e) { setImportStatus(e.message, 'err'); return; }
+
+            API._importing = true;
+            if (btn) { btn.disabled = true; btn.textContent = 'Import en cours…'; }
+            setStatus('');
+
+            try {
+                const text = await navigator.clipboard.readText();
+                if (!text || !text.trim()) {
+                    setImportStatus('Le presse-papiers est vide.', 'err');
+                    API._importing = false;
+                    if (btn) { btn.disabled = false; btn.textContent = '📥 Importer + traduire'; }
+                    return;
+                }
+                input.value = text.trim();
+                input.focus();
+                try { input.setSelectionRange(input.value.length, input.value.length); } catch { /* ignore */ }
+                setImportStatus('Lien collé. Clique sur « Importer + traduire ».', 'ok');
+            } catch { input.focus(); }
+        },
+
         close() {
             const ov = document.getElementById('bcxOverlay');
             if (ov) ov.classList.remove('is-active');
