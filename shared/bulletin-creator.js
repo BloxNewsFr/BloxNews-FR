@@ -1535,7 +1535,7 @@ ${body}
             setStatus('');
         },
 
-        importFromUrl() {
+        async importFromUrl() {
             if (API._importing) return;
             if (!isAdminForImport()) {
                 setImportStatus('Connexion admin Discord requise.', 'err');
