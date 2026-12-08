@@ -114,11 +114,11 @@
       "output": "archives.pt-br.html"
     },
     "index.html": {
-      "hash": "6b06f5b3ee1d7ce1213906e4b3574055fcd32af30abe2785dae8647fe1acaa5e",
+      "hash": "099f6eeb2bbc65617840c03378f74f7d780b9e3af4a4d44b88c57bf399312474",
       "output": "index.pt-br.html"
     },
     "neo_bulletin.html": {
-      "hash": "1a7f9121db1b192b3320276ac7c1952f42380bef4bfdd2f95e4bd988e0f31b9e",
+      "hash": "ab435097a337e9f0947459674582796c9c0e2bcd945f28572d00b78a2b834dd4",
       "output": "neo_bulletin.pt-br.html"
     },
     "privacy.html": {
@@ -228,6 +228,7 @@
     "0e1eb991067b4f28f0b427f87728f50c7bf9ee560f2cfc890b34ee76bee8ed67": "<b>📌 Resumo:</b> O Fruit Création traz novas mecânicas funcionais — esteiras transportadoras, trampolins, carrinhos, armadilhas. Construção utilitária confirmada.",
     "0e4a2314d9300a8de84be1c2fd8877d69723756e9c85474977fa6251d9cf7c41": "Depois de muitas especulações, os investigadores descobriram a origem desse fenômeno anormal: trata-se de um <strong>usuário do Fruto Relâmpago</strong> que está causando o caos nos mares. O suspeito foi visto pela última vez no Primeiro Mar, destruindo tudo em seu caminho em um acesso de raiva descontrolado.",
     "0e51a6d095eeec9448771abbc5694581a56490f1109a6987a7b85691965cd08b": "O Parque Estadual reabre",
+    "0e5c18f20c75e9493f8ddc1bc3928b76cf1b197761fa48121341ce070b9ca4df": "Categorias de parâmetros",
     "0e72402a01bc8c28bb32b75443ca492d80da5053052a432a2465bc7d55d3b601": "Novo chefe de raid – Posto Avançado de Tiki",
     "0e87eb9f222b53e4be1bb8fd96337197d44d5ef329553d66bb663f9096bc832f": "Com fileiras de Assaltantes da Hydra em posição de guarda, em uma formação perfeita, o Líder tinha só uma mensagem pra galera. “Deixem o Exército Draco vir. Eles nunca vão reconquistar essa ilha!”",
     "0e978fe619de34aa688edcf6bb2be2b7914666f57f16d0b4d91c599b5fe47aba": "Patch de PvP do Ghost Swords",
@@ -1186,6 +1187,7 @@
     "925fed8284f0b518367b7f7cb7fb14f069b73491ba80f998b2ecd9285af72424": "Excluir um mapa",
     "926307ef57b07d2742e1baa9d7060558ce47e74a18efa1ec01821f687a7e91b3": "<b>📌 Resumo:</b> Skins coloridas de frutas para o verão — evento da Reformulação com NPC Gacha e skins exclusivas por tempo limitado.",
     "926883fdabcc96c6356c617962a6a9569a26c722fdf15906d80445b81f7a73c4": "Boletim 013",
+    "9287b9e1b7c9d52548a8cb15cf6c1d975a4fae97bced310c8fc406149d8b7ab9": "Avançado",
     "9288360cc3394fa89d1af3d1aeb7ebae2a852e259822e6846a3d70b7d376d55c": "\n<a class=\"back-button\" href=\"../index.html#bulletin-005\">← Voltar às notícias</a>\n",
     "92a9c401157be83eb99b6ad3caa72a778ade0f3f6d902386d9f05d1c9ed4db7f": "Dano aumentado em 50%; alcance aumentado em 20%; área de acerto aumentada em 60%.",
     "932b76f18e9098ea81317f6ac1f685ccf0f2ac4cd673430785d27c93217eaf11": "Número: 006 | 15 de maio de 2025",
