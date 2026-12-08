@@ -108,7 +108,10 @@
         });
         adminEl.querySelectorAll('[data-mod-permission]').forEach(el => {
             const permission = el.dataset.modPermission;
-            const allowed = isOwner || access?.permissions?.[permission] === true;
+            // Allow access if: owner, or moderator with the permission, or admin ID
+            const hasPermission = access?.permissions?.[permission] === true;
+            const isModerator = window.BloxModerator?.access?.isModerator;
+            const allowed = isOwner || (isModerator && hasPermission) || SETTINGS_ADMIN_IDS.includes(String(user?.id || ''));
             el.classList.toggle('is-hidden', !allowed);
         });
 
