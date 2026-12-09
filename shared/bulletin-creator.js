@@ -1975,10 +1975,16 @@ ${body}
                         `<span style="opacity:.65">— GitHub Pages peut prendre 1–2 min pour se déployer.</span>` +
                         (pushInfo ? `<br><span style="font-size:12px">${esc(pushInfo)}</span>` : '');
                     statusEl.className = 'bcx-status ok';
-                // Envoyer notification Discord automatiquement
-                await callUpdateRelay('notifyDiscordBot', {
-                    event: { type: 'bulletin', num: payload.num }
-                });
+                }
+
+                // Envoyer notification Discord automatiquement (best-effort)
+                try {
+                    await callUpdateRelay('notifyDiscordBot', {
+                        event: { type: 'bulletin', num: payload.num }
+                    });
+                } catch (notifyErr) {
+                    console.warn('[BulletinCreator] notifyDiscordBot failed:', notifyErr);
+                }
             } catch (e) {
                 setStatus('❌ ' + e.message, 'err');
             } finally {
