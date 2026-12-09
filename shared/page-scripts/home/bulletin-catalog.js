@@ -25,8 +25,8 @@
             { num: "024", img: "./024/img/ItsHere.png",            href: "./024/bulletin-024.html", date: "2026-07-31" },
             { num: "PVP 1", img: "./pvp1/img/PvpChanges.png",        href: "./pvp1/bulletin-pvp1.html", date: "2026-08-07" },
             { num: "025", img: "./025/img/HalloweenBanner.png",      href: "./025/bulletin-025.html", date: "2026-10-18" },
-                    { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01" },
-                    { num: "027", img: "./027/img/hero.jpg", href: "./027/bulletin-027.html", date: "2026-12-08" },
+                { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01T20:16:00" },
+                { num: "027", img: "./027/img/hero.jpg", href: "./027/bulletin-027.html", date: "2026-12-08T22:19:00" },
         ];
         let NEW_DAYS = parseInt(localStorage.getItem('bloxnews_new_days') || '7', 10); // Badge "Nouveau" visible pendant N jours après publication
         function isRecentBulletin(b) {
@@ -49,6 +49,17 @@
             const j = Math.floor(h / 24);
             if (j < 30) return isPtBRHome ? `há ${j} d` : `il y a ${j}j`;
             return d.toLocaleDateString(isPtBRHome ? 'pt-BR' : 'fr-FR', { day: 'numeric', month: 'short' });
+        }
+        function publicationLabel(dateStr) {
+            if (!dateStr) return '';
+            // Date seule : on garde l'affichage relatif existant.
+            if (!dateStr.includes('T')) return relativeTime(dateStr);
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            const locale = isPtBRHome ? 'pt-BR' : 'fr-FR';
+            const day = d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+            const time = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+            return `${day} · ${time}`;
         }
         let PER_PAGE = parseInt(localStorage.getItem('bloxnews_per_page') || '6', 10);
         let currentPage = 1;
@@ -628,7 +639,7 @@
                         </div>
                         <div class="news-card__content">
                             <div class="news-card__eyebrow">${special.eyebrow || "The Blox Bulletin"}</div>
-                            <div class="news-card__date">${special.dateLabel || relativeTime(b.date)}</div>
+                            <div class="news-card__date">${special.dateLabel || publicationLabel(b.date)}</div>
                             <h2 class="news-card__title">${special.title || `Bulletin #${b.num}`}</h2>
                             <a href="${b.href}" class="news-card__button" onclick="event.stopPropagation()">${isPtBRHome ? (ptButtons[buttonLabel] || buttonLabel) : buttonLabel}</a>
                         </div>

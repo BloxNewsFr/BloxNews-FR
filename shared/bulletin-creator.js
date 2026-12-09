@@ -23,7 +23,8 @@
 
     const FR_MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     function formatDateFR(iso) {
-        const d = new Date(iso + 'T12:00:00');
+        const value = String(iso || '');
+        const d = new Date(value.includes('T') ? value : value + 'T12:00:00');
         if (isNaN(d)) return iso;
         const day = d.getDate();
         return (day === 1 ? '1er' : day) + ' ' + FR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
@@ -814,7 +815,11 @@ ${body}
         const n = parseInt(form.num, 10);
         if (!n || n < 1 || n > MAX_NUM) throw new Error('Numéro invalide (1–' + MAX_NUM + ')');
         const num = fmtNum(n);
-        const dateIso = form.date || new Date().toISOString().slice(0, 10);
+        const dateValue = form.date || new Date().toISOString().slice(0, 10);
+        const timeValue = form.time
+            ? (form.time.length === 5 ? form.time + ':00' : form.time)
+            : new Date().toTimeString().slice(0, 8);
+        const dateIso = dateValue.includes('T') ? dateValue : `${dateValue}T${timeValue}`;
 
         // Les aperçus utilisent des blob: URL. À la publication, on remplace
         // chaque image téléchargée par son chemin définitif dans NNN/img/.
@@ -1188,7 +1193,9 @@ ${body}
     let _bcState = { theme: null, sections: [] };
 
     function buildFormHtml(nextNum) {
-        const today = new Date().toISOString().slice(0, 10);
+        const _now = new Date();
+        const today = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
+        const nowTime = `${String(_now.getHours()).padStart(2, '0')}:${String(_now.getMinutes()).padStart(2, '0')}`;
         return `
 <div class="bcx-head">
     <h2 class="bcx-title">
@@ -1229,6 +1236,10 @@ ${body}
             <div class="bcx-field">
                 <label for="bcDate">Date de publication</label>
                 <input id="bcDate" type="date" value="${today}">
+            </div>
+            <div class="bcx-field">
+                <label for="bcTime">Heure de publication</label>
+                <input id="bcTime" type="time" value="${nowTime}">
             </div>
             <div class="bcx-field">
                 <label for="bcBanner">Texte du bandeau</label>
@@ -1444,6 +1455,7 @@ ${body}
         return {
             num,
             date: document.getElementById('bcDate').value,
+            time: document.getElementById('bcTime') ? document.getElementById('bcTime').value : '',
             bannerText: document.getElementById('bcBanner').value.trim(),
             journalTitle: document.getElementById('bcJournal').value.trim(),
             subtitle: document.getElementById('bcSubtitle').value.trim(),
@@ -1712,7 +1724,13 @@ ${body}
 
                 // Remplissage du formulaire
                 if (src.num && Number.isFinite(src.num)) document.getElementById('bcNum').value = src.num;
-                if (src.dateIso) document.getElementById('bcDate').value = src.dateIso;
+                if (src.dateIso) {
+                    const [importDate, importTime] = String(src.dateIso).split('T');
+                    document.getElementById('bcDate').value = importDate;
+                    if (importTime && document.getElementById('bcTime')) {
+                        document.getElementById('bcTime').value = importTime.slice(0, 5);
+                    }
+                }
                 if (src.banner) document.getElementById('bcBanner').value = src.banner;
                 if (src.journalTitle) document.getElementById('bcJournal').value = src.journalTitle;
                 document.getElementById('bcSubtitle').value = String(tr.subtitle || src.subtitle || '').trim();
