@@ -2685,7 +2685,7 @@ export default {
             url: bulletinUrl,
           }) : { sent: 0 };
           const discordNotification = bulletinNum ? await notifyDiscordBestEffort(env, {
-            type: 'bulletin', eventId: `bulletin:${bulletinNum}`, number: bulletinNum,
+            type: 'bulletin', eventId: `bulletin:${bulletinNum}:${String(commit.sha).slice(0, 12)}`, number: bulletinNum,
             title: `Bulletin #${bulletinNum}`, description: 'Le dernier numéro du Blox Bulletin vient de paraître.',
             url: bulletinUrl,
           }) : { sent: false, skipped: true };
