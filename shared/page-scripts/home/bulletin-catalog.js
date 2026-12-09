@@ -25,8 +25,8 @@
             { num: "024", img: "./024/img/ItsHere.png",            href: "./024/bulletin-024.html", date: "2026-07-31" },
             { num: "PVP 1", img: "./pvp1/img/PvpChanges.png",        href: "./pvp1/bulletin-pvp1.html", date: "2026-08-07" },
             { num: "025", img: "./025/img/HalloweenBanner.png",      href: "./025/bulletin-025.html", date: "2026-10-18" },
-                { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01T20:16:00" },
-                { num: "027", img: "./027/img/hero.jpg", href: "./027/bulletin-027.html", date: "2026-12-08T22:19:00" },
+                { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01" },
+                { num: "027", img: "./027/img/hero.jpg", href: "./027/bulletin-027.html", date: "2026-12-08" },
         ];
         let NEW_DAYS = parseInt(localStorage.getItem('bloxnews_new_days') || '7', 10); // Badge "Nouveau" visible pendant N jours après publication
         function isRecentBulletin(b) {
