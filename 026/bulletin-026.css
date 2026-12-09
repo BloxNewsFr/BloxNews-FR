@@ -180,6 +180,7 @@ html[data-theme="dark"] .site-header {
     margin-bottom: 4px;
     letter-spacing: 0.5px;
 }
+.stay-tuned { font-style: italic; font-size: 14px; color: #444; text-align: center; padding: 16px 0; border-top: 2px solid #111; margin-top: 10px; }
 
 .content-columns { display: flex; gap: 30px; margin-bottom: 40px; }
 .left-col { flex: 1.9; }
