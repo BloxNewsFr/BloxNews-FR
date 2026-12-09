@@ -28,7 +28,7 @@
             { num: "025", img: "./025/img/HalloweenBanner.png",   href: "./025/bulletin-025.html" },
             { num: "PVP 1", img: "./pvp1/img/PvpChanges.png",     href: "./pvp1/bulletin-pvp1.html" },
                     { num: "026", img: "./026/img/hero.jpg", href: "./026/bulletin-026.html", date: "2026-12-01" },
-                    { num: "028", img: "./028/img/hero.jpg", href: "./028/bulletin-028.html", date: "2026-12-02" },
+                    { num: "028", img: "./shared/background.png", href: "./028/bulletin-028.html", date: "2026-12-02" },
                     { num: "027", img: "./027/img/hero.jpg", href: "./027/bulletin-027.html", date: "2026-12-02" },
         ];
         const bulletinDates = {

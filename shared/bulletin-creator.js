@@ -907,26 +907,37 @@ ${body}
             throw new Error('Trop d\'images pour une seule publication (' + Math.round(totalChars / 1024) + ' Ko). Réduis le nombre ou la taille des images.');
         }
 
-        const [indexSrc, archivesSrc, sourcesSrc, prevSrc] = await Promise.all([
-            fetchText('./index.html'),
-            fetchText('./archives.html'),
+        // Les cartes de l'accueil et des archives ne vivent pas dans index.html :
+        // elles sont définies dans deux fichiers JS partagés. C'est eux qu'il
+        // faut mettre à jour, sinon le bulletin est publié mais n'apparaît pas.
+        const sharedBase = _sharedBase();
+        const catalogPath = sharedBase + 'page-scripts/home/bulletin-catalog.js';
+        const archiveListPath = sharedBase + 'page-scripts/archives/archive-list.js';
+        const [catalogSrc, archiveListSrc, sourcesSrc, prevSrc] = await Promise.all([
+            fetchText(catalogPath),
+            fetchText(archiveListPath),
             fetchText('./sources.json'),
             fetchText(`./${fmtNum(Math.max(1, n - 1))}/bulletin-${fmtNum(Math.max(1, n - 1))}.html`)
         ]);
 
         const entry = specialCardEntry(n, form.theme);
-        if (indexSrc) {
-            let patched = patchIndexHtml(indexSrc, entry);
+        if (catalogSrc) {
+            let patched = patchIndexHtml(catalogSrc, entry);
             // Les bulletins sont stockés du plus ancien au plus récent :
             // on ajoute à la FIN (l'affichage inverse l'ordre).
             if (!patched.includes(`num: "${num}"`)) {
                 patched = _appendToArray(patched, 'bulletins',
                     `{ num: "${num}", img: "${heroCardImg || './' + num + '/img/hero.jpg'}", href: "./${num}/bulletin-${num}.html", date: "${dateIso}" },`);
             }
-            files.push({ path: 'index.html', content: patched, encoding: 'utf-8', overwrite: true });
+            if (patched !== catalogSrc) {
+                files.push({ path: catalogPath.replace(/^\.\//, ''), content: patched, encoding: 'utf-8', overwrite: true });
+            }
         }
-        if (archivesSrc) {
-            files.push({ path: 'archives.html', content: patchArchivesHtml(archivesSrc, n, dateIso, form.theme, heroCardImg), encoding: 'utf-8', overwrite: true });
+        if (archiveListSrc) {
+            const patched = patchArchivesHtml(archiveListSrc, n, dateIso, form.theme, heroCardImg);
+            if (patched !== archiveListSrc) {
+                files.push({ path: archiveListPath.replace(/^\.\//, ''), content: patched, encoding: 'utf-8', overwrite: true });
+            }
         }
         if (sourcesSrc) {
             files.push({ path: 'sources.json', content: patchSourcesJson(sourcesSrc, n), encoding: 'utf-8', overwrite: true });
@@ -1799,22 +1810,25 @@ ${body}
             setStatus('Vérification de la base Git…');
             const base = await callUpdateRelay('gitBase', {});
 
-            // Prépare les mises à jour de index/archives + pagination du précédent
+            // Prépare les mises à jour des cartes (accueil + archives) + pagination du précédent
             setStatus('Mise à jour de l’index et des archives…');
-            const [indexSrc, archivesSrc, prevSrc] = await Promise.all([
-                fetchText('./index.html'),
-                fetchText('./archives.html'),
+            const sharedBase = _sharedBase();
+            const catalogPath = (sharedBase + 'page-scripts/home/bulletin-catalog.js').replace(/^\.\//, '');
+            const archiveListPath = (sharedBase + 'page-scripts/archives/archive-list.js').replace(/^\.\//, '');
+            const [catalogSrc, archiveListSrc, prevSrc] = await Promise.all([
+                fetchText(catalogPath),
+                fetchText(archiveListPath),
                 n > 1 ? fetchText(`./${fmtNum(n - 1)}/bulletin-${fmtNum(n - 1)}.html`) : Promise.resolve(null)
             ]);
 
             const files = [];
-            if (indexSrc) {
-                const patched = removeIndexBulletin(indexSrc, n);
-                if (patched !== indexSrc) files.push({ path: 'index.html', content: patched, encoding: 'utf-8' });
+            if (catalogSrc) {
+                const patched = removeIndexBulletin(catalogSrc, n);
+                if (patched !== catalogSrc) files.push({ path: catalogPath, content: patched, encoding: 'utf-8' });
             }
-            if (archivesSrc) {
-                const patched = removeArchivesBulletin(archivesSrc, n);
-                if (patched !== archivesSrc) files.push({ path: 'archives.html', content: patched, encoding: 'utf-8' });
+            if (archiveListSrc) {
+                const patched = removeArchivesBulletin(archiveListSrc, n);
+                if (patched !== archiveListSrc) files.push({ path: archiveListPath, content: patched, encoding: 'utf-8' });
             }
             if (prevSrc && n > 1) {
                 const patched = patchPrevBulletinEngagement(prevSrc, n - 1);
@@ -1938,10 +1952,32 @@ ${body}
                             pushInfo = '⚠️ Aucun appareil n’a reçu la notification.';
                         }
                     }
+                    let discordInfo = '';
+                    const dn = result && result.discordNotification;
+                    if (dn) {
+                        if (dn.sent && dn.duplicate) discordInfo = 'Discord : annonce déjà envoyée pour ce bulletin.';
+                        else if (dn.sent && dn.queued) discordInfo = `Discord : annonce mise en file (envoi par le Worker dans la minute, ${Number(dn.recipientCount) || 0} destinataire(s)).`;
+                        else if (dn.sent) discordInfo = 'Discord : annonce envoyée.';
+                        else if (dn.skipped) discordInfo = 'Discord : non configuré sur le Worker (DISCORD_BOT_TOKEN manquant).';
+                        else if (dn.error) discordInfo = 'Discord : échec — ' + dn.error;
+                        else discordInfo = 'Discord : annonce non envoyée (voir logs du Worker).';
+                    }
+                    // Diagnostic complémentaire si le Worker n'a pas renvoyé d'état Discord.
+                    if (!dn || !dn.sent) {
+                        try {
+                            const st = await callUpdateRelay('discordStatus', {});
+                            if (st && st.ok) {
+                                if (st.botTokenConfigured === false) discordInfo += ' Diagnostic : DISCORD_BOT_TOKEN absent du Worker.';
+                                else if (st.bulletinChannelConfigured === false) discordInfo += ' Diagnostic : DISCORD_BULLETIN_CHANNEL_ID absent du Worker.';
+                                else if (Number(st.pendingJobs) > 0) discordInfo += ' Diagnostic : annonce(s) en file — vérifie que le cron du Worker Cloudflare est bien déployé.';
+                            }
+                        } catch (diagErr) { /* Worker ancien ou non admin : on ignore */ }
+                    }
                     statusEl.innerHTML = `✅ Bulletin #${payload.num} publié ! ` +
                         `<a href="${url}" target="_blank" rel="noopener" style="color:#8ab4ff;text-decoration:underline;font-weight:700">Ouvrir le bulletin</a> ` +
                         `<span style="opacity:.65">— GitHub Pages peut prendre 1–2 min pour se déployer.</span>` +
-                        (pushInfo ? `<br><span style="font-size:12px">${esc(pushInfo)}</span>` : '');
+                        (pushInfo ? `<br><span style="font-size:12px">${esc(pushInfo)}</span>` : '') +
+                        (discordInfo ? `<br><span style="font-size:12px">${esc(discordInfo)}</span>` : '');
                     statusEl.className = 'bcx-status ok';
                 }
 
