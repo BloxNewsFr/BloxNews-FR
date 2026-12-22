@@ -11,7 +11,7 @@ Ce Worker est le relais gratuit entre le site et Firebase. Il vérifie l’ident
    - `GITHUB_TOKEN` : PAT (classic) avec le scope `repo` sur `BloxNewsFr/BloxNews-FR`
    - `GITHUB_REPO` : `BloxNewsFr/BloxNews-FR`
    - `GITHUB_BRANCH` (optionnel) : `main` par défaut
-   Le Worker crée blobs + tree + commit via l’API Git Data de GitHub et met à jour la branche. Seuls les chemins `NNN/…`, `index.html`, `archives.html` et `sources.json` sont acceptés.
+   Le Worker crée blobs + tree + commit via l’API Git Data de GitHub et met à jour la branche. Seuls les chemins `NNN/…`, `index.html`, `archives.html`, `sources.json`, `shared/page-scripts/home/bulletin-catalog.js` et `shared/page-scripts/archives/archive-list.js` sont acceptés.
 5. Pour l’action `deleteBulletin` (suppression d’un bulletin), ajoute aussi le secret `DELETE_PASSWORD` : le mot de passe demandé dans l’UI de suppression. Sans ce secret, la suppression est refusée.
 6. Le Worker est déployé à `https://blox-update-relay.c9yz5m8pw6.workers.dev`; cette adresse est déjà renseignée dans `UPDATE_RELAY_ENDPOINT` de `neo_bulletin.html` et dans `shared/bulletin-creator.js`. Publie le site après la configuration.
 7. Pour l’import automatique d’un bulletin depuis gamerrobot.com (bouton « Importer + traduire » du créateur), ajoute les secrets suivants puis redéploie le Worker :

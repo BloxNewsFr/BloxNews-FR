@@ -535,6 +535,8 @@ const GITHUB_ALLOWED_PREFIXES = [
   /^\/?index\.html$/,
   /^\/?archives\.html$/,
   /^\/?sources\.json$/,
+  /^\/?shared\/page-scripts\/home\/bulletin-catalog\.js$/,
+  /^\/?shared\/page-scripts\/archives\/archive-list\.js$/,
 ];
 const GITHUB_MAX_FILES = 30;
 let cachedFirebaseAuth = { token: '', expiresAt: 0, pending: null };
@@ -575,10 +577,12 @@ async function firebaseRequest(env, path, token, method, body) {
 }
 
 const DISCORD_API = 'https://discord.com/api/v10';
-// Le site est désormais servi depuis bloxnews.fr (GitHub Pages redirige
-// l'ancienne URL github.io). On normalise les liens pour que les
-// notifications ouvertes sur mobile retombent sur le bon domaine.
-const SITE_ORIGIN = 'https://bloxnews.fr';
+// Le site est servi depuis GitHub Pages (bloxnewsfr.github.io/BloxNews-FR).
+// On normalise les liens pour que les notifications et annonces Discord
+// pointent sur le bon hébergement sans rediriger vers bloxnews.fr.
+const SITE_ORIGIN = 'https://bloxnewsfr.github.io/BloxNews-FR';
+const SITE_HOST = 'bloxnewsfr.github.io';
+const SITE_BASE_PATH = '/BloxNews-FR';
 const KNOWN_SITE_HOSTS = new Set([
   'bloxnews.fr',
   'www.bloxnews.fr',
@@ -590,12 +594,21 @@ function normalizeSiteUrl(value, fallbackPath = 'index.html') {
   const fallback = `${SITE_ORIGIN}/${String(fallbackPath || 'index.html').replace(/^\/+/, '')}`;
   if (typeof value !== 'string' || !value.trim()) return fallback;
   try {
-    const url = new URL(value, SITE_ORIGIN);
+    const url = new URL(value, `${SITE_ORIGIN}/`);
     if (url.protocol !== 'https:' || !KNOWN_SITE_HOSTS.has(url.hostname.toLowerCase())) return fallback;
-    if (url.hostname.toLowerCase() === 'www.bloxnews.fr') url.hostname = 'bloxnews.fr';
-    if (url.hostname.toLowerCase() === 'bloxnewsfr.github.io') {
-      url.hostname = 'bloxnews.fr';
-      url.pathname = url.pathname.replace(/^\/BloxNews-FR(?=\/|$)/, '') || '/';
+    const host = url.hostname.toLowerCase();
+    if (host === 'bloxnews.fr' || host === 'www.bloxnews.fr') {
+      url.hostname = SITE_HOST;
+      const path = url.pathname.replace(/^\/+/, '');
+      if (path !== SITE_BASE_PATH.slice(1) && !path.startsWith(SITE_BASE_PATH.slice(1) + '/')) {
+        url.pathname = `${SITE_BASE_PATH}/${path}`;
+      } else {
+        url.pathname = `/${path}`;
+      }
+    } else if (host === 'bloxnewsfr.github.io') {
+      if (url.pathname !== SITE_BASE_PATH && !url.pathname.startsWith(SITE_BASE_PATH + '/')) {
+        url.pathname = SITE_BASE_PATH + (url.pathname.startsWith('/') ? url.pathname : '/' + url.pathname);
+      }
     }
     return url.href;
   } catch {
@@ -603,7 +616,7 @@ function normalizeSiteUrl(value, fallbackPath = 'index.html') {
   }
 }
 
-const DISCORD_SITE = 'https://bloxnews.fr';
+const DISCORD_SITE = SITE_ORIGIN;
 const DISCORD_QUEUE_PATH = 'site_stats/discord_auth/announcement_dm_queue';
 const DISCORD_SUBSCRIPTIONS_PATH = 'site_stats/discord_auth/announcement_dm_subscriptions';
 
@@ -971,9 +984,8 @@ async function sendPushToSubscribers(env, idToken, { title, body, url }, onlyTok
   const accessToken = await fcmAccessToken(env);
   const endpoint = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`;
   const targetUrl = normalizeSiteUrl(url);
-  // Les icônes doivent être en URL absolue : les notifications data-only
-  // arrivent aussi depuis le domaine canonique bloxnews.fr (l'ancien chemin
-  // /BloxNews-FR/... n'existe plus racine => icône cassée sur Android).
+  // Les icônes doivent être en URL absolue (les notifications data-only
+  // n'ont pas d'URL de base côté navigateur).
   const iconUrl = `${SITE_ORIGIN}/icons/icon-192x192.png`;
   const badgeUrl = `${SITE_ORIGIN}/icons/icon-96x96.png`;
   const results = await Promise.allSettled(entries.map(async ([key, token]) => {
