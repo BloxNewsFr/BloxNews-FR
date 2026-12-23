@@ -1,0 +1,189 @@
+:root {
+    --noel-deep: #10298a;
+    --noel-sky: #1c4fc4;
+    --noel-red: #c51733;
+    --noel-green: #0f7a4b;
+    --noel-gold: #ffd76a;
+    --noel-snow: #f4f8ff;
+}
+
+/* Nuit d'hiver enneigée : ciel étoilé fixe + collines au bas de la page. */
+body.theme-noel,
+html[data-theme="dark"] body.theme-noel,
+body.theme-noel.dark-mode {
+    background-color: var(--noel-deep);
+    background-image: url("../shared/bulletin-theme-noel-ciel.svg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-attachment: fixed;
+    color: #333132;
+}
+
+body.theme-noel .site-background {
+    display: none !important;
+}
+
+body.theme-noel::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 300px;
+    margin-top: 6px;
+    background: url("../shared/bulletin-theme-noel-collines.svg") repeat-x center bottom / auto 300px;
+    pointer-events: none;
+}
+
+@media (max-width: 700px) {
+    body.theme-noel::after {
+        height: 200px;
+        background-size: auto 200px;
+    }
+}
+
+body.theme-noel .site-header {
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+body.theme-noel .site-nav a,
+body.theme-noel .site-header__icons {
+    color: var(--noel-snow);
+    text-shadow: 0 1px 6px rgba(3, 10, 40, 0.55);
+}
+
+body.theme-noel .site-header__logo img {
+    filter: drop-shadow(0 2px 8px rgba(3, 10, 40, 0.45)) !important;
+}
+
+body.theme-noel .site-nav a:hover,
+body.theme-noel .site-nav a.-active {
+    color: #000;
+    text-shadow: none;
+}
+
+body.theme-noel .blue-banner {
+    background: linear-gradient(135deg, #a80f29, #d21f3c 24%, #0f7a4b 52%, #1aa862 74%, #d4a017, #a80f29);
+    background-size: 300% auto;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 34px rgba(165, 18, 48, 0.5), 0 0 42px rgba(212, 160, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    animation: noelShimmerBanner 5s linear infinite;
+}
+@keyframes noelShimmerBanner {
+    0% { background-position: 0% center; }
+    100% { background-position: 300% center; }
+}
+body.theme-noel .blue-banner::before {
+    content: "❄";
+    margin-right: 14px;
+    display: inline-block;
+    animation: noelFlakePulse 2.8s ease-in-out infinite;
+}
+body.theme-noel .blue-banner::after {
+    content: "🎄";
+    margin-left: 14px;
+    display: inline-block;
+}
+@keyframes noelFlakePulse {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+    50% { transform: scale(1.18) rotate(14deg); opacity: 1; }
+}
+
+body.theme-noel .hero-image-wrapper {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 12px 42px rgba(2, 10, 42, 0.45), 0 0 46px rgba(130, 180, 255, 0.22);
+}
+body.theme-noel .hero-image {
+    border-radius: 24px;
+    box-shadow: none;
+}
+
+body.theme-noel .journal-title {
+    color: #fff;
+    letter-spacing: 1px;
+    text-shadow: 0 0 28px rgba(170, 210, 255, 0.8), 0 3px 8px rgba(2, 10, 42, 0.6), 0 0 60px rgba(255, 215, 106, 0.3);
+}
+body.theme-noel .journal-subtitle {
+    color: #dbe9ff;
+    text-shadow: 0 1px 5px rgba(2, 10, 42, 0.55);
+}
+body.theme-noel .journal-meta {
+    color: var(--noel-gold);
+    text-shadow: 0 1px 5px rgba(2, 10, 42, 0.6);
+}
+body.theme-noel .dashed-line {
+    border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+body.theme-noel .wanted-box {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.55);
+    border-left-color: var(--noel-red);
+    box-shadow: 0 12px 36px rgba(3, 12, 44, 0.32), inset 0 1px 0 #fff;
+}
+body.theme-noel .wanted-title { color: var(--noel-red); }
+body.theme-noel .right-col {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 12px 36px rgba(3, 12, 44, 0.32), inset 0 1px 0 #fff;
+}
+body.theme-noel .left-col {
+    background-color: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 12px 36px rgba(3, 12, 44, 0.32), inset 0 1px 0 #fff;
+}
+body.theme-noel .wanted-box h2,
+body.theme-noel .right-col h2,
+body.theme-noel .left-col h2 {
+    border-bottom-color: rgba(197, 57, 41, 0.4);
+}
+body.theme-noel .summary {
+    background: rgba(15, 122, 75, 0.09);
+    border-left-color: var(--noel-green);
+    color: #244232;
+}
+body.theme-noel .summary b { color: var(--noel-green); }
+
+/* Le thème de Noël reste lisible même si le mode sombre du site est actif. */
+html[data-theme="dark"] body.theme-noel,
+body.theme-noel.dark-mode { color: #333132; }
+html[data-theme="dark"] body.theme-noel .wanted-box,
+html[data-theme="dark"] body.theme-noel .right-col,
+html[data-theme="dark"] body.theme-noel .left-col {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #333132;
+}
+html[data-theme="dark"] body.theme-noel .wanted-title { color: var(--noel-red); }
+html[data-theme="dark"] body.theme-noel .wanted-subtitle,
+html[data-theme="dark"] body.theme-noel .section-subtext { color: #555; }
+html[data-theme="dark"] body.theme-noel .wanted-text p,
+html[data-theme="dark"] body.theme-noel .bulletin-section p,
+html[data-theme="dark"] body.theme-noel .side-text p,
+html[data-theme="dark"] body.theme-noel .qa-user { color: #333132; }
+html[data-theme="dark"] body.theme-noel .qa-answer { color: #222; border-left-color: var(--noel-red); }
+html[data-theme="dark"] body.theme-noel h2 { color: #111; border-bottom-color: rgba(197, 57, 41, 0.4); }
+html[data-theme="dark"] body.theme-noel .summary { color: #244232; }
+
+body.theme-noel .site-footer {
+    background-color: rgba(5, 14, 48, 0.86);
+    border-top-color: rgba(255, 255, 255, 0.18);
+}
+body.theme-noel .footer-col h3 { color: var(--noel-gold); }
+body.theme-noel .footer-col ul li a { color: #cfe0ff; }
+body.theme-noel .footer-col p { color: #a9c0ea; }
+body.theme-noel .footer-community-links a { color: var(--noel-gold); }
+
+body.theme-noel .back-button {
+    background: linear-gradient(135deg, #d21f3c, #8b1028);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 22px rgba(210, 31, 60, 0.45);
+}
+body.theme-noel .back-button:hover {
+    box-shadow: 0 8px 30px rgba(210, 31, 60, 0.65);
+}

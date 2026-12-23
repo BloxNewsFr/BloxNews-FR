@@ -46,10 +46,10 @@
         html[data-theme="dark"] body { background-color: #0e0f1c; }
 
         html[data-theme="dark"] .site-background { opacity: 0.35; }
-        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card) { background: #171827; }
-        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card) .news-card__content { background: #171827; }
-        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card) .news-card__title { color: #f0f2ff; }
-        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card) .news-card__image-wrapper { background: #0d0d18; }
+        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card):not(.noel-card) { background: #171827; }
+        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card):not(.noel-card) .news-card__content { background: #171827; }
+        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card):not(.noel-card) .news-card__title { color: #f0f2ff; }
+        html[data-theme="dark"] .news-card:not(.glitch-card):not(.fire-card):not(.water-card):not(.halloween-card):not(.ice-card):not(.valentine-card):not(.noel-card) .news-card__image-wrapper { background: #0d0d18; }
         html[data-theme="dark"] .pagination-info {
             background: rgba(255,255,255,0.08); color: #eef0fa;
         }
@@ -1010,8 +1010,8 @@
         }
 
         /* ── SPECIAL CARDS : GLITCH, HALLOWEEN, VALENTINE (TON CODE ORIGINAL) ── */
-        .news-card.glitch-card, .news-card.valentine-card { isolation: isolate; }
-        .news-card.glitch-card .news-card__image-wrapper, .news-card.glitch-card .news-card__content, .news-card.glitch-card .news-card__bar, .news-card.halloween-card .news-card__image-wrapper, .news-card.halloween-card .news-card__content, .news-card.halloween-card .news-card__bar, .news-card.valentine-card .news-card__image-wrapper, .news-card.valentine-card .news-card__content, .news-card.valentine-card .news-card__bar { position: relative; z-index: 2; }
+        .news-card.glitch-card, .news-card.valentine-card, .news-card.noel-card { isolation: isolate; }
+        .news-card.glitch-card .news-card__image-wrapper, .news-card.glitch-card .news-card__content, .news-card.glitch-card .news-card__bar, .news-card.halloween-card .news-card__image-wrapper, .news-card.halloween-card .news-card__content, .news-card.halloween-card .news-card__bar, .news-card.valentine-card .news-card__image-wrapper, .news-card.valentine-card .news-card__content, .news-card.valentine-card .news-card__bar, .news-card.noel-card .news-card__image-wrapper, .news-card.noel-card .news-card__content, .news-card.noel-card .news-card__bar { position: relative; z-index: 2; }
         
         /* 012: glitch terminal */
         .news-card.glitch-card {
@@ -1145,6 +1145,90 @@
         .val-rose { position:absolute; right:18px; bottom:-18px; font-size:24px; pointer-events:none; filter:drop-shadow(0 0 12px rgba(255,48,88,0.9)); animation:val-rose-float 4s ease-in-out infinite; }
         .val-rose::before { content:"🌹"; }
         @keyframes val-rose-float { 0%,100%{transform:translateY(0) rotate(-5deg);opacity:0.6} 50%{transform:translateY(-10px) rotate(5deg);opacity:1} }
+
+        /* 028 ── NOËL */
+        .news-card.noel-card {
+            border-radius: 24px; overflow: hidden;
+            background: linear-gradient(160deg, #07173f 0%, #10298a 46%, #1c4fc4 100%);
+            border: 2px solid rgba(255, 215, 106, 0.65);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 34px rgba(120, 170, 255, 0.55), 0 0 74px rgba(30, 80, 190, 0.4), 0 28px 80px rgba(2, 10, 42, 0.65);
+            animation: fadeInUp 0.4s ease both;
+        }
+        .news-card.noel-card .news-card__image-wrapper {
+            background: #07173f; border-radius: 22px 22px 0 0;
+            box-shadow: inset 0 -2px 0 rgba(255, 215, 106, 0.55); overflow: hidden;
+        }
+        .news-card.noel-card .news-card__image-wrapper::before {
+            content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+            background-image:
+                radial-gradient(circle at 12% 18%, #fff 0 1.4px, transparent 2px),
+                radial-gradient(circle at 78% 12%, #fff 0 1.1px, transparent 1.7px),
+                radial-gradient(circle at 36% 42%, #fff 0 1.2px, transparent 1.8px),
+                radial-gradient(circle at 88% 58%, #fff 0 1.5px, transparent 2.2px),
+                radial-gradient(circle at 22% 76%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 58% 84%, #fff 0 1.3px, transparent 1.9px);
+            opacity: 0.8; animation: noel-snow-twinkle 3.8s ease-in-out infinite;
+        }
+        .news-card.noel-card .news-card__image-wrapper::after {
+            z-index: 4; border-radius: 22px 22px 0 0;
+            background: radial-gradient(circle at 50% 45%, transparent 0 22%, rgba(4, 14, 52, 0.38) 64%, rgba(2, 8, 32, 0.82) 100%),
+                        linear-gradient(180deg, rgba(120, 170, 255, 0.1), rgba(7, 23, 63, 0.36));
+        }
+        .news-card.noel-card:hover {
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset, 0 0 48px rgba(140, 190, 255, 0.75), 0 0 100px rgba(40, 95, 210, 0.55), 0 30px 90px rgba(2, 10, 42, 0.75);
+        }
+        .news-card.noel-card .news-card__badge,
+        .news-card.noel-card .news-card__new {
+            background: rgba(7, 20, 58, 0.92); color: #ffd76a;
+            border: 1px solid rgba(255, 215, 106, 0.72);
+            box-shadow: 0 0 18px rgba(255, 215, 106, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px); z-index: 6;
+        }
+        .news-card.noel-card .news-card__new {
+            color: #fff; background: linear-gradient(135deg, #0f7a4b, #1aa862);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .news-card.noel-card .news-card__content {
+            background: radial-gradient(circle at 88% 10%, rgba(255, 215, 106, 0.14), transparent 34%),
+                        radial-gradient(circle at 8% 88%, rgba(120, 170, 255, 0.13), transparent 32%),
+                        linear-gradient(180deg, #0b1b47, #071331);
+            border-top: 1px solid rgba(154, 196, 255, 0.35);
+            position: relative; z-index: 1; border-radius: 0 0 22px 22px;
+        }
+        .news-card.noel-card .news-card__content::before {
+            content: "❄"; position: absolute; right: 14px; top: 10px;
+            font-size: 30px; line-height: 1; color: #dbe9ff;
+            pointer-events: none; text-shadow: 0 0 16px rgba(170, 210, 255, 0.9);
+            animation: noel-snow-twinkle 3.2s ease-in-out infinite;
+        }
+        .news-card.noel-card .news-card__eyebrow { color: #ffd76a; letter-spacing: 1.3px; }
+        .news-card.noel-card .news-card__date { color: #a9c4f5; }
+        .news-card.noel-card .news-card__title {
+            color: #f4f8ff;
+            text-shadow: 0 0 18px rgba(140, 190, 255, 0.55), 0 0 44px rgba(120, 160, 255, 0.28);
+        }
+        .news-card.noel-card .news-card__button {
+            background: linear-gradient(135deg, #8b1028, #d21f3c 52%, #8b1028);
+            color: #fff; border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 100px; overflow: hidden;
+            box-shadow: 0 6px 22px rgba(210, 31, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .news-card.noel-card .news-card__button::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 235, 180, 0.55), transparent);
+            animation: noel-btn-shine 2.8s ease-in-out infinite;
+        }
+        .news-card.noel-card:hover .news-card__button {
+            background: linear-gradient(135deg, #e02444, #a8112d 52%, #e02444);
+            color: #fff; box-shadow: 0 0 36px rgba(224, 36, 68, 0.75), 0 0 72px rgba(197, 23, 51, 0.42);
+        }
+        .news-card.noel-card .news-card__bar {
+            background: linear-gradient(90deg, #a80f29, #d21f3c, #ffd76a, #1aa862, #ffd76a, #d21f3c, #a80f29);
+            background-size: 300% auto; height: 5px; border-radius: 0 0 22px 22px;
+            animation: noel-bar-shimmer 4.5s linear infinite;
+        }
+        @keyframes noel-snow-twinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+        @keyframes noel-btn-shine { 0% { left: -100%; } 55%, 100% { left: 100%; } }
+        @keyframes noel-bar-shimmer { 0% { background-position: 0% center; } 100% { background-position: 300% center; } }
 
         /* 024 ── BIENTÔT (Compte à rebours) */
         .news-card.soon-card {

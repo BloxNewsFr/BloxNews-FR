@@ -34,7 +34,8 @@ const bulletins = [
 const bulletinDates = {
     "001": "2025-03-20", "002": "2025-03-27", "003": "2025-04-03", "004": "2025-04-10", "005": "2025-05-09", "006": "2025-05-15", "007": "2025-05-23", "008": "2025-05-30", "009": "2025-06-05", "010": "2025-06-13", "011": "2025-06-20", "012": "2025-06-20", "013": "2025-07-04", "014": "2025-07-11", "015": "2025-07-19", "016": "2025-07-25", "017": "2025-10-16", "018": "2025-12-01", "019": "2026-02-08", "020": "2026-07-02", "021": "2026-07-09", "022": "2026-07-17", "023": "2026-07-23", "024": "2026-07-31", "025": "2026-10-18", "PVP 1": "2026-08-07", "026": "2026-12-01", "027": "2026-12-08","028":"2026-12-16T01:20:00"
         };
-const specialNums = new Set(["012", "017", "019", "023", "025"]);
+const specialNums = new Set(["012", "017", "019", "023", "025", "028"]);
+const specialLabels = { "028": "Noël" };
 bulletins.forEach(b => { b.date = bulletinDates[b.num]; b.year = b.date.slice(0, 4); b.type = b.num === 'PVP 1' ? 'pvp' : specialNums.has(b.num) ? 'special' : 'bulletin'; });
 
 // ── SCROLL GLOW NAVBAR ──
@@ -89,7 +90,7 @@ function render(list) {
                     <a class="archive-card" href="${b.href}" data-search="${b.num.toLowerCase()} ${b.year} ${b.type}">
                         <div class="archive-card__img-wrap"><img src="${b.img}" alt="Bulletin #${b.num}" loading="lazy" onerror="this.style.display='none'" decoding="async"></div>
                         <div class="archive-card__num">#${b.num}</div>
-                        <div class="archive-card__meta"><span class="archive-card__year">${archiveDateLabel(b.date)}</span><span class="archive-card__type">${b.type === 'pvp' ? 'PvP' : b.type === 'special' ? 'Spécial' : 'Bulletin'}</span></div>
+                        <div class="archive-card__meta"><span class="archive-card__year">${archiveDateLabel(b.date)}</span><span class="archive-card__type">${b.type === 'pvp' ? 'PvP' : b.type === 'special' ? (specialLabels[b.num] || 'Spécial') : 'Bulletin'}</span></div>
                     </a>`).join('')}</div></section>`;
     }).join('');
 }

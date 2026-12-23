@@ -29,7 +29,7 @@
         });
         window.location.href = 'https://discord.com/api/oauth2/authorize?' + params.toString();
     };
-    const specialThemes = { '012': 'matrix', '017': 'halloween', '019': 'rose', '023': 'matrix', '024': 'rebuild', '025': 'halloween' };
+    const specialThemes = { '012': 'matrix', '017': 'halloween', '019': 'rose', '023': 'matrix', '024': 'rebuild', '025': 'halloween', '028': 'noel' };
     if (specialThemes[bulletin]) root.classList.add(`bulletin-theme--${specialThemes[bulletin]}`);
 
     const nav = root.querySelector('.bulletin-pagination');

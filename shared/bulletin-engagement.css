@@ -145,6 +145,25 @@ html[data-theme="dark"] .bulletin-comment__reply-form textarea, body.dark-mode .
 .bulletin-theme--halloween .bulletin-comment__reaction-options { border-color:rgba(255,122,24,.25); background:#19120f; }
 .bulletin-theme--halloween .bulletin-comment__reply-form textarea { border-color:rgba(255,122,24,.24); background:#0e0b0a; color:#fff0e5; }
 
+/* Édition de Noël — bulletin 028 */
+.bulletin-engagement.bulletin-theme--noel { --engagement-accent:#ffd76a; color:#f2f7ff; }
+.bulletin-theme--noel .bulletin-pagination__link,
+.bulletin-theme--noel .bulletin-comments { background:linear-gradient(145deg,#0b1b47,#071331); border:1px solid rgba(154,196,255,.32); color:#f2f7ff; box-shadow:0 12px 38px rgba(2,10,42,.42),0 0 24px rgba(120,170,255,.1); }
+.bulletin-theme--noel .bulletin-pagination__link:hover { border-color:#ffd76a; box-shadow:0 12px 34px rgba(120,170,255,.26); }
+.bulletin-theme--noel .bulletin-comments__heading,.bulletin-theme--noel .bulletin-comments__compose,
+.bulletin-theme--noel .bulletin-comment { border-color:rgba(154,196,255,.18); }
+.bulletin-theme--noel .bulletin-comments__title,.bulletin-theme--noel .bulletin-pagination__arrow,
+.bulletin-theme--noel .bulletin-comment__name { color:#ffd76a; }
+.bulletin-theme--noel .bulletin-comments__count { background:rgba(255,215,106,.16); color:#ffd76a; }
+.bulletin-theme--noel .bulletin-comments__textarea { background:#081638; color:#eaf2ff; border-color:rgba(154,196,255,.28); }
+.bulletin-theme--noel .bulletin-comments__login { background:rgba(88,101,242,.14); border-color:rgba(125,137,255,.24); }
+.bulletin-theme--noel .bulletin-comments__login p,.bulletin-theme--noel .bulletin-comment__text { color:#cfdcf7; }
+.bulletin-theme--noel .bulletin-comments__sort,.bulletin-theme--noel .bulletin-comment__action,
+.bulletin-theme--noel .bulletin-comment__reaction,.bulletin-theme--noel .bulletin-comment__reaction-menu summary { border-color:rgba(154,196,255,.24); background:#13245a; color:#f2f7ff; }
+.bulletin-theme--noel .bulletin-comments__sort.is-active { background:#c51733; color:#fff; }
+.bulletin-theme--noel .bulletin-comment__reaction-options { border-color:rgba(154,196,255,.26); background:#0b1b47; }
+.bulletin-theme--noel .bulletin-comment__reply-form textarea { border-color:rgba(154,196,255,.26); background:#081638; color:#eaf2ff; }
+
 /* Édition concours fruit — bulletin 019 */
 .bulletin-engagement.bulletin-theme--rose { --engagement-accent:#c2185b; color:#59233a; }
 .bulletin-theme--rose .bulletin-pagination__link,

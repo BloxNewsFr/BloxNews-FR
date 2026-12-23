@@ -93,6 +93,7 @@
             "023": { className: "glitch-card", badge: "#023", status: "HACK", eyebrow: "Terminal compromis", title: "BULLETIN #023", button: "Accéder au terminal" },
             "PVP 1": { badge: "PVP 1", eyebrow: "The Balance Blog", title: "Summer PvP Patch 001", button: "Lire le patch →" },
             "025": { className: "halloween-card", badge: "#025", status: "HALLOWEEN", eyebrow: "Halloween Event", title: "BULLETIN #025", button: "Ouvrir la porte" },
+            "028": { className: "noel-card", badge: "#028", status: "NOËL", eyebrow: "Édition de Noël", title: "BULLETIN #028", button: "Ouvrir les cadeaux" },
         };
 
         // ════════════════════════════════════════════════════════
@@ -620,8 +621,9 @@
                     const special = specialCards[b.num] || {};
                     const globalIndex = _searchActive ? i : (start + i);
                     const isNew = isRecentBulletin(b);
-                    const statusLabel = isNew && !(special.status === "BIENTÔT") ? (isPtBRHome ? 'NOVO' : 'Nouveau') : (special.status || "");
-                    const ptButtons = { 'Lire maintenant →':'Ler agora →', 'Accéder au terminal':'Acessar o terminal', 'Ouvrir la porte':'Abrir a porta', 'Lire la lettre':'Ler a carta', 'Lire le patch →':'Ler a atualização →' };
+                    const hasCustomStatus = special.status !== undefined && special.status !== null;
+                    const statusLabel = hasCustomStatus ? (special.status || "") : (isNew ? (isPtBRHome ? 'NOVO' : 'Nouveau') : "");
+                    const ptButtons = { 'Lire maintenant →':'Ler agora →', 'Accéder au terminal':'Acessar o terminal', 'Ouvrir la porte':'Abrir a porta', 'Lire la lettre':'Ler a carta', 'Ouvrir les cadeaux':'Abrir os presentes', 'Lire le patch →':'Ler a atualização →' };
                     const buttonLabel = special.button || (isPtBRHome ? ptButtons['Lire maintenant →'] : 'Lire maintenant →');
                     
                     let deco = "";

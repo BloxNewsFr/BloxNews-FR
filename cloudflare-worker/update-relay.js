@@ -1440,7 +1440,7 @@ function validateBulletinFiles(input) {
   if (typeof num !== 'string' || !/^\d{3}$/.test(num) || num === '000') {
     throw new Error('Numéro de bulletin invalide.');
   }
-  if (input.theme != null && !['halloween', 'valentine'].includes(input.theme)) {
+  if (input.theme != null && !['halloween', 'valentine', 'noel'].includes(input.theme)) {
     throw new Error('Thème invalide.');
   }
   const files = input.files;

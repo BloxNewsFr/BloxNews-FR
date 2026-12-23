@@ -658,6 +658,9 @@ ${body}
         if (theme === 'valentine') {
             return `"${n}": { className: "valentine-card", badge: "#${n}", status: "SAINT-VALENTIN", eyebrow: "Saint-Valentin", title: "BULLETIN #${n}", button: "Lire la lettre" },`;
         }
+        if (theme === 'noel') {
+            return `"${n}": { className: "noel-card", badge: "#${n}", status: "NOËL", eyebrow: "Édition de Noël", title: "BULLETIN #${n}", button: "Ouvrir les cadeaux" },`;
+        }
         return null;
     }
 
@@ -701,6 +704,18 @@ ${body}
         return src.replace(re, (m, a, list, c) => `${a}${list}${list.trim() ? ',' : ''}"${n}"${c}`);
     }
 
+    function _addToSpecialLabels(src, num, label) {
+        const n = fmtNum(num);
+        const re = /(const\s+specialLabels\s*=\s*\{)([\s\S]*?)(\};)/;
+        const match = re.exec(src);
+        if (!match || new RegExp(`"${n}"`).test(match[2])) return src;
+        return src.replace(re, (all, start, body, end) => {
+            const trimmed = body.replace(/[\s,]*$/, '');
+            const separator = trimmed.trim() ? ',' : '';
+            return `${start}${trimmed}${separator}"${n}": "${label}"${end}`;
+        });
+    }
+
     function patchArchivesHtml(src, num, dateIso, theme, imgPath) {
         const n = fmtNum(num);
         if (src.includes(`num: "${n}"`)) return src;
@@ -709,6 +724,7 @@ ${body}
             `{ num: "${n}", img: "${img}", href: "./${n}/bulletin-${n}.html", date: "${dateIso}" },`);
         out = _appendToObject(out, 'bulletinDates', `,"${n}":"${dateIso}"`);
         if (theme) out = _addToSpecialNums(out, n);
+        if (theme === 'noel') out = _addToSpecialLabels(out, n, 'Noël');
         return out;
     }
 
@@ -1043,6 +1059,16 @@ ${body}
                 h2 { color:#ff8aa8 !important; border-bottom-color:rgba(255,55,95,0.5) !important; }
             `;
             doc.head.appendChild(s);
+        } else if (form.theme === 'noel' && !inlineCss.includes('theme-noel') && !inlineCss.includes('--noel')) {
+            const s = doc.createElement('style');
+            s.textContent = `
+                body { background-color:#10298a !important; background-image:url('../shared/bulletin-theme-noel-ciel.svg') !important; background-size:cover !important; background-repeat:no-repeat !important; background-position:center top !important; background-attachment:fixed !important; }
+                .blue-banner { background: linear-gradient(135deg,#a80f29,#d21f3c,#0f7a4b,#1aa862,#d4a017) !important; }
+                .journal-title { color:#fff !important; text-shadow:0 0 24px rgba(170,210,255,.8),0 3px 8px rgba(2,10,42,.6) !important; }
+                .journal-subtitle { color:#dbe9ff !important; }
+                .journal-meta { color:#ffd76a !important; }
+            `;
+            doc.head.appendChild(s);
         }
     }
 
@@ -1136,6 +1162,7 @@ ${body}
 .bcx-theme-preview{width:100%;height:80px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-family:'Luckiest Guy',cursive;font-size:15px;letter-spacing:1.5px;transition:all .3s}
 .bcx-theme-preview.preview-halloween{background:linear-gradient(135deg,#1a0505,#3a0a0a,#0d0d0d);color:#ff9500;font-family:Creepster,cursive;border-color:rgba(255,106,0,0.45);text-shadow:0 0 14px #ff6a00;box-shadow:0 0 24px rgba(255,106,0,0.15)}
 .bcx-theme-preview.preview-valentine{background:linear-gradient(135deg,#8b0000,#c2185b,#d4a017,#c2185b);color:#fff;text-shadow:0 0 10px rgba(255,20,80,0.5);border-color:rgba(255,48,96,0.4);box-shadow:0 0 24px rgba(255,20,80,0.15)}
+.bcx-theme-preview.preview-noel{background:linear-gradient(135deg,#0a1557,#10298a,#1c4fc4,#3a7be0);color:#fff;text-shadow:0 0 12px rgba(170,210,255,0.8),0 0 22px rgba(255,215,106,0.35);border-color:rgba(255,215,106,0.45);box-shadow:0 0 24px rgba(90,150,255,0.28)}
 .bcx-theme-preview.preview-default{background:linear-gradient(135deg,#175ec2,#2980d4,#175ec2);color:#fff;box-shadow:0 0 20px rgba(23,94,194,0.2)}
 
 /* ── Actions ── */
@@ -1270,6 +1297,7 @@ ${body}
         <div class="bcx-checks">
             <label class="bcx-check"><input type="checkbox" id="bcThemeHalloween"> 🎃 Halloween</label>
             <label class="bcx-check"><input type="checkbox" id="bcThemeValentine"> ❤️ Saint-Valentin</label>
+            <label class="bcx-check"><input type="checkbox" id="bcThemeNoel"> 🎄 Noël</label>
             <label class="bcx-check"><input type="checkbox" id="bcThemeNone" checked> ⬜ Standard</label>
         </div>
         <div class="bcx-theme-preview preview-default" id="bcThemePreview">THE BLOX BULLETIN</div>
@@ -1499,21 +1527,25 @@ ${body}
     function wireThemeChecks() {
         const h = document.getElementById('bcThemeHalloween');
         const v = document.getElementById('bcThemeValentine');
+        const o = document.getElementById('bcThemeNoel');
         const n = document.getElementById('bcThemeNone');
         const prev = document.getElementById('bcThemePreview');
         function sync(source) {
-            if (source === 'h') { v.checked = false; n.checked = false; }
-            else if (source === 'v') { h.checked = false; n.checked = false; }
-            else if (source === 'n') { h.checked = false; v.checked = false; }
-            if (!h.checked && !v.checked) n.checked = true;
-            _bcState.theme = h.checked ? 'halloween' : (v.checked ? 'valentine' : null);
+            if (source === 'h') { v.checked = false; o.checked = false; n.checked = false; }
+            else if (source === 'v') { h.checked = false; o.checked = false; n.checked = false; }
+            else if (source === 'o') { h.checked = false; v.checked = false; n.checked = false; }
+            else if (source === 'n') { h.checked = false; v.checked = false; o.checked = false; }
+            if (!h.checked && !v.checked && !o.checked) n.checked = true;
+            _bcState.theme = h.checked ? 'halloween' : (v.checked ? 'valentine' : (o.checked ? 'noel' : null));
             prev.className = 'bcx-theme-preview preview-' + (_bcState.theme || 'default');
             prev.textContent = _bcState.theme === 'halloween' ? '🎃 THE BLOX BULLETIN 👻'
                 : _bcState.theme === 'valentine' ? '❤ THE BLOX BULLETIN ❤'
+                : _bcState.theme === 'noel' ? '❄ THE BLOX BULLETIN 🎄'
                 : 'THE BLOX BULLETIN';
         }
         h.addEventListener('change', () => sync('h'));
         v.addEventListener('change', () => sync('v'));
+        o.addEventListener('change', () => sync('o'));
         n.addEventListener('change', () => sync('n'));
     }
 
